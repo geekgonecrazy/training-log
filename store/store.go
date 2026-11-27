@@ -136,6 +136,32 @@ type RoutineRun struct {
 	RoutineID int64
 	StartedAt time.Time
 	EndedAt   *time.Time
+	// Checkpoint is the client's last-reported runner state, used to resume a
+	// run that was interrupted (e.g. the OS killed the PWA mid-set). Nil when
+	// the run has no checkpoint — and always nil once the run has ended.
+	Checkpoint     *RunCheckpoint
+	CheckpointedAt *time.Time
+}
+
+// RunCheckpoint mirrors the client's runner snapshot (see
+// RoutineRunCheckpoint in routine.proto). The server treats it as opaque
+// state — it persists and returns it, but doesn't interpret the state
+// machine. Stored as JSON in routine_runs.checkpoint_json.
+type RunCheckpoint struct {
+	Cursor         int32           `json:"cursor"`
+	Items          []*RunItemState `json:"items,omitempty"`
+	Phase          string          `json:"phase"` // ready | running | awaiting_difficulty
+	SetStartedAt   *time.Time      `json:"set_started_at,omitempty"`
+	ElapsedSeconds int32           `json:"elapsed_seconds,omitempty"`
+	ActualCount    int32           `json:"actual_count,omitempty"`
+	ActualWeightLb *float64        `json:"actual_weight_lb,omitempty"`
+	Note           string          `json:"note,omitempty"`
+}
+
+type RunItemState struct {
+	SetsDone  int32 `json:"sets_done"`
+	TotalSets int32 `json:"total_sets"`
+	Skipped   bool  `json:"skipped"`
 }
 
 type RoutineStore interface {
@@ -150,6 +176,9 @@ type RoutineStore interface {
 	StartRun(ctx context.Context, userID, routineID int64, startedAt time.Time) (*RoutineRun, error)
 	EndRun(ctx context.Context, userID, runID int64, endedAt time.Time) (*RoutineRun, error)
 	GetRun(ctx context.Context, userID, runID int64) (*RoutineRun, error)
+	// CheckpointRun stores the client's runner state on an in-progress run.
+	// Fails with ErrNotFound if the run is missing or already ended.
+	CheckpointRun(ctx context.Context, userID, runID int64, cp *RunCheckpoint, at time.Time) (*RoutineRun, error)
 }
 
 // --- Sessions ---

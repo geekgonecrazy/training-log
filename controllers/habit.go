@@ -332,6 +332,49 @@ func (c *HabitController) EndRoutineRun(ctx context.Context, req *habitv1.EndRou
 	return &habitv1.EndRoutineRunResponse{Run: routineRunToProto(run)}, nil
 }
 
+func (c *HabitController) GetRoutineRun(ctx context.Context, req *habitv1.GetRoutineRunRequest) (*habitv1.GetRoutineRunResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetId() == 0 {
+		return nil, status.Error(codes.InvalidArgument, "id is required")
+	}
+	run, err := c.Store.Routines().GetRun(ctx, uid, req.GetId())
+	if err != nil {
+		return nil, mapStoreErr(err, "routine run")
+	}
+	return &habitv1.GetRoutineRunResponse{Run: routineRunToProto(run)}, nil
+}
+
+func (c *HabitController) CheckpointRun(ctx context.Context, req *habitv1.CheckpointRunRequest) (*habitv1.CheckpointRunResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetRunId() == 0 {
+		return nil, status.Error(codes.InvalidArgument, "run_id is required")
+	}
+	cp := req.GetCheckpoint()
+	if cp == nil {
+		return nil, status.Error(codes.InvalidArgument, "checkpoint is required")
+	}
+	if cp.GetCursor() < -1 {
+		return nil, status.Error(codes.InvalidArgument, "cursor out of range")
+	}
+	switch cp.GetPhase() {
+	case "ready", "running", "awaiting_difficulty":
+	default:
+		return nil, status.Error(codes.InvalidArgument, "unknown phase")
+	}
+
+	run, err := c.Store.Routines().CheckpointRun(ctx, uid, req.GetRunId(), runCheckpointFromProto(cp), c.Now())
+	if err != nil {
+		return nil, mapStoreErr(err, "routine run")
+	}
+	return &habitv1.CheckpointRunResponse{Run: routineRunToProto(run)}, nil
+}
+
 // --- Sessions ---
 
 func (c *HabitController) LogSession(ctx context.Context, req *habitv1.LogSessionRequest) (*habitv1.LogSessionResponse, error) {

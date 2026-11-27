@@ -73,6 +73,29 @@ export interface RoutineRun {
   routineId: string;
   startedAt: string;
   endedAt?: string;
+  // Last runner checkpoint, if any. Cleared when the run ends. The service
+  // worker can synthesize this offline from its queued checkpoint write.
+  checkpoint?: RoutineRunCheckpoint;
+  checkpointedAt?: string;
+}
+
+// Snapshot of the runner's in-memory state, saved server-side so an
+// interrupted run can resume (see RoutineRunCheckpoint in routine.proto).
+export interface RoutineRunCheckpoint {
+  // Index into the routine's items currently being presented; -1 = none.
+  cursor: number;
+  // Per-item progress, parallel to the routine's items.
+  items: { setsDone: number; totalSets: number; skipped: boolean }[];
+  // ready | running | awaiting_difficulty
+  phase: string;
+  // When the in-flight set started (ISO); present while running. Elapsed time
+  // is recomputed as now - setStartedAt against the wall clock.
+  setStartedAt?: string;
+  // Last known elapsed seconds for a finished set (awaiting_difficulty).
+  elapsedSeconds?: number;
+  actualCount?: number;
+  actualWeightLb?: number;
+  note?: string;
 }
 
 export interface Session {

@@ -22,7 +22,6 @@
     "vite-plugin-pwa": "^0.20.0"
   },
   "dependencies": {
-    "dexie": "^4.0.0",
     "fast-glob": "^3.3.3"
   }
 }

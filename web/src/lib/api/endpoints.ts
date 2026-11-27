@@ -7,6 +7,7 @@ import type {
   ProgressionSuggestion,
   Routine,
   RoutineRun,
+  RoutineRunCheckpoint,
   Session,
   SessionStatus,
   Difficulty,
@@ -89,6 +90,12 @@ export const routines = {
   archive: (id: string) => api<{}>(`/v1/routines/${id}`, { method: 'DELETE' }),
   start: (routineId: string) =>
     api<{ run: RoutineRun }>(`/v1/routines/${routineId}:start`, { method: 'POST', body: { routineId } }),
+  getRun: (runId: string) => api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}`),
+  checkpointRun: (runId: string, checkpoint: RoutineRunCheckpoint) =>
+    api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:checkpoint`, {
+      method: 'POST',
+      body: { runId, checkpoint }
+    }),
   endRun: (runId: string) =>
     api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId } })
 };

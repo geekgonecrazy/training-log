@@ -96,12 +96,66 @@ func routineToProto(r *store.Routine) *habitv1.Routine {
 }
 
 func routineRunToProto(r *store.RoutineRun) *habitv1.RoutineRun {
-	return &habitv1.RoutineRun{
-		Id:        r.ID,
-		RoutineId: r.RoutineID,
-		StartedAt: tsFrom(r.StartedAt),
-		EndedAt:   tsFromPtr(r.EndedAt),
+	out := &habitv1.RoutineRun{
+		Id:             r.ID,
+		RoutineId:      r.RoutineID,
+		StartedAt:      tsFrom(r.StartedAt),
+		EndedAt:        tsFromPtr(r.EndedAt),
+		CheckpointedAt: tsFromPtr(r.CheckpointedAt),
 	}
+	if r.Checkpoint != nil {
+		out.Checkpoint = runCheckpointToProto(r.Checkpoint)
+	}
+	return out
+}
+
+func runCheckpointToProto(cp *store.RunCheckpoint) *habitv1.RoutineRunCheckpoint {
+	out := &habitv1.RoutineRunCheckpoint{
+		Cursor:         cp.Cursor,
+		Phase:          cp.Phase,
+		ElapsedSeconds: cp.ElapsedSeconds,
+		ActualCount:    cp.ActualCount,
+		Note:           cp.Note,
+	}
+	for _, it := range cp.Items {
+		out.Items = append(out.Items, &habitv1.RoutineItemState{
+			SetsDone:  it.SetsDone,
+			TotalSets: it.TotalSets,
+			Skipped:   it.Skipped,
+		})
+	}
+	out.SetStartedAt = tsFromPtr(cp.SetStartedAt)
+	if cp.ActualWeightLb != nil {
+		v := *cp.ActualWeightLb
+		out.ActualWeightLb = &v
+	}
+	return out
+}
+
+func runCheckpointFromProto(cp *habitv1.RoutineRunCheckpoint) *store.RunCheckpoint {
+	out := &store.RunCheckpoint{
+		Cursor:         cp.GetCursor(),
+		Phase:          cp.GetPhase(),
+		ElapsedSeconds: cp.GetElapsedSeconds(),
+		ActualCount:    cp.GetActualCount(),
+		Note:           cp.GetNote(),
+	}
+	for _, it := range cp.GetItems() {
+		out.Items = append(out.Items, &store.RunItemState{
+			SetsDone:  it.GetSetsDone(),
+			TotalSets: it.GetTotalSets(),
+			Skipped:   it.GetSkipped(),
+		})
+	}
+	if cp.SetStartedAt != nil {
+		t := cp.GetSetStartedAt().AsTime()
+		out.SetStartedAt = &t
+	}
+	if cp.ActualWeightLb != nil {
+		v := *cp.ActualWeightLb
+		out.ActualWeightLb = &v
+	}
+	return out
 }
 
 func sessionToProto(s *store.Session) *habitv1.Session {

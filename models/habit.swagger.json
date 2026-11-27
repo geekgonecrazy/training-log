@@ -562,6 +562,77 @@
         ]
       }
     },
+    "/v1/routine-runs/{id}": {
+      "get": {
+        "summary": "Runner checkpoints: the client snapshots its runner state periodically so\nan interrupted run (OS killed the PWA mid-set) can resume from the server.",
+        "operationId": "HabitService_GetRoutineRun",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRoutineRunResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "HabitService"
+        ]
+      }
+    },
+    "/v1/routine-runs/{runId}:checkpoint": {
+      "post": {
+        "operationId": "HabitService_CheckpointRun",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckpointRunResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/HabitServiceCheckpointRunBody"
+            }
+          }
+        ],
+        "tags": [
+          "HabitService"
+        ]
+      }
+    },
     "/v1/routine-runs/{runId}:end": {
       "post": {
         "operationId": "HabitService_EndRoutineRun",
@@ -958,6 +1029,14 @@
     }
   },
   "definitions": {
+    "HabitServiceCheckpointRunBody": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {
+          "$ref": "#/definitions/v1RoutineRunCheckpoint"
+        }
+      }
+    },
     "HabitServiceEndRoutineRunBody": {
       "type": "object"
     },
@@ -1065,7 +1144,7 @@
           "type": "string"
         }
       },
-      "additionalProperties": {}
+      "additionalProperties": true
     },
     "rpcStatus": {
       "type": "object",
@@ -1091,6 +1170,14 @@
     },
     "v1ArchiveRoutineResponse": {
       "type": "object"
+    },
+    "v1CheckpointRunResponse": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "$ref": "#/definitions/v1RoutineRun"
+        }
+      }
     },
     "v1CreateExerciseRequest": {
       "type": "object",
@@ -1269,7 +1356,7 @@
         "EXERCISE_KIND_WEIGHTED"
       ],
       "default": "EXERCISE_KIND_UNSPECIFIED",
-      "title": "- EXERCISE_KIND_TIMED: planks: timer + beep + difficulty\n - EXERCISE_KIND_COUNTED: push-ups: count up + confirm + difficulty\n - EXERCISE_KIND_LOGGED: kata: simple done + optional note\n - EXERCISE_KIND_WEIGHTED: gym: sets/reps/weight + difficulty"
+      "description": "- EXERCISE_KIND_TIMED: planks: timer + beep + difficulty\n - EXERCISE_KIND_COUNTED: push-ups: count up + confirm + difficulty\n - EXERCISE_KIND_LOGGED: kata: simple done + optional note\n - EXERCISE_KIND_WEIGHTED: gym: sets/reps/weight + difficulty"
     },
     "v1ExerciseRollup": {
       "type": "object",
@@ -1346,6 +1433,14 @@
       "properties": {
         "routine": {
           "$ref": "#/definitions/v1Routine"
+        }
+      }
+    },
+    "v1GetRoutineRunResponse": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "$ref": "#/definitions/v1RoutineRun"
         }
       }
     },
@@ -1670,6 +1765,22 @@
         }
       }
     },
+    "v1RoutineItemState": {
+      "type": "object",
+      "properties": {
+        "setsDone": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "totalSets": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "skipped": {
+          "type": "boolean"
+        }
+      }
+    },
     "v1RoutineRun": {
       "type": "object",
       "properties": {
@@ -1688,8 +1799,61 @@
         "endedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "checkpoint": {
+          "$ref": "#/definitions/v1RoutineRunCheckpoint",
+          "description": "Last runner checkpoint, if any. Cleared when the run ends."
+        },
+        "checkpointedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
+    },
+    "v1RoutineRunCheckpoint": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Index into the routine's items currently being presented; -1 = none."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RoutineItemState"
+          },
+          "description": "Per-item progress, parallel to the routine's items."
+        },
+        "phase": {
+          "type": "string",
+          "title": "ready | running | awaiting_difficulty"
+        },
+        "setStartedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the in-flight set started (client clock; present while running)."
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Last known elapsed seconds for a finished set (awaiting_difficulty)."
+        },
+        "actualCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Draft answers collected on the difficulty screen."
+        },
+        "actualWeightLb": {
+          "type": "number",
+          "format": "double"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "Runner checkpoint: a snapshot of the client's in-memory runner state,\ncheckpointed periodically during a run. The server doesn't interpret the\nstate machine — it persists and returns it — but the in-flight set's\nstarted_at lets any client compute elapsed time as now - set_started_at\n(wall clock), so a run interrupted by an OS webview kill can tell whether\na timed set already reached its goal."
     },
     "v1Session": {
       "type": "object",

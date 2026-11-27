@@ -35,10 +35,14 @@ export default defineConfig({
           }
         ]
       },
-      workbox: {
+      // Custom service worker (src/service-worker.ts): precache + the offline
+      // API strategy (network-first reads, queued idempotent writes, and the
+      // checkpoint fallback that lets the runner resume mid-set offline).
+      strategies: 'injectManifest',
+      injectManifest: {
+        swSrc: 'src/service-worker.ts',
+        swDest: 'service-worker.js',
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,mp3,ogg}'],
-        navigateFallback: '/',
-        navigateFallbackDenylist: [/^\/v1\//],
         // adapter-static writes index.html *after* vite-pwa builds the
         // precache manifest, so the SPA shell ('/') is missing from it. The
         // navigation fallback handler then throws non-precached-url. Add it
@@ -46,23 +50,6 @@ export default defineConfig({
         // shell when we deploy.
         additionalManifestEntries: [
           { url: '/', revision: `${Date.now()}` }
-        ],
-        // NetworkFirst-cache GET /v1/* so reads work offline. Sessions writes
-        // already go through the Dexie outbox; this layer just keeps the SPA
-        // alive on iOS PWA resume when TLS is briefly unhappy. Only 200s get
-        // cached, so a 401 still propagates to the client (and triggers the
-        // refresh dance + login redirect when actually unauthenticated).
-        runtimeCaching: [
-          {
-            urlPattern: /\/v1\//,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-v1',
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [200] }
-            }
-          }
         ]
       }
     })

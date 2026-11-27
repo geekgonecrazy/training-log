@@ -85,6 +85,14 @@ service HabitService {
   rpc EndRoutineRun(EndRoutineRunRequest) returns (EndRoutineRunResponse) {
     option (google.api.http) = { post: "/v1/routine-runs/{run_id}:end" body: "*" };
   }
+  // Runner checkpoints: the client snapshots its runner state periodically so
+  // an interrupted run (OS killed the PWA mid-set) can resume from the server.
+  rpc GetRoutineRun(GetRoutineRunRequest) returns (GetRoutineRunResponse) {
+    option (google.api.http) = { get: "/v1/routine-runs/{id}" };
+  }
+  rpc CheckpointRun(CheckpointRunRequest) returns (CheckpointRunResponse) {
+    option (google.api.http) = { post: "/v1/routine-runs/{run_id}:checkpoint" body: "*" };
+  }
 
   // Sessions
   rpc LogSession(LogSessionRequest) returns (LogSessionResponse) {

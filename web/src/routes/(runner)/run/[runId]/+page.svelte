@@ -2,12 +2,13 @@
   import { onMount, onDestroy } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { exercises as exApi, routines, machines as machinesApi } from '$lib/api/endpoints';
-  import { logSessionResilient } from '$lib/api/outbox';
-  import type { Exercise, Routine, Machine, Difficulty } from '$lib/api/types';
+  import { exercises as exApi, routines, machines as machinesApi, sessions } from '$lib/api/endpoints';
+  import type { Exercise, Routine, Machine, Difficulty, RoutineRunCheckpoint } from '$lib/api/types';
   import { nextItem, previousItem, type ItemRunState, type RunMode } from '$lib/runner/state';
   import { cues, unlockAudio } from '$lib/audio/cues';
   import { acquireWakeLock } from '$lib/util/wakelock';
+  import { startSetTimer, type SetTimer } from '$lib/util/setTimer';
+  import { flushOfflineQueue } from '$lib/api/offline';
   import { uuid } from '$lib/util/uuid';
   import DifficultyButtons from '$lib/components/DifficultyButtons.svelte';
   import RepsStepper from '$lib/components/RepsStepper.svelte';
@@ -28,13 +29,14 @@
 
   // Set-level tracking (the set we're presenting now)
   let elapsedSec = 0;
-  let timerHandle: number | null = null;
+  let timer: SetTimer | null = null;
   let setStartedAt = 0;
   let actualCount = 0;
   let actualWeight: number | null = null;
   let note = '';
   let loading = true;
   let wakeLock: { release(): Promise<void> } | null = null;
+  let runEnded = false;
 
   $: current = cursor >= 0 ? routine?.items[cursor] : null;
   $: currentEx = current ? exercisesById.get(current.exerciseId) : null;
@@ -68,12 +70,30 @@
       };
     });
 
-    advance(-1);
+    // Poke the service worker to replay anything queued while offline.
+    flushOfflineQueue();
+
+    // Recover an interrupted run from the server's checkpoint (the service
+    // worker synthesizes this response from its queued copy when offline).
+    try {
+      const rr = await routines.getRun(runId);
+      if (rr.run?.endedAt) {
+        phase = 'done';
+      } else if (rr.run?.checkpoint && rr.run.checkpoint.items?.length === routine.items.length) {
+        restoreCheckpoint(rr.run.checkpoint);
+      } else {
+        advance(-1);
+      }
+    } catch {
+      advance(-1); // offline with nothing queued, or run fetch failed — start fresh
+    }
     loading = false;
   });
 
   onDestroy(() => {
-    if (timerHandle !== null) clearInterval(timerHandle);
+    timer?.stop();
+    timer = null;
+    if (cpTimer) clearTimeout(cpTimer);
     void wakeLock?.release();
     wakeLock = null;
   });
@@ -101,6 +121,96 @@
     }
   }
 
+  // --- Server-side checkpointing ---
+  // Snapshot runner state to the backend at every transition so an OS webview
+  // kill (iOS kills standalone PWAs freely) can be recovered: on load we GET
+  // the run and resume from the checkpoint — including the in-flight set's
+  // start time, so elapsed is computed against the wall clock (now -
+  // setStartedAt) and a timed set that reached its goal while we were dead
+  // lands on the difficulty screen. The service worker queues the POST
+  // offline and replays it on reconnect.
+
+  let cpTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function buildCheckpoint(): RoutineRunCheckpoint {
+    return {
+      cursor,
+      items: itemStates.map((s) => ({ setsDone: s.setsDone, totalSets: s.totalSets, skipped: s.skipped })),
+      phase,
+      setStartedAt: phase === 'running' && setStartedAt ? new Date(setStartedAt).toISOString() : undefined,
+      elapsedSeconds: elapsedSec,
+      actualCount,
+      actualWeightLb: actualWeight ?? undefined,
+      note
+    };
+  }
+
+  function sendCheckpoint() {
+    if (!runId || runEnded || loading || phase === 'done') return;
+    void routines.checkpointRun(runId, buildCheckpoint()).catch(() => {
+      // Network is down — the service worker queued it; nothing else to do.
+    });
+  }
+
+  function scheduleCheckpoint() {
+    if (cpTimer) clearTimeout(cpTimer);
+    cpTimer = setTimeout(() => { cpTimer = null; sendCheckpoint(); }, 500);
+  }
+
+  // Re-checkpoint on any runner-state change. elapsedSec is deliberately not
+  // a dependency: the checkpoint stores setStartedAt instead, and elapsed is
+  // recomputed from the wall clock on restore.
+  $: checkpointDeps = [cursor, itemStates, phase, setStartedAt, actualCount, actualWeight, note];
+  $: if (!loading && runId && phase !== 'done' && checkpointDeps) scheduleCheckpoint();
+
+  function restoreCheckpoint(cp: RoutineRunCheckpoint) {
+    if (!routine) return;
+    itemStates = cp.items.map((s) => ({
+      setsDone: s.setsDone ?? 0,
+      totalSets: s.totalSets ?? 1,
+      skipped: !!s.skipped
+    }));
+    if (cp.cursor < 0 || cp.cursor >= routine.items.length) {
+      advance(-1);
+      return;
+    }
+    presentCursor(cp.cursor); // also un-skips the item if it was skipped
+
+    // Read the exercise directly — reactive `currentEx` is stale until the
+    // next update cycle.
+    const ex = exercisesById.get(routine.items[cp.cursor].exerciseId) ?? null;
+
+    switch (cp.phase) {
+      case 'running': {
+        const startMs = cp.setStartedAt ? Date.parse(cp.setStartedAt) : 0;
+        if (!startMs) { phase = 'ready'; return; }
+        setStartedAt = startMs;
+        elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+        const goal = ex?.kind === 'EXERCISE_KIND_TIMED' ? (ex.goalDurationSeconds ?? null) : null;
+        if (goal && elapsedSec >= goal) {
+          // The set reached its goal while we were gone — go straight to the
+          // difficulty screen with the true (wall-clock) hold time.
+          cues.end();
+          actualCount = ex?.goalCount ?? 0;
+          phase = 'awaiting_difficulty';
+        } else {
+          phase = 'running';
+          startTimerFor(ex);
+        }
+        return;
+      }
+      case 'awaiting_difficulty':
+        elapsedSec = cp.elapsedSeconds ?? 0;
+        actualCount = cp.actualCount ?? ex?.goalCount ?? 0;
+        actualWeight = cp.actualWeightLb ?? ex?.goalWeightLb ?? null;
+        note = cp.note ?? '';
+        phase = 'awaiting_difficulty';
+        return;
+      default:
+        phase = 'ready';
+    }
+  }
+
   function startSet() {
     unlockAudio();
     if (!currentEx) return;
@@ -108,19 +218,30 @@
     elapsedSec = 0;
     phase = 'running';
     cues.start();
-    if (!wakeLock) wakeLock = acquireWakeLock();
+    startTimerFor(currentEx);
+  }
 
-    timerHandle = window.setInterval(() => {
-      elapsedSec = Math.floor((Date.now() - setStartedAt) / 1000);
-      if (currentEx?.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds &&
-          elapsedSec >= currentEx.goalDurationSeconds) {
-        finishSet();
-      }
-    }, 100) as unknown as number;
+  // Shared by fresh starts and resumed-from-checkpoint runs: the timer ticks
+  // off the wall clock (see setTimer.ts) and re-checks on wake, so it picks
+  // up exactly where the checkpoint left off.
+  function startTimerFor(ex: Exercise | null) {
+    const goal = ex?.kind === 'EXERCISE_KIND_TIMED' ? (ex.goalDurationSeconds ?? null) : null;
+    if (!wakeLock) wakeLock = acquireWakeLock();
+    timer = startSetTimer(
+      goal,
+      (sec) => { elapsedSec = sec; },
+      () => finishSet()
+    );
   }
 
   function finishSet() {
-    if (timerHandle !== null) { clearInterval(timerHandle); timerHandle = null; }
+    if (timer) {
+      // Sync from the wall clock so the logged duration is exact even if the
+      // last tick is up to 100ms stale.
+      elapsedSec = timer.elapsedSec();
+      timer.stop();
+      timer = null;
+    }
     cues.end();
     void wakeLock?.release();
     wakeLock = null;
@@ -136,7 +257,8 @@
     const setIdx = currentSetIndex;
     const setTot = totalSets;
 
-    await logSessionResilient({
+    // The service worker queues this offline and replays it on reconnect.
+    await sessions.log({
       clientId: uuid(),
       exerciseId: current.exerciseId,
       routineRunId: runId,
@@ -176,6 +298,8 @@
   }
 
   async function endRun() {
+    runEnded = true;
+    if (cpTimer) { clearTimeout(cpTimer); cpTimer = null; }
     try { await routines.endRun(runId); } catch {}
     goto('/');
   }

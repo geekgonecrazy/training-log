@@ -58,7 +58,48 @@ message RoutineRun {
   int64 routine_id = 2;
   google.protobuf.Timestamp started_at = 3;
   optional google.protobuf.Timestamp ended_at = 4;
+  // Last runner checkpoint, if any. Cleared when the run ends.
+  optional RoutineRunCheckpoint checkpoint = 5;
+  optional google.protobuf.Timestamp checkpointed_at = 6;
 }
+
+// Runner checkpoint: a snapshot of the client's in-memory runner state,
+// checkpointed periodically during a run. The server doesn't interpret the
+// state machine — it persists and returns it — but the in-flight set's
+// started_at lets any client compute elapsed time as now - set_started_at
+// (wall clock), so a run interrupted by an OS webview kill can tell whether
+// a timed set already reached its goal.
+message RoutineRunCheckpoint {
+  // Index into the routine's items currently being presented; -1 = none.
+  int32 cursor = 1;
+  // Per-item progress, parallel to the routine's items.
+  repeated RoutineItemState items = 2;
+  // ready | running | awaiting_difficulty
+  string phase = 3;
+  // When the in-flight set started (client clock; present while running).
+  optional google.protobuf.Timestamp set_started_at = 4;
+  // Last known elapsed seconds for a finished set (awaiting_difficulty).
+  int32 elapsed_seconds = 5;
+  // Draft answers collected on the difficulty screen.
+  int32 actual_count = 6;
+  optional double actual_weight_lb = 7;
+  string note = 8;
+}
+
+message RoutineItemState {
+  int32 sets_done = 1;
+  int32 total_sets = 2;
+  bool skipped = 3;
+}
+
+message GetRoutineRunRequest { int64 id = 1; }
+message GetRoutineRunResponse { RoutineRun run = 1; }
+
+message CheckpointRunRequest {
+  int64 run_id = 1;
+  RoutineRunCheckpoint checkpoint = 2;
+}
+message CheckpointRunResponse { RoutineRun run = 1; }
 
 message StartRoutineRequest { int64 routine_id = 1; }
 message StartRoutineResponse { RoutineRun run = 1; }

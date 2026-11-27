@@ -3,6 +3,7 @@ package sqlite
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -188,8 +189,9 @@ func (s *routineStore) StartRun(ctx context.Context, userID, routineID int64, st
 
 func (s *routineStore) EndRun(ctx context.Context, userID, runID int64, endedAt time.Time) (*store.RoutineRun, error) {
 	defer trackDBOp("update", "routine_runs", "EndRun")()
+	// Clear the checkpoint: the run is over, so the resume state is dead weight.
 	res, err := s.db.ExecContext(ctx,
-		`UPDATE routine_runs SET ended_at = ? WHERE id = ? AND user_id = ? AND ended_at IS NULL`,
+		`UPDATE routine_runs SET ended_at = ?, checkpoint_json = NULL, checkpointed_at = NULL WHERE id = ? AND user_id = ? AND ended_at IS NULL`,
 		endedAt.Unix(), runID, userID)
 	if err != nil {
 		return nil, err
@@ -205,17 +207,42 @@ func (s *routineStore) EndRun(ctx context.Context, userID, runID int64, endedAt 
 	return s.GetRun(ctx, userID, runID)
 }
 
+func (s *routineStore) CheckpointRun(ctx context.Context, userID, runID int64, cp *store.RunCheckpoint, at time.Time) (*store.RoutineRun, error) {
+	defer trackDBOp("update", "routine_runs", "CheckpointRun")()
+	blob, err := json.Marshal(cp)
+	if err != nil {
+		return nil, fmt.Errorf("marshal checkpoint: %w", err)
+	}
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE routine_runs SET checkpoint_json = ?, checkpointed_at = ? WHERE id = ? AND user_id = ? AND ended_at IS NULL`,
+		string(blob), at.Unix(), runID, userID)
+	if err != nil {
+		return nil, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
+		// Missing run, or already ended — checkpoints are moot either way.
+		return nil, store.ErrNotFound
+	}
+	return s.GetRun(ctx, userID, runID)
+}
+
 func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.RoutineRun, error) {
 	defer trackDBOp("select", "routine_runs", "GetRun")()
 	row := s.db.QueryRowContext(ctx,
-		`SELECT id, user_id, routine_id, started_at, ended_at FROM routine_runs WHERE id = ? AND user_id = ?`,
+		`SELECT id, user_id, routine_id, started_at, ended_at, checkpoint_json, checkpointed_at FROM routine_runs WHERE id = ? AND user_id = ?`,
 		runID, userID)
 	var (
 		r       store.RoutineRun
 		started int64
 		ended   sql.NullInt64
+		ckpt    sql.NullString
+		ckptAt  sql.NullInt64
 	)
-	if err := row.Scan(&r.ID, &r.UserID, &r.RoutineID, &started, &ended); err != nil {
+	if err := row.Scan(&r.ID, &r.UserID, &r.RoutineID, &started, &ended, &ckpt, &ckptAt); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, store.ErrNotFound
 		}
@@ -225,6 +252,18 @@ func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.
 	if ended.Valid {
 		ts := time.Unix(ended.Int64, 0).UTC()
 		r.EndedAt = &ts
+	}
+	if ckptAt.Valid {
+		ts := time.Unix(ckptAt.Int64, 0).UTC()
+		r.CheckpointedAt = &ts
+	}
+	if ckpt.Valid {
+		// A corrupt checkpoint is treated as no checkpoint: resuming fresh
+		// beats failing to load the run at all.
+		var cp store.RunCheckpoint
+		if err := json.Unmarshal([]byte(ckpt.String), &cp); err == nil {
+			r.Checkpoint = &cp
+		}
 	}
 	return &r, nil
 }

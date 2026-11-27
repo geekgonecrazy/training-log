@@ -4,7 +4,7 @@
   import Icon from '$lib/components/Icon.svelte';
   import { exercises as exercisesApi, routines as routinesApi, reports as reportsApi } from '$lib/api/endpoints';
   import type { Exercise, Routine, ProgressionSuggestion } from '$lib/api/types';
-  import { setupOutboxAutoFlush, flushOutbox, outboxCount } from '$lib/api/outbox';
+  import { setupOfflineFlush, flushOfflineQueue, pendingWrites } from '$lib/api/offline';
   import { authStore } from '$lib/stores/auth';
   import { exerciseGoalSummary, kindIcon } from '$lib/util/format';
 
@@ -15,7 +15,10 @@
   let loading = true;
 
   onMount(async () => {
-    setupOutboxAutoFlush();
+    // The service worker owns the offline write queue; we just show the count
+    // and poke it to flush. Replayed writes announce themselves as a
+    // QUEUE_FLUSHED message.
+    setupOfflineFlush(() => void recount());
     const [a, b, c] = await Promise.all([
       exercisesApi.list(),
       routinesApi.list(),
@@ -24,13 +27,14 @@
     exs = a.exercises ?? [];
     rts = b.routines ?? [];
     suggestions = c.suggestions ?? [];
-    pending = await outboxCount();
-    if (navigator.onLine && pending > 0) {
-      const r = await flushOutbox();
-      pending = r.remaining;
-    }
+    pending = await pendingWrites();
+    if (pending > 0 && navigator.onLine) flushOfflineQueue();
     loading = false;
   });
+
+  async function recount() {
+    pending = await pendingWrites();
+  }
 
   function greeting(): string {
     const h = new Date().getHours();

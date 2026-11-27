@@ -2,11 +2,11 @@
   import { onMount, onDestroy } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { exercises as exApi, machines as machinesApi } from '$lib/api/endpoints';
-  import { logSessionResilient } from '$lib/api/outbox';
+  import { exercises as exApi, machines as machinesApi, sessions } from '$lib/api/endpoints';
   import type { Exercise, Machine, Difficulty } from '$lib/api/types';
   import { cues, unlockAudio } from '$lib/audio/cues';
   import { acquireWakeLock } from '$lib/util/wakelock';
+  import { startSetTimer, type SetTimer } from '$lib/util/setTimer';
   import { uuid } from '$lib/util/uuid';
   import DifficultyButtons from '$lib/components/DifficultyButtons.svelte';
   import RepsStepper from '$lib/components/RepsStepper.svelte';
@@ -24,7 +24,7 @@
   let actualWeight: number | null = null;
   let note = '';
   let setStartedAt = 0;
-  let timerHandle: number | null = null;
+  let timer: SetTimer | null = null;
   let wakeLock: { release(): Promise<void> } | null = null;
 
   onMount(async () => {
@@ -40,7 +40,8 @@
   });
 
   onDestroy(() => {
-    if (timerHandle !== null) clearInterval(timerHandle);
+    timer?.stop();
+    timer = null;
     void wakeLock?.release();
     wakeLock = null;
   });
@@ -53,17 +54,22 @@
     phase = 'running';
     cues.start();
     if (!wakeLock) wakeLock = acquireWakeLock();
-    timerHandle = window.setInterval(() => {
-      elapsedSec = Math.floor((Date.now() - setStartedAt) / 1000);
-      if (ex?.kind === 'EXERCISE_KIND_TIMED' && ex.goalDurationSeconds &&
-          elapsedSec >= ex.goalDurationSeconds) {
-        finishSet();
-      }
-    }, 100) as unknown as number;
+
+    timer = startSetTimer(
+      ex.kind === 'EXERCISE_KIND_TIMED' ? (ex.goalDurationSeconds ?? null) : null,
+      (sec) => { elapsedSec = sec; },
+      () => finishSet()
+    );
   }
 
   function finishSet() {
-    if (timerHandle !== null) { clearInterval(timerHandle); timerHandle = null; }
+    if (timer) {
+      // Sync from the wall clock so the logged duration is exact even if the
+      // last tick is up to 100ms stale.
+      elapsedSec = timer.elapsedSec();
+      timer.stop();
+      timer = null;
+    }
     cues.end();
     void wakeLock?.release();
     wakeLock = null;
@@ -75,7 +81,8 @@
 
   async function chooseDifficulty(d: Difficulty) {
     if (!ex) return;
-    await logSessionResilient({
+    // The service worker queues this offline and replays it on reconnect.
+    await sessions.log({
       clientId: uuid(),
       exerciseId: ex.id,
       startedAt: new Date(setStartedAt || Date.now()).toISOString(),
@@ -104,7 +111,8 @@
 
   async function logged() {
     if (!ex) return;
-    await logSessionResilient({
+    // The service worker queues this offline and replays it on reconnect.
+    await sessions.log({
       clientId: uuid(),
       exerciseId: ex.id,
       startedAt: new Date().toISOString(),
