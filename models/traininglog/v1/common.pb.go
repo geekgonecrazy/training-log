@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: habit/v1/common.proto
+// source: traininglog/v1/common.proto
 
-package habitv1
+package traininglogv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -60,11 +60,11 @@ func (x ExerciseKind) String() string {
 }
 
 func (ExerciseKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_habit_v1_common_proto_enumTypes[0].Descriptor()
+	return file_traininglog_v1_common_proto_enumTypes[0].Descriptor()
 }
 
 func (ExerciseKind) Type() protoreflect.EnumType {
-	return &file_habit_v1_common_proto_enumTypes[0]
+	return &file_traininglog_v1_common_proto_enumTypes[0]
 }
 
 func (x ExerciseKind) Number() protoreflect.EnumNumber {
@@ -73,7 +73,7 @@ func (x ExerciseKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExerciseKind.Descriptor instead.
 func (ExerciseKind) EnumDescriptor() ([]byte, []int) {
-	return file_habit_v1_common_proto_rawDescGZIP(), []int{0}
+	return file_traininglog_v1_common_proto_rawDescGZIP(), []int{0}
 }
 
 type SessionStatus int32
@@ -115,11 +115,11 @@ func (x SessionStatus) String() string {
 }
 
 func (SessionStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_habit_v1_common_proto_enumTypes[1].Descriptor()
+	return file_traininglog_v1_common_proto_enumTypes[1].Descriptor()
 }
 
 func (SessionStatus) Type() protoreflect.EnumType {
-	return &file_habit_v1_common_proto_enumTypes[1]
+	return &file_traininglog_v1_common_proto_enumTypes[1]
 }
 
 func (x SessionStatus) Number() protoreflect.EnumNumber {
@@ -128,7 +128,7 @@ func (x SessionStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SessionStatus.Descriptor instead.
 func (SessionStatus) EnumDescriptor() ([]byte, []int) {
-	return file_habit_v1_common_proto_rawDescGZIP(), []int{1}
+	return file_traininglog_v1_common_proto_rawDescGZIP(), []int{1}
 }
 
 type Difficulty int32
@@ -173,11 +173,11 @@ func (x Difficulty) String() string {
 }
 
 func (Difficulty) Descriptor() protoreflect.EnumDescriptor {
-	return file_habit_v1_common_proto_enumTypes[2].Descriptor()
+	return file_traininglog_v1_common_proto_enumTypes[2].Descriptor()
 }
 
 func (Difficulty) Type() protoreflect.EnumType {
-	return &file_habit_v1_common_proto_enumTypes[2]
+	return &file_traininglog_v1_common_proto_enumTypes[2]
 }
 
 func (x Difficulty) Number() protoreflect.EnumNumber {
@@ -186,14 +186,14 @@ func (x Difficulty) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Difficulty.Descriptor instead.
 func (Difficulty) EnumDescriptor() ([]byte, []int) {
-	return file_habit_v1_common_proto_rawDescGZIP(), []int{2}
+	return file_traininglog_v1_common_proto_rawDescGZIP(), []int{2}
 }
 
-var File_habit_v1_common_proto protoreflect.FileDescriptor
+var File_traininglog_v1_common_proto protoreflect.FileDescriptor
 
-const file_habit_v1_common_proto_rawDesc = "" +
+const file_traininglog_v1_common_proto_rawDesc = "" +
 	"\n" +
-	"\x15habit/v1/common.proto\x12\bhabit.v1*\x97\x01\n" +
+	"\x1btraininglog/v1/common.proto\x12\x0etraininglog.v1*\x97\x01\n" +
 	"\fExerciseKind\x12\x1d\n" +
 	"\x19EXERCISE_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13EXERCISE_KIND_TIMED\x10\x01\x12\x19\n" +
@@ -213,28 +213,28 @@ const file_habit_v1_common_proto_rawDesc = "" +
 	"\x13DIFFICULTY_MODERATE\x10\x02\x12\x13\n" +
 	"\x0fDIFFICULTY_HARD\x10\x03\x12\x18\n" +
 	"\x14DIFFICULTY_VERY_HARD\x10\x04\x12\x15\n" +
-	"\x11DIFFICULTY_FAILED\x10\x05B\x9b\x01\n" +
-	"\fcom.habit.v1B\vCommonProtoP\x01Z=github.com/geekgonecrazy/training-log/models/habit/v1;habitv1\xa2\x02\x03HXX\xaa\x02\bHabit.V1\xca\x02\bHabit\\V1\xe2\x02\x14Habit\\V1\\GPBMetadata\xea\x02\tHabit::V1b\x06proto3"
+	"\x11DIFFICULTY_FAILED\x10\x05B\xc5\x01\n" +
+	"\x12com.traininglog.v1B\vCommonProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
-	file_habit_v1_common_proto_rawDescOnce sync.Once
-	file_habit_v1_common_proto_rawDescData []byte
+	file_traininglog_v1_common_proto_rawDescOnce sync.Once
+	file_traininglog_v1_common_proto_rawDescData []byte
 )
 
-func file_habit_v1_common_proto_rawDescGZIP() []byte {
-	file_habit_v1_common_proto_rawDescOnce.Do(func() {
-		file_habit_v1_common_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_habit_v1_common_proto_rawDesc), len(file_habit_v1_common_proto_rawDesc)))
+func file_traininglog_v1_common_proto_rawDescGZIP() []byte {
+	file_traininglog_v1_common_proto_rawDescOnce.Do(func() {
+		file_traininglog_v1_common_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_traininglog_v1_common_proto_rawDesc), len(file_traininglog_v1_common_proto_rawDesc)))
 	})
-	return file_habit_v1_common_proto_rawDescData
+	return file_traininglog_v1_common_proto_rawDescData
 }
 
-var file_habit_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_habit_v1_common_proto_goTypes = []any{
-	(ExerciseKind)(0),  // 0: habit.v1.ExerciseKind
-	(SessionStatus)(0), // 1: habit.v1.SessionStatus
-	(Difficulty)(0),    // 2: habit.v1.Difficulty
+var file_traininglog_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_traininglog_v1_common_proto_goTypes = []any{
+	(ExerciseKind)(0),  // 0: traininglog.v1.ExerciseKind
+	(SessionStatus)(0), // 1: traininglog.v1.SessionStatus
+	(Difficulty)(0),    // 2: traininglog.v1.Difficulty
 }
-var file_habit_v1_common_proto_depIdxs = []int32{
+var file_traininglog_v1_common_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
 	0, // [0:0] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
@@ -242,26 +242,26 @@ var file_habit_v1_common_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_habit_v1_common_proto_init() }
-func file_habit_v1_common_proto_init() {
-	if File_habit_v1_common_proto != nil {
+func init() { file_traininglog_v1_common_proto_init() }
+func file_traininglog_v1_common_proto_init() {
+	if File_traininglog_v1_common_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_habit_v1_common_proto_rawDesc), len(file_habit_v1_common_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_common_proto_rawDesc), len(file_traininglog_v1_common_proto_rawDesc)),
 			NumEnums:      3,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_habit_v1_common_proto_goTypes,
-		DependencyIndexes: file_habit_v1_common_proto_depIdxs,
-		EnumInfos:         file_habit_v1_common_proto_enumTypes,
+		GoTypes:           file_traininglog_v1_common_proto_goTypes,
+		DependencyIndexes: file_traininglog_v1_common_proto_depIdxs,
+		EnumInfos:         file_traininglog_v1_common_proto_enumTypes,
 	}.Build()
-	File_habit_v1_common_proto = out.File
-	file_habit_v1_common_proto_goTypes = nil
-	file_habit_v1_common_proto_depIdxs = nil
+	File_traininglog_v1_common_proto = out.File
+	file_traininglog_v1_common_proto_goTypes = nil
+	file_traininglog_v1_common_proto_depIdxs = nil
 }

@@ -30,6 +30,15 @@ export interface User {
   createdAt: string;
 }
 
+// OAuth clients (AI agents) holding tokens against the MCP endpoint.
+export interface ConnectedApp {
+  clientId: string;
+  name: string;
+  connectedAt: string;
+  lastActiveAt: string;
+  active: boolean;
+}
+
 export interface Machine {
   id: string;
   name: string;

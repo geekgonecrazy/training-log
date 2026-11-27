@@ -1,20 +1,33 @@
 server:
   address: ":8080"
   internal_address: ":9090"             # /health, /health/ready, /metrics. Empty to disable.
+  # Externally-reachable base URL (scheme + host, no trailing slash). Required
+  # when MCP is enabled: used as the OAuth issuer, the RFC 8707 resource
+  # indicator audience, and to build discovery document URLs.
+  public_url: "https://training-log.example.com"
   read_timeout: 15s
   write_timeout: 30s
   shutdown_timeout: 10s
 
 database:
-  path: ./data/habit.db
+  path: ./data/training-log.db
 
 auth:
-  jwt_secret: "${JWT_SECRET}"          # required; set in env. Fail-fast if empty in non-dev.
-  access_token_ttl: 15m
-  refresh_token_ttl: 720h               # 30 days
+  # ES256 signing key, required. Two accepted forms:
+  #   - single-line base64 (PKCS#8 DER) — use for ${JWT_PRIVATE_KEY} env refs
+  #   - PKCS#8 PEM block — use with a YAML block scalar (jwt_private_key: |)
+  # Generate with: go run ./cmd/genkeys
+  jwt_private_key: "${JWT_PRIVATE_KEY}"
+  access_token_ttl: 15m                 # short-lived; both browser and MCP tokens
+  refresh_token_ttl: 720h               # 30 days, rotated per use, revocable
   registration_open: false              # flip true once to bootstrap your account
   cookie_domain: ""                     # leave empty to default to request host
   cookie_secure: true                   # set false only for local http dev
+
+mcp:
+  enabled: true                         # serves /mcp + the OAuth endpoints
+  access_token_ttl: 15m                 # day-to-day validation is stateless JWT verification
+  code_ttl: 60s                         # one-time authorization codes
 
 log:
   level: info                           # debug | info | warn | error

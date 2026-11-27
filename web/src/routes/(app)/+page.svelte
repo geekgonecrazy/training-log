@@ -49,7 +49,7 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" showLogout />
+  <AppHeader title="" />
 
   <h1 class="title-large">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
   <p class="subtitle">Let's get a workout in.</p>

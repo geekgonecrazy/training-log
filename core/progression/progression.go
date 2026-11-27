@@ -10,7 +10,7 @@ import (
 	"context"
 	"fmt"
 
-	habitv1 "github.com/geekgonecrazy/training-log/models/habit/v1"
+	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
 	"github.com/geekgonecrazy/training-log/store"
 )
 
@@ -26,16 +26,16 @@ func New(s store.Store) *Suggester {
 	return &Suggester{Store: s, Window: DefaultWindow}
 }
 
-func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*habitv1.ProgressionSuggestion, error) {
+func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*traininglogv1.ProgressionSuggestion, error) {
 	exs, err := s.Store.Exercises().List(ctx, userID, false)
 	if err != nil {
 		return nil, err
 	}
-	var out []*habitv1.ProgressionSuggestion
+	var out []*traininglogv1.ProgressionSuggestion
 	for _, e := range exs {
 		switch e.Kind {
-		case int32(habitv1.ExerciseKind_EXERCISE_KIND_COUNTED),
-			int32(habitv1.ExerciseKind_EXERCISE_KIND_TIMED):
+		case int32(traininglogv1.ExerciseKind_EXERCISE_KIND_COUNTED),
+			int32(traininglogv1.ExerciseKind_EXERCISE_KIND_TIMED):
 			// only goal-based kinds get suggestions
 		default:
 			continue
@@ -56,8 +56,8 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*habit
 				break
 			}
 			d := *sn.Difficulty
-			if d != int32(habitv1.Difficulty_DIFFICULTY_EASY) &&
-				d != int32(habitv1.Difficulty_DIFFICULTY_MODERATE) {
+			if d != int32(traininglogv1.Difficulty_DIFFICULTY_EASY) &&
+				d != int32(traininglogv1.Difficulty_DIFFICULTY_MODERATE) {
 				ok = false
 				break
 			}
@@ -70,14 +70,14 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*habit
 			continue
 		}
 
-		sug := &habitv1.ProgressionSuggestion{
+		sug := &traininglogv1.ProgressionSuggestion{
 			ExerciseId:         e.ID,
 			ExerciseName:       e.Name,
-			Kind:               habitv1.ExerciseKind(e.Kind),
+			Kind:               traininglogv1.ExerciseKind(e.Kind),
 			SupportingSessions: int32(len(recent)),
 		}
-		switch habitv1.ExerciseKind(e.Kind) {
-		case habitv1.ExerciseKind_EXERCISE_KIND_COUNTED:
+		switch traininglogv1.ExerciseKind(e.Kind) {
+		case traininglogv1.ExerciseKind_EXERCISE_KIND_COUNTED:
 			if e.GoalCount != nil {
 				cur := *e.GoalCount
 				sug.CurrentGoalCount = &cur
@@ -86,7 +86,7 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*habit
 			} else {
 				sug.Recommendation = "Set a goal count and try bumping it next session"
 			}
-		case habitv1.ExerciseKind_EXERCISE_KIND_TIMED:
+		case traininglogv1.ExerciseKind_EXERCISE_KIND_TIMED:
 			if e.GoalDurationSeconds != nil {
 				cur := *e.GoalDurationSeconds
 				sug.CurrentGoalDurationSeconds = &cur
@@ -102,13 +102,13 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*habit
 }
 
 func metGoal(e *store.Exercise, sn *store.Session) bool {
-	switch habitv1.ExerciseKind(e.Kind) {
-	case habitv1.ExerciseKind_EXERCISE_KIND_COUNTED:
+	switch traininglogv1.ExerciseKind(e.Kind) {
+	case traininglogv1.ExerciseKind_EXERCISE_KIND_COUNTED:
 		if e.GoalCount == nil || sn.CountCompleted == nil {
 			return false
 		}
 		return *sn.CountCompleted >= *e.GoalCount
-	case habitv1.ExerciseKind_EXERCISE_KIND_TIMED:
+	case traininglogv1.ExerciseKind_EXERCISE_KIND_TIMED:
 		if e.GoalDurationSeconds == nil || sn.DurationSeconds == nil {
 			return false
 		}

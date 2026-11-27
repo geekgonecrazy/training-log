@@ -13,6 +13,7 @@ import (
 
 	"github.com/geekgonecrazy/training-log/config"
 	"github.com/geekgonecrazy/training-log/controllers"
+	"github.com/geekgonecrazy/training-log/core/auth"
 	"github.com/geekgonecrazy/training-log/core/metrics"
 	"github.com/geekgonecrazy/training-log/router"
 	"github.com/geekgonecrazy/training-log/store/sqlite"
@@ -42,8 +43,14 @@ func main() {
 		Domain: cfg.Auth.CookieDomain,
 		Secure: cfg.Auth.CookieSecure,
 	}
-	authCtrl := controllers.NewAuthController(st, cfg.Auth, cookieOpts)
-	habitCtrl := controllers.NewHabitController(st)
+	keys, err := auth.LoadKeySet(cfg.Auth.JWTPrivateKey)
+	if err != nil {
+		logger.Error("load signing key", "err", err)
+		os.Exit(1)
+	}
+	issuer := router.Issuer(cfg.Server.PublicURL)
+	authCtrl := controllers.NewAuthController(st, keys, issuer, cfg.Auth, cookieOpts)
+	trainingCtrl := controllers.NewTrainingController(st)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
@@ -51,8 +58,9 @@ func main() {
 	handler, err := router.New(ctx, router.Deps{
 		Cfg:        cfg,
 		Logger:     logger,
+		Keys:       keys,
 		Auth:       authCtrl,
-		Habit:      habitCtrl,
+		Training:   trainingCtrl,
 		StaticRoot: webfs.FS(),
 	})
 	if err != nil {

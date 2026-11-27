@@ -1,14 +1,14 @@
 syntax = "proto3";
 
-package habit.v1;
+package traininglog.v1;
 
 import "google/api/annotations.proto";
-import "habit/v1/auth.proto";
-import "habit/v1/exercise.proto";
-import "habit/v1/machine.proto";
-import "habit/v1/report.proto";
-import "habit/v1/routine.proto";
-import "habit/v1/session.proto";
+import "traininglog/v1/auth.proto";
+import "traininglog/v1/exercise.proto";
+import "traininglog/v1/machine.proto";
+import "traininglog/v1/report.proto";
+import "traininglog/v1/routine.proto";
+import "traininglog/v1/session.proto";
 
 service AuthService {
   rpc Register(RegisterRequest) returns (RegisterResponse) {
@@ -26,9 +26,24 @@ service AuthService {
   rpc Me(MeRequest) returns (MeResponse) {
     option (google.api.http) = { get: "/v1/auth/me" };
   }
+  rpc ListConnectedApps(ListConnectedAppsRequest) returns (ListConnectedAppsResponse) {
+    option (google.api.http) = { get: "/v1/auth/connected-apps" };
+  }
+  rpc RevokeConnectedApp(RevokeConnectedAppRequest) returns (RevokeConnectedAppResponse) {
+    option (google.api.http) = { post: "/v1/auth/connected-apps/{client_id}:revoke" body: "*" };
+  }
+  rpc UpdateMe(UpdateMeRequest) returns (UpdateMeResponse) {
+    option (google.api.http) = { put: "/v1/auth/me" body: "*" };
+  }
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse) {
+    option (google.api.http) = { post: "/v1/auth/password:change" body: "*" };
+  }
+  rpc RevokeAllSessions(RevokeAllSessionsRequest) returns (RevokeAllSessionsResponse) {
+    option (google.api.http) = { post: "/v1/auth/sessions:revoke-all" body: "*" };
+  }
 }
 
-service HabitService {
+service TrainingService {
   // Machines
   rpc ListMachines(ListMachinesRequest) returns (ListMachinesResponse) {
     option (google.api.http) = { get: "/v1/machines" };
@@ -92,6 +107,9 @@ service HabitService {
   }
   rpc CheckpointRun(CheckpointRunRequest) returns (CheckpointRunResponse) {
     option (google.api.http) = { post: "/v1/routine-runs/{run_id}:checkpoint" body: "*" };
+  }
+  rpc ListActiveRuns(ListActiveRunsRequest) returns (ListActiveRunsResponse) {
+    option (google.api.http) = { get: "/v1/routine-runs/active" };
   }
 
   // Sessions

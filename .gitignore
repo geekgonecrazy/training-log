@@ -31,3 +31,4 @@ webfs/dist/*
 .idea/
 .vscode/
 *.swp
+.claude/

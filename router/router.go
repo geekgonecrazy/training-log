@@ -26,20 +26,24 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"google.golang.org/grpc/metadata"
+
 	"github.com/geekgonecrazy/training-log/config"
 	"github.com/geekgonecrazy/training-log/controllers"
-	habitv1 "github.com/geekgonecrazy/training-log/models/habit/v1"
+	"github.com/geekgonecrazy/training-log/core/auth"
+	"github.com/geekgonecrazy/training-log/mcp"
+	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
 	"github.com/geekgonecrazy/training-log/router/middleware"
-
-	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
-	"google.golang.org/grpc/metadata"
 )
 
 type Deps struct {
 	Cfg        config.Config
 	Logger     *slog.Logger
+	Keys       *auth.KeySet // ES256 signing keys (also published via JWKS)
 	Auth       *controllers.AuthController
-	Habit      *controllers.HabitController
+	Training   *controllers.TrainingController
 	StaticRoot fs.FS // expected to point at the built SvelteKit app's root (with index.html at root)
 }
 
@@ -51,10 +55,10 @@ func New(ctx context.Context, d Deps) (http.Handler, error) {
 		runtime.WithErrorHandler(runtime.DefaultHTTPErrorHandler),
 	)
 
-	if err := habitv1.RegisterAuthServiceHandlerServer(ctx, gwMux, d.Auth); err != nil {
+	if err := traininglogv1.RegisterAuthServiceHandlerServer(ctx, gwMux, d.Auth); err != nil {
 		return nil, err
 	}
-	if err := habitv1.RegisterHabitServiceHandlerServer(ctx, gwMux, d.Habit); err != nil {
+	if err := traininglogv1.RegisterTrainingServiceHandlerServer(ctx, gwMux, d.Training); err != nil {
 		return nil, err
 	}
 
@@ -62,12 +66,58 @@ func New(ctx context.Context, d Deps) (http.Handler, error) {
 	root.Handle("/v1/", gwMux)
 	root.Handle("/", spaHandler(d.StaticRoot, d.Logger))
 
+	// OAuth authorization server + MCP endpoint.
+	oauth := &OAuthServer{
+		Store:  d.Auth.Store,
+		Keys:   d.Keys,
+		Cfg:    d.Cfg,
+		Logger: d.Logger,
+	}
+	root.HandleFunc("GET /.well-known/oauth-protected-resource", oauth.handleProtectedResourceMetadata)
+	root.HandleFunc("GET /.well-known/oauth-authorization-server", oauth.handleAuthorizationServerMetadata)
+	root.HandleFunc("GET /.well-known/jwks.json", oauth.handleJWKS)
+	root.HandleFunc("POST /oauth/register", oauth.handleRegister)
+	root.HandleFunc("GET /oauth/authorize", oauth.handleAuthorize)
+	root.HandleFunc("POST /oauth/consent", oauth.handleConsent)
+	root.HandleFunc("GET /oauth/client-info", oauth.handleClientInfo)
+	root.HandleFunc("POST /oauth/token", oauth.handleToken)
+	root.HandleFunc("POST /oauth/revoke", oauth.handleRevoke)
+
+	if d.Cfg.MCP.Enabled {
+		mcpServer := mcp.New(d.Training, d.Logger)
+		issuer, resource := Issuer(d.Cfg.Server.PublicURL), MCPResourceURI(d.Cfg.Server.PublicURL)
+		handler := mcpsdk.NewStreamableHTTPHandler(
+			func(*http.Request) *mcpsdk.Server { return mcpServer },
+			&mcpsdk.StreamableHTTPOptions{
+				// Stateless: one JSON-RPC exchange per POST, ephemeral session,
+				// no session store. Required for spec version 2026-07-28+.
+				Stateless:    true,
+				JSONResponse: true,
+			},
+		)
+		root.Handle("/mcp", middleware.MCPAuth(d.Keys, issuer, resource, issuer+"/.well-known/oauth-protected-resource")(handler))
+	}
+
+	// Endpoints that manage their own auth (or are public by design); the
+	// cookie-Auth middleware skips them so metrics aren't polluted by
+	// missing-cookie noise.
+	publicPaths := []string{
+		"/v1/auth/",
+		"/.well-known/",
+		"/oauth/register",
+		"/oauth/token",
+		"/oauth/revoke",
+		"/oauth/authorize",
+		"/oauth/consent",
+		"/oauth/client-info",
+	}
+
 	stack := chain(
 		middleware.RequestID,
 		middleware.Metrics,
 		middleware.Logging(d.Logger),
 		middleware.Recover(d.Logger),
-		middleware.Auth([]byte(d.Cfg.Auth.JWTSecret), []string{"/v1/auth/"}),
+		middleware.Auth(d.Keys, publicPaths),
 	)
 
 	return stack(root), nil

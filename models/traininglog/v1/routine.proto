@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package habit.v1;
+package traininglog.v1;
 
 import "google/protobuf/timestamp.proto";
 
@@ -106,3 +106,14 @@ message StartRoutineResponse { RoutineRun run = 1; }
 
 message EndRoutineRunRequest { int64 run_id = 1; }
 message EndRoutineRunResponse { RoutineRun run = 1; }
+
+// An in-progress run joined with its routine's name — lets a client (or AI
+// agent) discover and resume an interrupted workout.
+message ActiveRoutineRun {
+  RoutineRun run = 1;
+  string routine_name = 2;
+}
+message ListActiveRunsRequest {}
+message ListActiveRunsResponse {
+  repeated ActiveRoutineRun runs = 1;
+}

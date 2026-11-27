@@ -22,6 +22,8 @@ var (
 type Store interface {
 	Users() UserStore
 	RefreshTokens() RefreshTokenStore
+	OAuthClients() OAuthClientStore
+	OAuthCodes() OAuthCodeStore
 	Machines() MachineStore
 	Exercises() ExerciseStore
 	Routines() RoutineStore
@@ -44,6 +46,12 @@ type UserStore interface {
 	Create(ctx context.Context, email, passwordHash, name string) (*User, error)
 	GetByID(ctx context.Context, id int64) (*User, error)
 	GetByEmail(ctx context.Context, email string) (*User, error)
+	// Update changes profile fields. Email uniqueness is enforced
+	// (case-insensitive); ErrConflict when taken.
+	Update(ctx context.Context, id int64, email, name string) (*User, error)
+	// UpdatePassword replaces the password hash (auth flow verifies the
+	// current password first).
+	UpdatePassword(ctx context.Context, id int64, passwordHash string) error
 }
 
 // --- Refresh tokens ---
@@ -57,6 +65,11 @@ type RefreshToken struct {
 	CreatedAt time.Time
 	RevokedAt *time.Time
 	UserAgent string
+	// OAuth-issued tokens carry the DCR client_id ("" = browser session),
+	// the granted scope, and the last rotation time (for "last active" UI).
+	ClientID   string
+	Scope      string
+	LastUsedAt *time.Time
 }
 
 type RefreshTokenStore interface {
@@ -64,7 +77,65 @@ type RefreshTokenStore interface {
 	GetByHash(ctx context.Context, tokenHash string) (*RefreshToken, error)
 	Revoke(ctx context.Context, id int64, at time.Time) error
 	RevokeFamily(ctx context.Context, familyID string, at time.Time) error
+	// RevokeByClient revokes every token family granted to an OAuth client.
+	RevokeByClient(ctx context.Context, clientID string, at time.Time) error
+	// RevokeAllForUser revokes every refresh token (browser sessions and
+	// OAuth clients alike) — "sign out everywhere".
+	RevokeAllForUser(ctx context.Context, userID int64, at time.Time) error
+	// TouchLastUsed updates the rotation timestamp shown in the UI.
+	TouchLastUsed(ctx context.Context, id int64, at time.Time) error
 	DeleteExpired(ctx context.Context, before time.Time) (int64, error)
+	// ClientSummaries aggregates a user's OAuth clients (connected apps) with
+	// their activity state, for the management UI.
+	ClientSummaries(ctx context.Context, userID int64) ([]*ConnectedAppSummary, error)
+	// HasClient reports whether the user holds any token issued to clientID —
+	// the ownership check for revocation calls.
+	HasClient(ctx context.Context, userID int64, clientID string) (bool, error)
+}
+
+// ConnectedAppSummary is one OAuth client's aggregated token state.
+type ConnectedAppSummary struct {
+	ClientID     string
+	Name         string
+	ConnectedAt  time.Time
+	LastActiveAt time.Time
+	Active       bool
+}
+
+// --- OAuth ---
+
+type OAuthClient struct {
+	ClientID     string
+	Name         string
+	RedirectURIs []string // exact-match list
+	CreatedAt    time.Time
+}
+
+type OAuthClientStore interface {
+	Create(ctx context.Context, c *OAuthClient) error
+	Get(ctx context.Context, clientID string) (*OAuthClient, error)
+	List(ctx context.Context) ([]*OAuthClient, error)
+	Delete(ctx context.Context, clientID string) error
+}
+
+type OAuthCode struct {
+	CodeHash        string
+	UserID          int64
+	ClientID        string
+	RedirectURI     string
+	Scope           string
+	CodeChallenge   string
+	ChallengeMethod string
+	ExpiresAt       time.Time
+	ConsumedAt      *time.Time
+	CreatedAt       time.Time
+}
+
+type OAuthCodeStore interface {
+	Create(ctx context.Context, c *OAuthCode) error
+	// Consume atomically fetches and marks the code used; returns
+	// ErrNotFound if unknown, already consumed, or expired.
+	Consume(ctx context.Context, codeHash string, at time.Time) (*OAuthCode, error)
 }
 
 // --- Machines ---
@@ -92,7 +163,7 @@ type Exercise struct {
 	ID                  int64
 	UserID              int64
 	Name                string
-	Kind                int32 // mirrors habitv1.ExerciseKind
+	Kind                int32 // mirrors traininglogv1.ExerciseKind
 	MachineID           *int64
 	GoalCount           *int32
 	GoalDurationSeconds *int32
@@ -179,6 +250,15 @@ type RoutineStore interface {
 	// CheckpointRun stores the client's runner state on an in-progress run.
 	// Fails with ErrNotFound if the run is missing or already ended.
 	CheckpointRun(ctx context.Context, userID, runID int64, cp *RunCheckpoint, at time.Time) (*RoutineRun, error)
+	// ListActiveRuns returns in-progress runs (ended_at IS NULL), newest
+	// first, joined with the routine name.
+	ListActiveRuns(ctx context.Context, userID int64) ([]*ActiveRun, error)
+}
+
+// ActiveRun is an in-progress routine run with its routine's name.
+type ActiveRun struct {
+	Run         *RoutineRun
+	RoutineName string
 }
 
 // --- Sessions ---
@@ -190,11 +270,11 @@ type Session struct {
 	RoutineRunID    *int64
 	StartedAt       time.Time
 	EndedAt         *time.Time
-	Status          int32 // mirrors habitv1.SessionStatus
+	Status          int32 // mirrors traininglogv1.SessionStatus
 	CountCompleted  *int32
 	CountGoal       *int32
 	DurationSeconds *int32
-	Difficulty      *int32 // mirrors habitv1.Difficulty
+	Difficulty      *int32 // mirrors traininglogv1.Difficulty
 	Notes           string
 	ClientID        string
 	SetIndex        *int32
@@ -221,6 +301,7 @@ type SessionPatch struct {
 	Difficulty      *int32
 	Notes           *string
 	WeightLb        *float64
+	EndedAt         *time.Time
 }
 
 type SessionStore interface {

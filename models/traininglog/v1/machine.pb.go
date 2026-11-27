@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: habit/v1/machine.proto
+// source: traininglog/v1/machine.proto
 
-package habitv1
+package traininglogv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -35,7 +35,7 @@ type Machine struct {
 
 func (x *Machine) Reset() {
 	*x = Machine{}
-	mi := &file_habit_v1_machine_proto_msgTypes[0]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -47,7 +47,7 @@ func (x *Machine) String() string {
 func (*Machine) ProtoMessage() {}
 
 func (x *Machine) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[0]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60,7 +60,7 @@ func (x *Machine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Machine.ProtoReflect.Descriptor instead.
 func (*Machine) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{0}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Machine) GetId() int64 {
@@ -106,7 +106,7 @@ type ListMachinesRequest struct {
 
 func (x *ListMachinesRequest) Reset() {
 	*x = ListMachinesRequest{}
-	mi := &file_habit_v1_machine_proto_msgTypes[1]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -118,7 +118,7 @@ func (x *ListMachinesRequest) String() string {
 func (*ListMachinesRequest) ProtoMessage() {}
 
 func (x *ListMachinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[1]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -131,7 +131,7 @@ func (x *ListMachinesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMachinesRequest.ProtoReflect.Descriptor instead.
 func (*ListMachinesRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{1}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{1}
 }
 
 type ListMachinesResponse struct {
@@ -143,7 +143,7 @@ type ListMachinesResponse struct {
 
 func (x *ListMachinesResponse) Reset() {
 	*x = ListMachinesResponse{}
-	mi := &file_habit_v1_machine_proto_msgTypes[2]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -155,7 +155,7 @@ func (x *ListMachinesResponse) String() string {
 func (*ListMachinesResponse) ProtoMessage() {}
 
 func (x *ListMachinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[2]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -168,7 +168,7 @@ func (x *ListMachinesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMachinesResponse.ProtoReflect.Descriptor instead.
 func (*ListMachinesResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{2}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListMachinesResponse) GetMachines() []*Machine {
@@ -187,7 +187,7 @@ type GetMachineRequest struct {
 
 func (x *GetMachineRequest) Reset() {
 	*x = GetMachineRequest{}
-	mi := &file_habit_v1_machine_proto_msgTypes[3]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -199,7 +199,7 @@ func (x *GetMachineRequest) String() string {
 func (*GetMachineRequest) ProtoMessage() {}
 
 func (x *GetMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[3]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -212,7 +212,7 @@ func (x *GetMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMachineRequest.ProtoReflect.Descriptor instead.
 func (*GetMachineRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{3}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetMachineRequest) GetId() int64 {
@@ -231,7 +231,7 @@ type GetMachineResponse struct {
 
 func (x *GetMachineResponse) Reset() {
 	*x = GetMachineResponse{}
-	mi := &file_habit_v1_machine_proto_msgTypes[4]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -243,7 +243,7 @@ func (x *GetMachineResponse) String() string {
 func (*GetMachineResponse) ProtoMessage() {}
 
 func (x *GetMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[4]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -256,7 +256,7 @@ func (x *GetMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMachineResponse.ProtoReflect.Descriptor instead.
 func (*GetMachineResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{4}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetMachineResponse) GetMachine() *Machine {
@@ -277,7 +277,7 @@ type CreateMachineRequest struct {
 
 func (x *CreateMachineRequest) Reset() {
 	*x = CreateMachineRequest{}
-	mi := &file_habit_v1_machine_proto_msgTypes[5]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -289,7 +289,7 @@ func (x *CreateMachineRequest) String() string {
 func (*CreateMachineRequest) ProtoMessage() {}
 
 func (x *CreateMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[5]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -302,7 +302,7 @@ func (x *CreateMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMachineRequest.ProtoReflect.Descriptor instead.
 func (*CreateMachineRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{5}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateMachineRequest) GetName() string {
@@ -335,7 +335,7 @@ type CreateMachineResponse struct {
 
 func (x *CreateMachineResponse) Reset() {
 	*x = CreateMachineResponse{}
-	mi := &file_habit_v1_machine_proto_msgTypes[6]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +347,7 @@ func (x *CreateMachineResponse) String() string {
 func (*CreateMachineResponse) ProtoMessage() {}
 
 func (x *CreateMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[6]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +360,7 @@ func (x *CreateMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMachineResponse.ProtoReflect.Descriptor instead.
 func (*CreateMachineResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{6}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateMachineResponse) GetMachine() *Machine {
@@ -382,7 +382,7 @@ type UpdateMachineRequest struct {
 
 func (x *UpdateMachineRequest) Reset() {
 	*x = UpdateMachineRequest{}
-	mi := &file_habit_v1_machine_proto_msgTypes[7]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -394,7 +394,7 @@ func (x *UpdateMachineRequest) String() string {
 func (*UpdateMachineRequest) ProtoMessage() {}
 
 func (x *UpdateMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[7]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -407,7 +407,7 @@ func (x *UpdateMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMachineRequest.ProtoReflect.Descriptor instead.
 func (*UpdateMachineRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{7}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateMachineRequest) GetId() int64 {
@@ -447,7 +447,7 @@ type UpdateMachineResponse struct {
 
 func (x *UpdateMachineResponse) Reset() {
 	*x = UpdateMachineResponse{}
-	mi := &file_habit_v1_machine_proto_msgTypes[8]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -459,7 +459,7 @@ func (x *UpdateMachineResponse) String() string {
 func (*UpdateMachineResponse) ProtoMessage() {}
 
 func (x *UpdateMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[8]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -472,7 +472,7 @@ func (x *UpdateMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMachineResponse.ProtoReflect.Descriptor instead.
 func (*UpdateMachineResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{8}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UpdateMachineResponse) GetMachine() *Machine {
@@ -491,7 +491,7 @@ type DeleteMachineRequest struct {
 
 func (x *DeleteMachineRequest) Reset() {
 	*x = DeleteMachineRequest{}
-	mi := &file_habit_v1_machine_proto_msgTypes[9]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -503,7 +503,7 @@ func (x *DeleteMachineRequest) String() string {
 func (*DeleteMachineRequest) ProtoMessage() {}
 
 func (x *DeleteMachineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[9]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -516,7 +516,7 @@ func (x *DeleteMachineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMachineRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMachineRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{9}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DeleteMachineRequest) GetId() int64 {
@@ -534,7 +534,7 @@ type DeleteMachineResponse struct {
 
 func (x *DeleteMachineResponse) Reset() {
 	*x = DeleteMachineResponse{}
-	mi := &file_habit_v1_machine_proto_msgTypes[10]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -546,7 +546,7 @@ func (x *DeleteMachineResponse) String() string {
 func (*DeleteMachineResponse) ProtoMessage() {}
 
 func (x *DeleteMachineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_machine_proto_msgTypes[10]
+	mi := &file_traininglog_v1_machine_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -559,14 +559,14 @@ func (x *DeleteMachineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMachineResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMachineResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_machine_proto_rawDescGZIP(), []int{10}
+	return file_traininglog_v1_machine_proto_rawDescGZIP(), []int{10}
 }
 
-var File_habit_v1_machine_proto protoreflect.FileDescriptor
+var File_traininglog_v1_machine_proto protoreflect.FileDescriptor
 
-const file_habit_v1_machine_proto_rawDesc = "" +
+const file_traininglog_v1_machine_proto_rawDesc = "" +
 	"\n" +
-	"\x16habit/v1/machine.proto\x12\bhabit.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x01\n" +
+	"\x1ctraininglog/v1/machine.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x01\n" +
 	"\aMachine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -574,64 +574,64 @@ const file_habit_v1_machine_proto_rawDesc = "" +
 	"\x05notes\x18\x04 \x01(\tR\x05notes\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x15\n" +
-	"\x13ListMachinesRequest\"E\n" +
-	"\x14ListMachinesResponse\x12-\n" +
-	"\bmachines\x18\x01 \x03(\v2\x11.habit.v1.MachineR\bmachines\"#\n" +
+	"\x13ListMachinesRequest\"K\n" +
+	"\x14ListMachinesResponse\x123\n" +
+	"\bmachines\x18\x01 \x03(\v2\x17.traininglog.v1.MachineR\bmachines\"#\n" +
 	"\x11GetMachineRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"A\n" +
-	"\x12GetMachineResponse\x12+\n" +
-	"\amachine\x18\x01 \x01(\v2\x11.habit.v1.MachineR\amachine\"\\\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"G\n" +
+	"\x12GetMachineResponse\x121\n" +
+	"\amachine\x18\x01 \x01(\v2\x17.traininglog.v1.MachineR\amachine\"\\\n" +
 	"\x14CreateMachineRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\blocation\x18\x02 \x01(\tR\blocation\x12\x14\n" +
-	"\x05notes\x18\x03 \x01(\tR\x05notes\"D\n" +
-	"\x15CreateMachineResponse\x12+\n" +
-	"\amachine\x18\x01 \x01(\v2\x11.habit.v1.MachineR\amachine\"l\n" +
+	"\x05notes\x18\x03 \x01(\tR\x05notes\"J\n" +
+	"\x15CreateMachineResponse\x121\n" +
+	"\amachine\x18\x01 \x01(\v2\x17.traininglog.v1.MachineR\amachine\"l\n" +
 	"\x14UpdateMachineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\blocation\x18\x03 \x01(\tR\blocation\x12\x14\n" +
-	"\x05notes\x18\x04 \x01(\tR\x05notes\"D\n" +
-	"\x15UpdateMachineResponse\x12+\n" +
-	"\amachine\x18\x01 \x01(\v2\x11.habit.v1.MachineR\amachine\"&\n" +
+	"\x05notes\x18\x04 \x01(\tR\x05notes\"J\n" +
+	"\x15UpdateMachineResponse\x121\n" +
+	"\amachine\x18\x01 \x01(\v2\x17.traininglog.v1.MachineR\amachine\"&\n" +
 	"\x14DeleteMachineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x17\n" +
-	"\x15DeleteMachineResponseB\x9c\x01\n" +
-	"\fcom.habit.v1B\fMachineProtoP\x01Z=github.com/geekgonecrazy/training-log/models/habit/v1;habitv1\xa2\x02\x03HXX\xaa\x02\bHabit.V1\xca\x02\bHabit\\V1\xe2\x02\x14Habit\\V1\\GPBMetadata\xea\x02\tHabit::V1b\x06proto3"
+	"\x15DeleteMachineResponseB\xc6\x01\n" +
+	"\x12com.traininglog.v1B\fMachineProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
-	file_habit_v1_machine_proto_rawDescOnce sync.Once
-	file_habit_v1_machine_proto_rawDescData []byte
+	file_traininglog_v1_machine_proto_rawDescOnce sync.Once
+	file_traininglog_v1_machine_proto_rawDescData []byte
 )
 
-func file_habit_v1_machine_proto_rawDescGZIP() []byte {
-	file_habit_v1_machine_proto_rawDescOnce.Do(func() {
-		file_habit_v1_machine_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_habit_v1_machine_proto_rawDesc), len(file_habit_v1_machine_proto_rawDesc)))
+func file_traininglog_v1_machine_proto_rawDescGZIP() []byte {
+	file_traininglog_v1_machine_proto_rawDescOnce.Do(func() {
+		file_traininglog_v1_machine_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_traininglog_v1_machine_proto_rawDesc), len(file_traininglog_v1_machine_proto_rawDesc)))
 	})
-	return file_habit_v1_machine_proto_rawDescData
+	return file_traininglog_v1_machine_proto_rawDescData
 }
 
-var file_habit_v1_machine_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
-var file_habit_v1_machine_proto_goTypes = []any{
-	(*Machine)(nil),               // 0: habit.v1.Machine
-	(*ListMachinesRequest)(nil),   // 1: habit.v1.ListMachinesRequest
-	(*ListMachinesResponse)(nil),  // 2: habit.v1.ListMachinesResponse
-	(*GetMachineRequest)(nil),     // 3: habit.v1.GetMachineRequest
-	(*GetMachineResponse)(nil),    // 4: habit.v1.GetMachineResponse
-	(*CreateMachineRequest)(nil),  // 5: habit.v1.CreateMachineRequest
-	(*CreateMachineResponse)(nil), // 6: habit.v1.CreateMachineResponse
-	(*UpdateMachineRequest)(nil),  // 7: habit.v1.UpdateMachineRequest
-	(*UpdateMachineResponse)(nil), // 8: habit.v1.UpdateMachineResponse
-	(*DeleteMachineRequest)(nil),  // 9: habit.v1.DeleteMachineRequest
-	(*DeleteMachineResponse)(nil), // 10: habit.v1.DeleteMachineResponse
+var file_traininglog_v1_machine_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_traininglog_v1_machine_proto_goTypes = []any{
+	(*Machine)(nil),               // 0: traininglog.v1.Machine
+	(*ListMachinesRequest)(nil),   // 1: traininglog.v1.ListMachinesRequest
+	(*ListMachinesResponse)(nil),  // 2: traininglog.v1.ListMachinesResponse
+	(*GetMachineRequest)(nil),     // 3: traininglog.v1.GetMachineRequest
+	(*GetMachineResponse)(nil),    // 4: traininglog.v1.GetMachineResponse
+	(*CreateMachineRequest)(nil),  // 5: traininglog.v1.CreateMachineRequest
+	(*CreateMachineResponse)(nil), // 6: traininglog.v1.CreateMachineResponse
+	(*UpdateMachineRequest)(nil),  // 7: traininglog.v1.UpdateMachineRequest
+	(*UpdateMachineResponse)(nil), // 8: traininglog.v1.UpdateMachineResponse
+	(*DeleteMachineRequest)(nil),  // 9: traininglog.v1.DeleteMachineRequest
+	(*DeleteMachineResponse)(nil), // 10: traininglog.v1.DeleteMachineResponse
 	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
 }
-var file_habit_v1_machine_proto_depIdxs = []int32{
-	11, // 0: habit.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 1: habit.v1.ListMachinesResponse.machines:type_name -> habit.v1.Machine
-	0,  // 2: habit.v1.GetMachineResponse.machine:type_name -> habit.v1.Machine
-	0,  // 3: habit.v1.CreateMachineResponse.machine:type_name -> habit.v1.Machine
-	0,  // 4: habit.v1.UpdateMachineResponse.machine:type_name -> habit.v1.Machine
+var file_traininglog_v1_machine_proto_depIdxs = []int32{
+	11, // 0: traininglog.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 1: traininglog.v1.ListMachinesResponse.machines:type_name -> traininglog.v1.Machine
+	0,  // 2: traininglog.v1.GetMachineResponse.machine:type_name -> traininglog.v1.Machine
+	0,  // 3: traininglog.v1.CreateMachineResponse.machine:type_name -> traininglog.v1.Machine
+	0,  // 4: traininglog.v1.UpdateMachineResponse.machine:type_name -> traininglog.v1.Machine
 	5,  // [5:5] is the sub-list for method output_type
 	5,  // [5:5] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
@@ -639,26 +639,26 @@ var file_habit_v1_machine_proto_depIdxs = []int32{
 	0,  // [0:5] is the sub-list for field type_name
 }
 
-func init() { file_habit_v1_machine_proto_init() }
-func file_habit_v1_machine_proto_init() {
-	if File_habit_v1_machine_proto != nil {
+func init() { file_traininglog_v1_machine_proto_init() }
+func file_traininglog_v1_machine_proto_init() {
+	if File_traininglog_v1_machine_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_habit_v1_machine_proto_rawDesc), len(file_habit_v1_machine_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_machine_proto_rawDesc), len(file_traininglog_v1_machine_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_habit_v1_machine_proto_goTypes,
-		DependencyIndexes: file_habit_v1_machine_proto_depIdxs,
-		MessageInfos:      file_habit_v1_machine_proto_msgTypes,
+		GoTypes:           file_traininglog_v1_machine_proto_goTypes,
+		DependencyIndexes: file_traininglog_v1_machine_proto_depIdxs,
+		MessageInfos:      file_traininglog_v1_machine_proto_msgTypes,
 	}.Build()
-	File_habit_v1_machine_proto = out.File
-	file_habit_v1_machine_proto_goTypes = nil
-	file_habit_v1_machine_proto_depIdxs = nil
+	File_traininglog_v1_machine_proto = out.File
+	file_traininglog_v1_machine_proto_goTypes = nil
+	file_traininglog_v1_machine_proto_depIdxs = nil
 }

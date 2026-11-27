@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package habit.v1;
+package traininglog.v1;
 
 import "google/protobuf/timestamp.proto";
-import "habit/v1/common.proto";
+import "traininglog/v1/common.proto";
 
 message Session {
   int64 id = 1;
@@ -67,6 +67,8 @@ message UpdateSessionRequest {
   optional Difficulty difficulty = 5;
   optional string notes = 6;
   optional double weight_lb = 7;
+  // Set when transitioning an in-progress session to a final state.
+  optional google.protobuf.Timestamp ended_at = 8;
 }
 message UpdateSessionResponse { Session session = 1; }
 

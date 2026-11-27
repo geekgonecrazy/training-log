@@ -156,6 +156,47 @@ func (s *routineStore) Archive(ctx context.Context, userID, id int64, at time.Ti
 	return nil
 }
 
+func (s *routineStore) ListActiveRuns(ctx context.Context, userID int64) ([]*store.ActiveRun, error) {
+	defer trackDBOp("select", "routine_runs", "ListActiveRuns")()
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT r.id, r.user_id, r.routine_id, ro.name, r.started_at, r.checkpoint_json, r.checkpointed_at
+		FROM routine_runs r
+		JOIN routines ro ON ro.id = r.routine_id
+		WHERE r.user_id = ? AND r.ended_at IS NULL
+		ORDER BY r.started_at DESC`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []*store.ActiveRun
+	for rows.Next() {
+		var (
+			run     store.RoutineRun
+			name    string
+			started int64
+			cpJSON  sql.NullString
+			cpAt    sql.NullInt64
+		)
+		if err := rows.Scan(&run.ID, &run.UserID, &run.RoutineID, &name, &started, &cpJSON, &cpAt); err != nil {
+			return nil, err
+		}
+		run.StartedAt = time.Unix(started, 0).UTC()
+		if cpAt.Valid {
+			ts := time.Unix(cpAt.Int64, 0).UTC()
+			run.CheckpointedAt = &ts
+		}
+		if cpJSON.Valid && cpJSON.String != "" {
+			var cp store.RunCheckpoint
+			if err := json.Unmarshal([]byte(cpJSON.String), &cp); err == nil {
+				run.Checkpoint = &cp
+			}
+		}
+		out = append(out, &store.ActiveRun{Run: &run, RoutineName: name})
+	}
+	return out, rows.Err()
+}
+
 func (s *routineStore) StartRun(ctx context.Context, userID, routineID int64, startedAt time.Time) (*store.RoutineRun, error) {
 	defer trackDBOp("insert", "routine_runs", "StartRun")()
 	// Verify ownership of the routine.

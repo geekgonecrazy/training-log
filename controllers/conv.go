@@ -3,7 +3,7 @@ package controllers
 import (
 	"time"
 
-	habitv1 "github.com/geekgonecrazy/training-log/models/habit/v1"
+	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
 	"github.com/geekgonecrazy/training-log/store"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -24,8 +24,8 @@ func tsFromPtr(t *time.Time) *timestamppb.Timestamp {
 	return timestamppb.New(*t)
 }
 
-func userToProto(u *store.User) *habitv1.User {
-	return &habitv1.User{
+func userToProto(u *store.User) *traininglogv1.User {
+	return &traininglogv1.User{
 		Id:        u.ID,
 		Email:     u.Email,
 		Name:      u.Name,
@@ -33,8 +33,8 @@ func userToProto(u *store.User) *habitv1.User {
 	}
 }
 
-func machineToProto(m *store.Machine) *habitv1.Machine {
-	return &habitv1.Machine{
+func machineToProto(m *store.Machine) *traininglogv1.Machine {
+	return &traininglogv1.Machine{
 		Id:        m.ID,
 		Name:      m.Name,
 		Location:  m.Location,
@@ -43,11 +43,11 @@ func machineToProto(m *store.Machine) *habitv1.Machine {
 	}
 }
 
-func exerciseToProto(e *store.Exercise) *habitv1.Exercise {
-	out := &habitv1.Exercise{
+func exerciseToProto(e *store.Exercise) *traininglogv1.Exercise {
+	out := &traininglogv1.Exercise{
 		Id:           e.ID,
 		Name:         e.Name,
-		Kind:         habitv1.ExerciseKind(e.Kind),
+		Kind:         traininglogv1.ExerciseKind(e.Kind),
 		Instructions: e.Instructions,
 		CreatedAt:    tsFrom(e.CreatedAt),
 		ArchivedAt:   tsFromPtr(e.ArchivedAt),
@@ -75,17 +75,17 @@ func exerciseToProto(e *store.Exercise) *habitv1.Exercise {
 	return out
 }
 
-func routineToProto(r *store.Routine) *habitv1.Routine {
-	items := make([]*habitv1.RoutineItem, 0, len(r.Items))
+func routineToProto(r *store.Routine) *traininglogv1.Routine {
+	items := make([]*traininglogv1.RoutineItem, 0, len(r.Items))
 	for _, it := range r.Items {
-		items = append(items, &habitv1.RoutineItem{
+		items = append(items, &traininglogv1.RoutineItem{
 			Id:         it.ID,
 			RoutineId:  it.RoutineID,
 			ExerciseId: it.ExerciseID,
 			Position:   it.Position,
 		})
 	}
-	return &habitv1.Routine{
+	return &traininglogv1.Routine{
 		Id:            r.ID,
 		Name:          r.Name,
 		CreatedAt:     tsFrom(r.CreatedAt),
@@ -95,8 +95,8 @@ func routineToProto(r *store.Routine) *habitv1.Routine {
 	}
 }
 
-func routineRunToProto(r *store.RoutineRun) *habitv1.RoutineRun {
-	out := &habitv1.RoutineRun{
+func routineRunToProto(r *store.RoutineRun) *traininglogv1.RoutineRun {
+	out := &traininglogv1.RoutineRun{
 		Id:             r.ID,
 		RoutineId:      r.RoutineID,
 		StartedAt:      tsFrom(r.StartedAt),
@@ -109,8 +109,8 @@ func routineRunToProto(r *store.RoutineRun) *habitv1.RoutineRun {
 	return out
 }
 
-func runCheckpointToProto(cp *store.RunCheckpoint) *habitv1.RoutineRunCheckpoint {
-	out := &habitv1.RoutineRunCheckpoint{
+func runCheckpointToProto(cp *store.RunCheckpoint) *traininglogv1.RoutineRunCheckpoint {
+	out := &traininglogv1.RoutineRunCheckpoint{
 		Cursor:         cp.Cursor,
 		Phase:          cp.Phase,
 		ElapsedSeconds: cp.ElapsedSeconds,
@@ -118,7 +118,7 @@ func runCheckpointToProto(cp *store.RunCheckpoint) *habitv1.RoutineRunCheckpoint
 		Note:           cp.Note,
 	}
 	for _, it := range cp.Items {
-		out.Items = append(out.Items, &habitv1.RoutineItemState{
+		out.Items = append(out.Items, &traininglogv1.RoutineItemState{
 			SetsDone:  it.SetsDone,
 			TotalSets: it.TotalSets,
 			Skipped:   it.Skipped,
@@ -132,7 +132,7 @@ func runCheckpointToProto(cp *store.RunCheckpoint) *habitv1.RoutineRunCheckpoint
 	return out
 }
 
-func runCheckpointFromProto(cp *habitv1.RoutineRunCheckpoint) *store.RunCheckpoint {
+func runCheckpointFromProto(cp *traininglogv1.RoutineRunCheckpoint) *store.RunCheckpoint {
 	out := &store.RunCheckpoint{
 		Cursor:         cp.GetCursor(),
 		Phase:          cp.GetPhase(),
@@ -158,13 +158,13 @@ func runCheckpointFromProto(cp *habitv1.RoutineRunCheckpoint) *store.RunCheckpoi
 	return out
 }
 
-func sessionToProto(s *store.Session) *habitv1.Session {
-	out := &habitv1.Session{
+func sessionToProto(s *store.Session) *traininglogv1.Session {
+	out := &traininglogv1.Session{
 		Id:         s.ID,
 		ExerciseId: s.ExerciseID,
 		StartedAt:  tsFrom(s.StartedAt),
 		EndedAt:    tsFromPtr(s.EndedAt),
-		Status:     habitv1.SessionStatus(s.Status),
+		Status:     traininglogv1.SessionStatus(s.Status),
 		Notes:      s.Notes,
 		ClientId:   s.ClientID,
 	}
@@ -185,7 +185,7 @@ func sessionToProto(s *store.Session) *habitv1.Session {
 		out.DurationSeconds = &v
 	}
 	if s.Difficulty != nil {
-		d := habitv1.Difficulty(*s.Difficulty)
+		d := traininglogv1.Difficulty(*s.Difficulty)
 		out.Difficulty = &d
 	}
 	if s.SetIndex != nil {

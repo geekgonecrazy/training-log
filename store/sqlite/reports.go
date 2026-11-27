@@ -12,7 +12,7 @@ type reportStore struct{ db *sql.DB }
 
 // Rollup returns per-exercise aggregates for sessions whose started_at falls in [from, to).
 //
-// Status enum mapping (mirrors habit.v1.SessionStatus):
+// Status enum mapping (mirrors training.v1.SessionStatus):
 //
 //	1 = IN_PROGRESS, 2 = COMPLETED, 3 = SKIPPED, 4 = FAILED
 //

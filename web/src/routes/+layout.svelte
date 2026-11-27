@@ -35,10 +35,20 @@
   $: isLogin = $page.url.pathname === '/login';
 
   $: if (initialized && !$authStore.user && !isLogin) {
-    goto('/login');
+    // Preserve the destination (e.g. /connect?next=… OAuth continuation) so
+    // sign-in can return the user to where the flow needs them.
+    const target = $page.url.pathname + $page.url.search;
+    goto('/login?next=' + encodeURIComponent(target));
   }
   $: if (initialized && $authStore.user && isLogin) {
-    goto('/');
+    // OAuth continuation: ?next= sends the browser back into the authorize
+    // flow (a server endpoint, so a full navigation — not goto()).
+    const next = $page.url.searchParams.get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+      window.location.href = next;
+    } else {
+      goto('/');
+    }
   }
 </script>
 

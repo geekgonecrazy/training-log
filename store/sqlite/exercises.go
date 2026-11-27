@@ -177,4 +177,3 @@ func nullableFloat64(p *float64) any {
 	}
 	return *p
 }
-

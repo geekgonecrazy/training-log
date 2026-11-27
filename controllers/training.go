@@ -9,27 +9,27 @@ import (
 
 	"github.com/geekgonecrazy/training-log/core/auth"
 	"github.com/geekgonecrazy/training-log/core/progression"
-	habitv1 "github.com/geekgonecrazy/training-log/models/habit/v1"
+	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
 	"github.com/geekgonecrazy/training-log/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-// HabitController implements habitv1.HabitServiceServer.
-type HabitController struct {
-	habitv1.UnimplementedHabitServiceServer
+// TrainingController implements traininglogv1.TrainingServiceServer.
+type TrainingController struct {
+	traininglogv1.UnimplementedTrainingServiceServer
 	Store     store.Store
 	Suggester *progression.Suggester
 	Now       func() time.Time
 }
 
-func NewHabitController(s store.Store) *HabitController {
-	return &HabitController{Store: s, Suggester: progression.New(s), Now: time.Now}
+func NewTrainingController(s store.Store) *TrainingController {
+	return &TrainingController{Store: s, Suggester: progression.New(s), Now: time.Now}
 }
 
 // --- Machines ---
 
-func (c *HabitController) ListMachines(ctx context.Context, _ *habitv1.ListMachinesRequest) (*habitv1.ListMachinesResponse, error) {
+func (c *TrainingController) ListMachines(ctx context.Context, _ *traininglogv1.ListMachinesRequest) (*traininglogv1.ListMachinesResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -38,14 +38,14 @@ func (c *HabitController) ListMachines(ctx context.Context, _ *habitv1.ListMachi
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list machines: %v", err)
 	}
-	out := make([]*habitv1.Machine, 0, len(ms))
+	out := make([]*traininglogv1.Machine, 0, len(ms))
 	for _, m := range ms {
 		out = append(out, machineToProto(m))
 	}
-	return &habitv1.ListMachinesResponse{Machines: out}, nil
+	return &traininglogv1.ListMachinesResponse{Machines: out}, nil
 }
 
-func (c *HabitController) GetMachine(ctx context.Context, req *habitv1.GetMachineRequest) (*habitv1.GetMachineResponse, error) {
+func (c *TrainingController) GetMachine(ctx context.Context, req *traininglogv1.GetMachineRequest) (*traininglogv1.GetMachineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -54,10 +54,10 @@ func (c *HabitController) GetMachine(ctx context.Context, req *habitv1.GetMachin
 	if err != nil {
 		return nil, mapStoreErr(err, "machine")
 	}
-	return &habitv1.GetMachineResponse{Machine: machineToProto(m)}, nil
+	return &traininglogv1.GetMachineResponse{Machine: machineToProto(m)}, nil
 }
 
-func (c *HabitController) CreateMachine(ctx context.Context, req *habitv1.CreateMachineRequest) (*habitv1.CreateMachineResponse, error) {
+func (c *TrainingController) CreateMachine(ctx context.Context, req *traininglogv1.CreateMachineRequest) (*traininglogv1.CreateMachineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -74,10 +74,10 @@ func (c *HabitController) CreateMachine(ctx context.Context, req *habitv1.Create
 	if _, err := c.Store.Machines().Create(ctx, m); err != nil {
 		return nil, status.Errorf(codes.Internal, "create machine: %v", err)
 	}
-	return &habitv1.CreateMachineResponse{Machine: machineToProto(m)}, nil
+	return &traininglogv1.CreateMachineResponse{Machine: machineToProto(m)}, nil
 }
 
-func (c *HabitController) UpdateMachine(ctx context.Context, req *habitv1.UpdateMachineRequest) (*habitv1.UpdateMachineResponse, error) {
+func (c *TrainingController) UpdateMachine(ctx context.Context, req *traininglogv1.UpdateMachineRequest) (*traininglogv1.UpdateMachineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -96,10 +96,10 @@ func (c *HabitController) UpdateMachine(ctx context.Context, req *habitv1.Update
 	if err != nil {
 		return nil, mapStoreErr(err, "machine")
 	}
-	return &habitv1.UpdateMachineResponse{Machine: machineToProto(updated)}, nil
+	return &traininglogv1.UpdateMachineResponse{Machine: machineToProto(updated)}, nil
 }
 
-func (c *HabitController) DeleteMachine(ctx context.Context, req *habitv1.DeleteMachineRequest) (*habitv1.DeleteMachineResponse, error) {
+func (c *TrainingController) DeleteMachine(ctx context.Context, req *traininglogv1.DeleteMachineRequest) (*traininglogv1.DeleteMachineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -107,12 +107,12 @@ func (c *HabitController) DeleteMachine(ctx context.Context, req *habitv1.Delete
 	if err := c.Store.Machines().Delete(ctx, uid, req.GetId()); err != nil {
 		return nil, mapStoreErr(err, "machine")
 	}
-	return &habitv1.DeleteMachineResponse{}, nil
+	return &traininglogv1.DeleteMachineResponse{}, nil
 }
 
 // --- Exercises ---
 
-func (c *HabitController) ListExercises(ctx context.Context, req *habitv1.ListExercisesRequest) (*habitv1.ListExercisesResponse, error) {
+func (c *TrainingController) ListExercises(ctx context.Context, req *traininglogv1.ListExercisesRequest) (*traininglogv1.ListExercisesResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -121,14 +121,14 @@ func (c *HabitController) ListExercises(ctx context.Context, req *habitv1.ListEx
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list exercises: %v", err)
 	}
-	out := make([]*habitv1.Exercise, 0, len(es))
+	out := make([]*traininglogv1.Exercise, 0, len(es))
 	for _, e := range es {
 		out = append(out, exerciseToProto(e))
 	}
-	return &habitv1.ListExercisesResponse{Exercises: out}, nil
+	return &traininglogv1.ListExercisesResponse{Exercises: out}, nil
 }
 
-func (c *HabitController) GetExercise(ctx context.Context, req *habitv1.GetExerciseRequest) (*habitv1.GetExerciseResponse, error) {
+func (c *TrainingController) GetExercise(ctx context.Context, req *traininglogv1.GetExerciseRequest) (*traininglogv1.GetExerciseResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -137,10 +137,10 @@ func (c *HabitController) GetExercise(ctx context.Context, req *habitv1.GetExerc
 	if err != nil {
 		return nil, mapStoreErr(err, "exercise")
 	}
-	return &habitv1.GetExerciseResponse{Exercise: exerciseToProto(e)}, nil
+	return &traininglogv1.GetExerciseResponse{Exercise: exerciseToProto(e)}, nil
 }
 
-func (c *HabitController) CreateExercise(ctx context.Context, req *habitv1.CreateExerciseRequest) (*habitv1.CreateExerciseResponse, error) {
+func (c *TrainingController) CreateExercise(ctx context.Context, req *traininglogv1.CreateExerciseRequest) (*traininglogv1.CreateExerciseResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -148,7 +148,7 @@ func (c *HabitController) CreateExercise(ctx context.Context, req *habitv1.Creat
 	if req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name is required")
 	}
-	if req.GetKind() == habitv1.ExerciseKind_EXERCISE_KIND_UNSPECIFIED {
+	if req.GetKind() == traininglogv1.ExerciseKind_EXERCISE_KIND_UNSPECIFIED {
 		return nil, status.Error(codes.InvalidArgument, "kind is required")
 	}
 	e := &store.Exercise{
@@ -180,10 +180,10 @@ func (c *HabitController) CreateExercise(ctx context.Context, req *habitv1.Creat
 	if _, err := c.Store.Exercises().Create(ctx, e); err != nil {
 		return nil, status.Errorf(codes.Internal, "create exercise: %v", err)
 	}
-	return &habitv1.CreateExerciseResponse{Exercise: exerciseToProto(e)}, nil
+	return &traininglogv1.CreateExerciseResponse{Exercise: exerciseToProto(e)}, nil
 }
 
-func (c *HabitController) UpdateExercise(ctx context.Context, req *habitv1.UpdateExerciseRequest) (*habitv1.UpdateExerciseResponse, error) {
+func (c *TrainingController) UpdateExercise(ctx context.Context, req *traininglogv1.UpdateExerciseRequest) (*traininglogv1.UpdateExerciseResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -222,10 +222,10 @@ func (c *HabitController) UpdateExercise(ctx context.Context, req *habitv1.Updat
 	if err != nil {
 		return nil, mapStoreErr(err, "exercise")
 	}
-	return &habitv1.UpdateExerciseResponse{Exercise: exerciseToProto(updated)}, nil
+	return &traininglogv1.UpdateExerciseResponse{Exercise: exerciseToProto(updated)}, nil
 }
 
-func (c *HabitController) ArchiveExercise(ctx context.Context, req *habitv1.ArchiveExerciseRequest) (*habitv1.ArchiveExerciseResponse, error) {
+func (c *TrainingController) ArchiveExercise(ctx context.Context, req *traininglogv1.ArchiveExerciseRequest) (*traininglogv1.ArchiveExerciseResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -233,12 +233,12 @@ func (c *HabitController) ArchiveExercise(ctx context.Context, req *habitv1.Arch
 	if err := c.Store.Exercises().Archive(ctx, uid, req.GetId(), c.Now()); err != nil {
 		return nil, mapStoreErr(err, "exercise")
 	}
-	return &habitv1.ArchiveExerciseResponse{}, nil
+	return &traininglogv1.ArchiveExerciseResponse{}, nil
 }
 
 // --- Routines ---
 
-func (c *HabitController) ListRoutines(ctx context.Context, req *habitv1.ListRoutinesRequest) (*habitv1.ListRoutinesResponse, error) {
+func (c *TrainingController) ListRoutines(ctx context.Context, req *traininglogv1.ListRoutinesRequest) (*traininglogv1.ListRoutinesResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -247,14 +247,14 @@ func (c *HabitController) ListRoutines(ctx context.Context, req *habitv1.ListRou
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list routines: %v", err)
 	}
-	out := make([]*habitv1.Routine, 0, len(rs))
+	out := make([]*traininglogv1.Routine, 0, len(rs))
 	for _, r := range rs {
 		out = append(out, routineToProto(r))
 	}
-	return &habitv1.ListRoutinesResponse{Routines: out}, nil
+	return &traininglogv1.ListRoutinesResponse{Routines: out}, nil
 }
 
-func (c *HabitController) GetRoutine(ctx context.Context, req *habitv1.GetRoutineRequest) (*habitv1.GetRoutineResponse, error) {
+func (c *TrainingController) GetRoutine(ctx context.Context, req *traininglogv1.GetRoutineRequest) (*traininglogv1.GetRoutineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -263,10 +263,10 @@ func (c *HabitController) GetRoutine(ctx context.Context, req *habitv1.GetRoutin
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
-	return &habitv1.GetRoutineResponse{Routine: routineToProto(r)}, nil
+	return &traininglogv1.GetRoutineResponse{Routine: routineToProto(r)}, nil
 }
 
-func (c *HabitController) CreateRoutine(ctx context.Context, req *habitv1.CreateRoutineRequest) (*habitv1.CreateRoutineResponse, error) {
+func (c *TrainingController) CreateRoutine(ctx context.Context, req *traininglogv1.CreateRoutineRequest) (*traininglogv1.CreateRoutineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -278,10 +278,10 @@ func (c *HabitController) CreateRoutine(ctx context.Context, req *habitv1.Create
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
-	return &habitv1.CreateRoutineResponse{Routine: routineToProto(r)}, nil
+	return &traininglogv1.CreateRoutineResponse{Routine: routineToProto(r)}, nil
 }
 
-func (c *HabitController) UpdateRoutine(ctx context.Context, req *habitv1.UpdateRoutineRequest) (*habitv1.UpdateRoutineResponse, error) {
+func (c *TrainingController) UpdateRoutine(ctx context.Context, req *traininglogv1.UpdateRoutineRequest) (*traininglogv1.UpdateRoutineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -294,10 +294,10 @@ func (c *HabitController) UpdateRoutine(ctx context.Context, req *habitv1.Update
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
-	return &habitv1.UpdateRoutineResponse{Routine: routineToProto(r)}, nil
+	return &traininglogv1.UpdateRoutineResponse{Routine: routineToProto(r)}, nil
 }
 
-func (c *HabitController) ArchiveRoutine(ctx context.Context, req *habitv1.ArchiveRoutineRequest) (*habitv1.ArchiveRoutineResponse, error) {
+func (c *TrainingController) ArchiveRoutine(ctx context.Context, req *traininglogv1.ArchiveRoutineRequest) (*traininglogv1.ArchiveRoutineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -305,10 +305,10 @@ func (c *HabitController) ArchiveRoutine(ctx context.Context, req *habitv1.Archi
 	if err := c.Store.Routines().Archive(ctx, uid, req.GetId(), c.Now()); err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
-	return &habitv1.ArchiveRoutineResponse{}, nil
+	return &traininglogv1.ArchiveRoutineResponse{}, nil
 }
 
-func (c *HabitController) StartRoutine(ctx context.Context, req *habitv1.StartRoutineRequest) (*habitv1.StartRoutineResponse, error) {
+func (c *TrainingController) StartRoutine(ctx context.Context, req *traininglogv1.StartRoutineRequest) (*traininglogv1.StartRoutineResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -317,10 +317,10 @@ func (c *HabitController) StartRoutine(ctx context.Context, req *habitv1.StartRo
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
-	return &habitv1.StartRoutineResponse{Run: routineRunToProto(run)}, nil
+	return &traininglogv1.StartRoutineResponse{Run: routineRunToProto(run)}, nil
 }
 
-func (c *HabitController) EndRoutineRun(ctx context.Context, req *habitv1.EndRoutineRunRequest) (*habitv1.EndRoutineRunResponse, error) {
+func (c *TrainingController) EndRoutineRun(ctx context.Context, req *traininglogv1.EndRoutineRunRequest) (*traininglogv1.EndRoutineRunResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -329,10 +329,10 @@ func (c *HabitController) EndRoutineRun(ctx context.Context, req *habitv1.EndRou
 	if err != nil {
 		return nil, mapStoreErr(err, "routine run")
 	}
-	return &habitv1.EndRoutineRunResponse{Run: routineRunToProto(run)}, nil
+	return &traininglogv1.EndRoutineRunResponse{Run: routineRunToProto(run)}, nil
 }
 
-func (c *HabitController) GetRoutineRun(ctx context.Context, req *habitv1.GetRoutineRunRequest) (*habitv1.GetRoutineRunResponse, error) {
+func (c *TrainingController) GetRoutineRun(ctx context.Context, req *traininglogv1.GetRoutineRunRequest) (*traininglogv1.GetRoutineRunResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -344,10 +344,31 @@ func (c *HabitController) GetRoutineRun(ctx context.Context, req *habitv1.GetRou
 	if err != nil {
 		return nil, mapStoreErr(err, "routine run")
 	}
-	return &habitv1.GetRoutineRunResponse{Run: routineRunToProto(run)}, nil
+	return &traininglogv1.GetRoutineRunResponse{Run: routineRunToProto(run)}, nil
 }
 
-func (c *HabitController) CheckpointRun(ctx context.Context, req *habitv1.CheckpointRunRequest) (*habitv1.CheckpointRunResponse, error) {
+// ListActiveRuns reports in-progress routine runs (ended_at IS NULL) — how a
+// client or AI agent discovers a workout to resume.
+func (c *TrainingController) ListActiveRuns(ctx context.Context, _ *traininglogv1.ListActiveRunsRequest) (*traininglogv1.ListActiveRunsResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	runs, err := c.Store.Routines().ListActiveRuns(ctx, uid)
+	if err != nil {
+		return nil, mapStoreErr(err, "routine runs")
+	}
+	resp := &traininglogv1.ListActiveRunsResponse{}
+	for _, r := range runs {
+		resp.Runs = append(resp.Runs, &traininglogv1.ActiveRoutineRun{
+			Run:         routineRunToProto(r.Run),
+			RoutineName: r.RoutineName,
+		})
+	}
+	return resp, nil
+}
+
+func (c *TrainingController) CheckpointRun(ctx context.Context, req *traininglogv1.CheckpointRunRequest) (*traininglogv1.CheckpointRunResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -372,12 +393,12 @@ func (c *HabitController) CheckpointRun(ctx context.Context, req *habitv1.Checkp
 	if err != nil {
 		return nil, mapStoreErr(err, "routine run")
 	}
-	return &habitv1.CheckpointRunResponse{Run: routineRunToProto(run)}, nil
+	return &traininglogv1.CheckpointRunResponse{Run: routineRunToProto(run)}, nil
 }
 
 // --- Sessions ---
 
-func (c *HabitController) LogSession(ctx context.Context, req *habitv1.LogSessionRequest) (*habitv1.LogSessionResponse, error) {
+func (c *TrainingController) LogSession(ctx context.Context, req *traininglogv1.LogSessionRequest) (*traininglogv1.LogSessionResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -449,10 +470,10 @@ func (c *HabitController) LogSession(ctx context.Context, req *habitv1.LogSessio
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "log session: %v", err)
 	}
-	return &habitv1.LogSessionResponse{Session: sessionToProto(logged)}, nil
+	return &traininglogv1.LogSessionResponse{Session: sessionToProto(logged)}, nil
 }
 
-func (c *HabitController) UpdateSession(ctx context.Context, req *habitv1.UpdateSessionRequest) (*habitv1.UpdateSessionResponse, error) {
+func (c *TrainingController) UpdateSession(ctx context.Context, req *traininglogv1.UpdateSessionRequest) (*traininglogv1.UpdateSessionResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -485,14 +506,18 @@ func (c *HabitController) UpdateSession(ctx context.Context, req *habitv1.Update
 		v := *req.WeightLb
 		p.WeightLb = &v
 	}
+	if req.EndedAt != nil {
+		t := req.GetEndedAt().AsTime()
+		p.EndedAt = &t
+	}
 	updated, err := c.Store.Sessions().Update(ctx, uid, req.GetId(), p)
 	if err != nil {
 		return nil, mapStoreErr(err, "session")
 	}
-	return &habitv1.UpdateSessionResponse{Session: sessionToProto(updated)}, nil
+	return &traininglogv1.UpdateSessionResponse{Session: sessionToProto(updated)}, nil
 }
 
-func (c *HabitController) DeleteSession(ctx context.Context, req *habitv1.DeleteSessionRequest) (*habitv1.DeleteSessionResponse, error) {
+func (c *TrainingController) DeleteSession(ctx context.Context, req *traininglogv1.DeleteSessionRequest) (*traininglogv1.DeleteSessionResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -503,10 +528,10 @@ func (c *HabitController) DeleteSession(ctx context.Context, req *habitv1.Delete
 	if err := c.Store.Sessions().Delete(ctx, uid, req.GetId()); err != nil {
 		return nil, mapStoreErr(err, "session")
 	}
-	return &habitv1.DeleteSessionResponse{}, nil
+	return &traininglogv1.DeleteSessionResponse{}, nil
 }
 
-func (c *HabitController) ListSessions(ctx context.Context, req *habitv1.ListSessionsRequest) (*habitv1.ListSessionsResponse, error) {
+func (c *TrainingController) ListSessions(ctx context.Context, req *traininglogv1.ListSessionsRequest) (*traininglogv1.ListSessionsResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -533,16 +558,16 @@ func (c *HabitController) ListSessions(ctx context.Context, req *habitv1.ListSes
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list sessions: %v", err)
 	}
-	out := make([]*habitv1.Session, 0, len(ss))
+	out := make([]*traininglogv1.Session, 0, len(ss))
 	for _, s := range ss {
 		out = append(out, sessionToProto(s))
 	}
-	return &habitv1.ListSessionsResponse{Sessions: out}, nil
+	return &traininglogv1.ListSessionsResponse{Sessions: out}, nil
 }
 
 // --- Reports ---
 
-func (c *HabitController) GetWeeklyReport(ctx context.Context, req *habitv1.GetWeeklyReportRequest) (*habitv1.GetWeeklyReportResponse, error) {
+func (c *TrainingController) GetWeeklyReport(ctx context.Context, req *traininglogv1.GetWeeklyReportRequest) (*traininglogv1.GetWeeklyReportResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -560,13 +585,13 @@ func (c *HabitController) GetWeeklyReport(ctx context.Context, req *habitv1.GetW
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "rollup: %v", err)
 	}
-	return &habitv1.GetWeeklyReportResponse{Report: &habitv1.PeriodReport{
+	return &traininglogv1.GetWeeklyReportResponse{Report: &traininglogv1.PeriodReport{
 		Period:  week,
 		Rollups: rollupsToProto(rollups),
 	}}, nil
 }
 
-func (c *HabitController) GetMonthlyReport(ctx context.Context, req *habitv1.GetMonthlyReportRequest) (*habitv1.GetMonthlyReportResponse, error) {
+func (c *TrainingController) GetMonthlyReport(ctx context.Context, req *traininglogv1.GetMonthlyReportRequest) (*traininglogv1.GetMonthlyReportResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -584,13 +609,13 @@ func (c *HabitController) GetMonthlyReport(ctx context.Context, req *habitv1.Get
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "rollup: %v", err)
 	}
-	return &habitv1.GetMonthlyReportResponse{Report: &habitv1.PeriodReport{
+	return &traininglogv1.GetMonthlyReportResponse{Report: &traininglogv1.PeriodReport{
 		Period:  month,
 		Rollups: rollupsToProto(rollups),
 	}}, nil
 }
 
-func (c *HabitController) ListProgressionSuggestions(ctx context.Context, _ *habitv1.ListProgressionSuggestionsRequest) (*habitv1.ListProgressionSuggestionsResponse, error) {
+func (c *TrainingController) ListProgressionSuggestions(ctx context.Context, _ *traininglogv1.ListProgressionSuggestionsRequest) (*traininglogv1.ListProgressionSuggestionsResponse, error) {
 	uid, err := userID(ctx)
 	if err != nil {
 		return nil, err
@@ -599,7 +624,7 @@ func (c *HabitController) ListProgressionSuggestions(ctx context.Context, _ *hab
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "suggestions: %v", err)
 	}
-	return &habitv1.ListProgressionSuggestionsResponse{Suggestions: sugs}, nil
+	return &traininglogv1.ListProgressionSuggestionsResponse{Suggestions: sugs}, nil
 }
 
 // --- helpers ---
@@ -625,13 +650,13 @@ func mapStoreErr(err error, kind string) error {
 	}
 }
 
-func rollupsToProto(rs []*store.ExerciseRollup) []*habitv1.ExerciseRollup {
-	out := make([]*habitv1.ExerciseRollup, 0, len(rs))
+func rollupsToProto(rs []*store.ExerciseRollup) []*traininglogv1.ExerciseRollup {
+	out := make([]*traininglogv1.ExerciseRollup, 0, len(rs))
 	for _, r := range rs {
-		out = append(out, &habitv1.ExerciseRollup{
+		out = append(out, &traininglogv1.ExerciseRollup{
 			ExerciseId:           r.ExerciseID,
 			ExerciseName:         r.ExerciseName,
-			Kind:                 habitv1.ExerciseKind(r.Kind),
+			Kind:                 traininglogv1.ExerciseKind(r.Kind),
 			SessionsTotal:        r.SessionsTotal,
 			SessionsCompleted:    r.SessionsCompleted,
 			SessionsSkipped:      r.SessionsSkipped,

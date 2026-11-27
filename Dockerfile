@@ -31,7 +31,7 @@ WORKDIR /usr/local/training-log
 
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /out/server ./server
-# Default config — set JWT_SECRET via env at runtime.
+# Default config — set JWT_PRIVATE_KEY (ES256 PEM, go run ./cmd/genkeys) via env at runtime.
 COPY --from=build /go/src/github.com/geekgonecrazy/training-log/config.yaml.example ./config.yaml
 
 EXPOSE 8080 9090

@@ -1,5 +1,6 @@
 import { api } from './client';
 import type {
+  ConnectedApp,
   Exercise,
   ExerciseKind,
   Machine,
@@ -26,7 +27,15 @@ export const auth = {
       skipAuthRefresh: true
     }),
   logout: () => api<{}>('/v1/auth/logout', { method: 'POST', body: {} }),
-  me: () => api<{ user: User }>('/v1/auth/me', { skipAuthRefresh: false })
+  me: () => api<{ user: User }>('/v1/auth/me', { skipAuthRefresh: false }),
+  connectedApps: () => api<{ apps?: ConnectedApp[] }>('/v1/auth/connected-apps'),
+  revokeApp: (clientId: string) =>
+    api<{}>(`/v1/auth/connected-apps/${encodeURIComponent(clientId)}:revoke`, { method: 'POST', body: { clientId } }),
+  updateMe: (name: string, email: string) =>
+    api<{ user: User }>('/v1/auth/me', { method: 'PUT', body: { name, email } }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<{}>('/v1/auth/password:change', { method: 'POST', body: { currentPassword, newPassword } }),
+  revokeAllSessions: () => api<{}>('/v1/auth/sessions:revoke-all', { method: 'POST', body: {} })
 };
 
 // --- Machines ---

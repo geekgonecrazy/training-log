@@ -22,3 +22,19 @@ func UserIDFromContext(ctx context.Context) (int64, error) {
 	}
 	return v, nil
 }
+
+type ctxKeyClaims struct{}
+
+// ContextWithAccessTokenClaims tags the context with validated MCP access
+// token claims (set by the MCP auth middleware, read by tool handlers for
+// scope checks).
+func ContextWithAccessTokenClaims(ctx context.Context, c *AccessTokenClaims) context.Context {
+	return context.WithValue(ctx, ctxKeyClaims{}, c)
+}
+
+// AccessTokenClaimsFromContext returns the validated MCP token claims, or nil
+// when the request wasn't authenticated via MCP bearer auth.
+func AccessTokenClaimsFromContext(ctx context.Context) *AccessTokenClaims {
+	c, _ := ctx.Value(ctxKeyClaims{}).(*AccessTokenClaims)
+	return c
+}

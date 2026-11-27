@@ -39,14 +39,25 @@ func (c Config) Validate() error {
 	if c.Database.Path == "" {
 		errs = append(errs, errors.New("database.path is required"))
 	}
-	if c.Auth.JWTSecret == "" {
-		errs = append(errs, errors.New("auth.jwt_secret is required (set ${JWT_SECRET} in env)"))
+	if c.Auth.JWTPrivateKey == "" {
+		errs = append(errs, errors.New("auth.jwt_private_key is required (set ${JWT_PRIVATE_KEY} in env)"))
 	}
 	if c.Auth.AccessTokenTTL <= 0 {
 		errs = append(errs, errors.New("auth.access_token_ttl must be positive"))
 	}
 	if c.Auth.RefreshTokenTTL <= 0 {
 		errs = append(errs, errors.New("auth.refresh_token_ttl must be positive"))
+	}
+	if c.MCP.Enabled {
+		if c.Server.PublicURL == "" {
+			errs = append(errs, errors.New("server.public_url is required when mcp.enabled"))
+		}
+		if c.MCP.AccessTokenTTL <= 0 {
+			errs = append(errs, errors.New("mcp.access_token_ttl must be positive"))
+		}
+		if c.MCP.CodeTTL <= 0 {
+			errs = append(errs, errors.New("mcp.code_ttl must be positive"))
+		}
 	}
 	return errors.Join(errs...)
 }

@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: habit/v1/exercise.proto
+// source: traininglog/v1/exercise.proto
 
-package habitv1
+package traininglogv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -26,7 +26,7 @@ type Exercise struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Id        int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name      string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Kind      ExerciseKind           `protobuf:"varint,3,opt,name=kind,proto3,enum=habit.v1.ExerciseKind" json:"kind,omitempty"`
+	Kind      ExerciseKind           `protobuf:"varint,3,opt,name=kind,proto3,enum=traininglog.v1.ExerciseKind" json:"kind,omitempty"`
 	MachineId *int64                 `protobuf:"varint,4,opt,name=machine_id,json=machineId,proto3,oneof" json:"machine_id,omitempty"`
 	// For COUNTED and WEIGHTED: target reps per set.
 	GoalCount *int32 `protobuf:"varint,5,opt,name=goal_count,json=goalCount,proto3,oneof" json:"goal_count,omitempty"`
@@ -45,7 +45,7 @@ type Exercise struct {
 
 func (x *Exercise) Reset() {
 	*x = Exercise{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[0]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -57,7 +57,7 @@ func (x *Exercise) String() string {
 func (*Exercise) ProtoMessage() {}
 
 func (x *Exercise) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[0]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70,7 +70,7 @@ func (x *Exercise) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Exercise.ProtoReflect.Descriptor instead.
 func (*Exercise) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{0}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Exercise) GetId() int64 {
@@ -159,7 +159,7 @@ type ListExercisesRequest struct {
 
 func (x *ListExercisesRequest) Reset() {
 	*x = ListExercisesRequest{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[1]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -171,7 +171,7 @@ func (x *ListExercisesRequest) String() string {
 func (*ListExercisesRequest) ProtoMessage() {}
 
 func (x *ListExercisesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[1]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -184,7 +184,7 @@ func (x *ListExercisesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExercisesRequest.ProtoReflect.Descriptor instead.
 func (*ListExercisesRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{1}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ListExercisesRequest) GetIncludeArchived() bool {
@@ -203,7 +203,7 @@ type ListExercisesResponse struct {
 
 func (x *ListExercisesResponse) Reset() {
 	*x = ListExercisesResponse{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[2]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -215,7 +215,7 @@ func (x *ListExercisesResponse) String() string {
 func (*ListExercisesResponse) ProtoMessage() {}
 
 func (x *ListExercisesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[2]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -228,7 +228,7 @@ func (x *ListExercisesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExercisesResponse.ProtoReflect.Descriptor instead.
 func (*ListExercisesResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{2}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListExercisesResponse) GetExercises() []*Exercise {
@@ -247,7 +247,7 @@ type GetExerciseRequest struct {
 
 func (x *GetExerciseRequest) Reset() {
 	*x = GetExerciseRequest{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[3]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -259,7 +259,7 @@ func (x *GetExerciseRequest) String() string {
 func (*GetExerciseRequest) ProtoMessage() {}
 
 func (x *GetExerciseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[3]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -272,7 +272,7 @@ func (x *GetExerciseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExerciseRequest.ProtoReflect.Descriptor instead.
 func (*GetExerciseRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{3}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetExerciseRequest) GetId() int64 {
@@ -291,7 +291,7 @@ type GetExerciseResponse struct {
 
 func (x *GetExerciseResponse) Reset() {
 	*x = GetExerciseResponse{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[4]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -303,7 +303,7 @@ func (x *GetExerciseResponse) String() string {
 func (*GetExerciseResponse) ProtoMessage() {}
 
 func (x *GetExerciseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[4]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -316,7 +316,7 @@ func (x *GetExerciseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExerciseResponse.ProtoReflect.Descriptor instead.
 func (*GetExerciseResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{4}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetExerciseResponse) GetExercise() *Exercise {
@@ -329,7 +329,7 @@ func (x *GetExerciseResponse) GetExercise() *Exercise {
 type CreateExerciseRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Name                string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Kind                ExerciseKind           `protobuf:"varint,2,opt,name=kind,proto3,enum=habit.v1.ExerciseKind" json:"kind,omitempty"`
+	Kind                ExerciseKind           `protobuf:"varint,2,opt,name=kind,proto3,enum=traininglog.v1.ExerciseKind" json:"kind,omitempty"`
 	MachineId           *int64                 `protobuf:"varint,3,opt,name=machine_id,json=machineId,proto3,oneof" json:"machine_id,omitempty"`
 	GoalCount           *int32                 `protobuf:"varint,4,opt,name=goal_count,json=goalCount,proto3,oneof" json:"goal_count,omitempty"`
 	GoalDurationSeconds *int32                 `protobuf:"varint,5,opt,name=goal_duration_seconds,json=goalDurationSeconds,proto3,oneof" json:"goal_duration_seconds,omitempty"`
@@ -342,7 +342,7 @@ type CreateExerciseRequest struct {
 
 func (x *CreateExerciseRequest) Reset() {
 	*x = CreateExerciseRequest{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[5]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -354,7 +354,7 @@ func (x *CreateExerciseRequest) String() string {
 func (*CreateExerciseRequest) ProtoMessage() {}
 
 func (x *CreateExerciseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[5]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -367,7 +367,7 @@ func (x *CreateExerciseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateExerciseRequest.ProtoReflect.Descriptor instead.
 func (*CreateExerciseRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{5}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateExerciseRequest) GetName() string {
@@ -435,7 +435,7 @@ type CreateExerciseResponse struct {
 
 func (x *CreateExerciseResponse) Reset() {
 	*x = CreateExerciseResponse{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[6]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -447,7 +447,7 @@ func (x *CreateExerciseResponse) String() string {
 func (*CreateExerciseResponse) ProtoMessage() {}
 
 func (x *CreateExerciseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[6]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -460,7 +460,7 @@ func (x *CreateExerciseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateExerciseResponse.ProtoReflect.Descriptor instead.
 func (*CreateExerciseResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{6}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateExerciseResponse) GetExercise() *Exercise {
@@ -474,7 +474,7 @@ type UpdateExerciseRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Id                  int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name                string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Kind                ExerciseKind           `protobuf:"varint,3,opt,name=kind,proto3,enum=habit.v1.ExerciseKind" json:"kind,omitempty"`
+	Kind                ExerciseKind           `protobuf:"varint,3,opt,name=kind,proto3,enum=traininglog.v1.ExerciseKind" json:"kind,omitempty"`
 	MachineId           *int64                 `protobuf:"varint,4,opt,name=machine_id,json=machineId,proto3,oneof" json:"machine_id,omitempty"`
 	GoalCount           *int32                 `protobuf:"varint,5,opt,name=goal_count,json=goalCount,proto3,oneof" json:"goal_count,omitempty"`
 	GoalDurationSeconds *int32                 `protobuf:"varint,6,opt,name=goal_duration_seconds,json=goalDurationSeconds,proto3,oneof" json:"goal_duration_seconds,omitempty"`
@@ -487,7 +487,7 @@ type UpdateExerciseRequest struct {
 
 func (x *UpdateExerciseRequest) Reset() {
 	*x = UpdateExerciseRequest{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[7]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -499,7 +499,7 @@ func (x *UpdateExerciseRequest) String() string {
 func (*UpdateExerciseRequest) ProtoMessage() {}
 
 func (x *UpdateExerciseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[7]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -512,7 +512,7 @@ func (x *UpdateExerciseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateExerciseRequest.ProtoReflect.Descriptor instead.
 func (*UpdateExerciseRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{7}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateExerciseRequest) GetId() int64 {
@@ -587,7 +587,7 @@ type UpdateExerciseResponse struct {
 
 func (x *UpdateExerciseResponse) Reset() {
 	*x = UpdateExerciseResponse{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[8]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -599,7 +599,7 @@ func (x *UpdateExerciseResponse) String() string {
 func (*UpdateExerciseResponse) ProtoMessage() {}
 
 func (x *UpdateExerciseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[8]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -612,7 +612,7 @@ func (x *UpdateExerciseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateExerciseResponse.ProtoReflect.Descriptor instead.
 func (*UpdateExerciseResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{8}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UpdateExerciseResponse) GetExercise() *Exercise {
@@ -631,7 +631,7 @@ type ArchiveExerciseRequest struct {
 
 func (x *ArchiveExerciseRequest) Reset() {
 	*x = ArchiveExerciseRequest{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[9]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +643,7 @@ func (x *ArchiveExerciseRequest) String() string {
 func (*ArchiveExerciseRequest) ProtoMessage() {}
 
 func (x *ArchiveExerciseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[9]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +656,7 @@ func (x *ArchiveExerciseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveExerciseRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveExerciseRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{9}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ArchiveExerciseRequest) GetId() int64 {
@@ -674,7 +674,7 @@ type ArchiveExerciseResponse struct {
 
 func (x *ArchiveExerciseResponse) Reset() {
 	*x = ArchiveExerciseResponse{}
-	mi := &file_habit_v1_exercise_proto_msgTypes[10]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -686,7 +686,7 @@ func (x *ArchiveExerciseResponse) String() string {
 func (*ArchiveExerciseResponse) ProtoMessage() {}
 
 func (x *ArchiveExerciseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_exercise_proto_msgTypes[10]
+	mi := &file_traininglog_v1_exercise_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -699,18 +699,18 @@ func (x *ArchiveExerciseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveExerciseResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveExerciseResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_exercise_proto_rawDescGZIP(), []int{10}
+	return file_traininglog_v1_exercise_proto_rawDescGZIP(), []int{10}
 }
 
-var File_habit_v1_exercise_proto protoreflect.FileDescriptor
+var File_traininglog_v1_exercise_proto protoreflect.FileDescriptor
 
-const file_habit_v1_exercise_proto_rawDesc = "" +
+const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"\n" +
-	"\x17habit/v1/exercise.proto\x12\bhabit.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x15habit/v1/common.proto\"\xb2\x04\n" +
+	"\x1dtraininglog/v1/exercise.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\xb8\x04\n" +
 	"\bExercise\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12*\n" +
-	"\x04kind\x18\x03 \x01(\x0e2\x16.habit.v1.ExerciseKindR\x04kind\x12\"\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x1c.traininglog.v1.ExerciseKindR\x04kind\x12\"\n" +
 	"\n" +
 	"machine_id\x18\x04 \x01(\x03H\x00R\tmachineId\x88\x01\x01\x12\"\n" +
 	"\n" +
@@ -732,16 +732,16 @@ const file_habit_v1_exercise_proto_rawDesc = "" +
 	"_goal_setsB\x11\n" +
 	"\x0f_goal_weight_lb\"A\n" +
 	"\x14ListExercisesRequest\x12)\n" +
-	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"I\n" +
-	"\x15ListExercisesResponse\x120\n" +
-	"\texercises\x18\x01 \x03(\v2\x12.habit.v1.ExerciseR\texercises\"$\n" +
+	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"O\n" +
+	"\x15ListExercisesResponse\x126\n" +
+	"\texercises\x18\x01 \x03(\v2\x18.traininglog.v1.ExerciseR\texercises\"$\n" +
 	"\x12GetExerciseRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"E\n" +
-	"\x13GetExerciseResponse\x12.\n" +
-	"\bexercise\x18\x01 \x01(\v2\x12.habit.v1.ExerciseR\bexercise\"\xa2\x03\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"K\n" +
+	"\x13GetExerciseResponse\x124\n" +
+	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\xa8\x03\n" +
 	"\x15CreateExerciseRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12*\n" +
-	"\x04kind\x18\x02 \x01(\x0e2\x16.habit.v1.ExerciseKindR\x04kind\x12\"\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x1c.traininglog.v1.ExerciseKindR\x04kind\x12\"\n" +
 	"\n" +
 	"machine_id\x18\x03 \x01(\x03H\x00R\tmachineId\x88\x01\x01\x12\"\n" +
 	"\n" +
@@ -755,13 +755,13 @@ const file_habit_v1_exercise_proto_rawDesc = "" +
 	"\x16_goal_duration_secondsB\f\n" +
 	"\n" +
 	"_goal_setsB\x11\n" +
-	"\x0f_goal_weight_lb\"H\n" +
-	"\x16CreateExerciseResponse\x12.\n" +
-	"\bexercise\x18\x01 \x01(\v2\x12.habit.v1.ExerciseR\bexercise\"\xb2\x03\n" +
+	"\x0f_goal_weight_lb\"N\n" +
+	"\x16CreateExerciseResponse\x124\n" +
+	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\xb8\x03\n" +
 	"\x15UpdateExerciseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12*\n" +
-	"\x04kind\x18\x03 \x01(\x0e2\x16.habit.v1.ExerciseKindR\x04kind\x12\"\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x1c.traininglog.v1.ExerciseKindR\x04kind\x12\"\n" +
 	"\n" +
 	"machine_id\x18\x04 \x01(\x03H\x00R\tmachineId\x88\x01\x01\x12\"\n" +
 	"\n" +
@@ -775,52 +775,52 @@ const file_habit_v1_exercise_proto_rawDesc = "" +
 	"\x16_goal_duration_secondsB\f\n" +
 	"\n" +
 	"_goal_setsB\x11\n" +
-	"\x0f_goal_weight_lb\"H\n" +
-	"\x16UpdateExerciseResponse\x12.\n" +
-	"\bexercise\x18\x01 \x01(\v2\x12.habit.v1.ExerciseR\bexercise\"(\n" +
+	"\x0f_goal_weight_lb\"N\n" +
+	"\x16UpdateExerciseResponse\x124\n" +
+	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"(\n" +
 	"\x16ArchiveExerciseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x19\n" +
-	"\x17ArchiveExerciseResponseB\x9d\x01\n" +
-	"\fcom.habit.v1B\rExerciseProtoP\x01Z=github.com/geekgonecrazy/training-log/models/habit/v1;habitv1\xa2\x02\x03HXX\xaa\x02\bHabit.V1\xca\x02\bHabit\\V1\xe2\x02\x14Habit\\V1\\GPBMetadata\xea\x02\tHabit::V1b\x06proto3"
+	"\x17ArchiveExerciseResponseB\xc7\x01\n" +
+	"\x12com.traininglog.v1B\rExerciseProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
-	file_habit_v1_exercise_proto_rawDescOnce sync.Once
-	file_habit_v1_exercise_proto_rawDescData []byte
+	file_traininglog_v1_exercise_proto_rawDescOnce sync.Once
+	file_traininglog_v1_exercise_proto_rawDescData []byte
 )
 
-func file_habit_v1_exercise_proto_rawDescGZIP() []byte {
-	file_habit_v1_exercise_proto_rawDescOnce.Do(func() {
-		file_habit_v1_exercise_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_habit_v1_exercise_proto_rawDesc), len(file_habit_v1_exercise_proto_rawDesc)))
+func file_traininglog_v1_exercise_proto_rawDescGZIP() []byte {
+	file_traininglog_v1_exercise_proto_rawDescOnce.Do(func() {
+		file_traininglog_v1_exercise_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_traininglog_v1_exercise_proto_rawDesc), len(file_traininglog_v1_exercise_proto_rawDesc)))
 	})
-	return file_habit_v1_exercise_proto_rawDescData
+	return file_traininglog_v1_exercise_proto_rawDescData
 }
 
-var file_habit_v1_exercise_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
-var file_habit_v1_exercise_proto_goTypes = []any{
-	(*Exercise)(nil),                // 0: habit.v1.Exercise
-	(*ListExercisesRequest)(nil),    // 1: habit.v1.ListExercisesRequest
-	(*ListExercisesResponse)(nil),   // 2: habit.v1.ListExercisesResponse
-	(*GetExerciseRequest)(nil),      // 3: habit.v1.GetExerciseRequest
-	(*GetExerciseResponse)(nil),     // 4: habit.v1.GetExerciseResponse
-	(*CreateExerciseRequest)(nil),   // 5: habit.v1.CreateExerciseRequest
-	(*CreateExerciseResponse)(nil),  // 6: habit.v1.CreateExerciseResponse
-	(*UpdateExerciseRequest)(nil),   // 7: habit.v1.UpdateExerciseRequest
-	(*UpdateExerciseResponse)(nil),  // 8: habit.v1.UpdateExerciseResponse
-	(*ArchiveExerciseRequest)(nil),  // 9: habit.v1.ArchiveExerciseRequest
-	(*ArchiveExerciseResponse)(nil), // 10: habit.v1.ArchiveExerciseResponse
-	(ExerciseKind)(0),               // 11: habit.v1.ExerciseKind
+var file_traininglog_v1_exercise_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_traininglog_v1_exercise_proto_goTypes = []any{
+	(*Exercise)(nil),                // 0: traininglog.v1.Exercise
+	(*ListExercisesRequest)(nil),    // 1: traininglog.v1.ListExercisesRequest
+	(*ListExercisesResponse)(nil),   // 2: traininglog.v1.ListExercisesResponse
+	(*GetExerciseRequest)(nil),      // 3: traininglog.v1.GetExerciseRequest
+	(*GetExerciseResponse)(nil),     // 4: traininglog.v1.GetExerciseResponse
+	(*CreateExerciseRequest)(nil),   // 5: traininglog.v1.CreateExerciseRequest
+	(*CreateExerciseResponse)(nil),  // 6: traininglog.v1.CreateExerciseResponse
+	(*UpdateExerciseRequest)(nil),   // 7: traininglog.v1.UpdateExerciseRequest
+	(*UpdateExerciseResponse)(nil),  // 8: traininglog.v1.UpdateExerciseResponse
+	(*ArchiveExerciseRequest)(nil),  // 9: traininglog.v1.ArchiveExerciseRequest
+	(*ArchiveExerciseResponse)(nil), // 10: traininglog.v1.ArchiveExerciseResponse
+	(ExerciseKind)(0),               // 11: traininglog.v1.ExerciseKind
 	(*timestamppb.Timestamp)(nil),   // 12: google.protobuf.Timestamp
 }
-var file_habit_v1_exercise_proto_depIdxs = []int32{
-	11, // 0: habit.v1.Exercise.kind:type_name -> habit.v1.ExerciseKind
-	12, // 1: habit.v1.Exercise.created_at:type_name -> google.protobuf.Timestamp
-	12, // 2: habit.v1.Exercise.archived_at:type_name -> google.protobuf.Timestamp
-	0,  // 3: habit.v1.ListExercisesResponse.exercises:type_name -> habit.v1.Exercise
-	0,  // 4: habit.v1.GetExerciseResponse.exercise:type_name -> habit.v1.Exercise
-	11, // 5: habit.v1.CreateExerciseRequest.kind:type_name -> habit.v1.ExerciseKind
-	0,  // 6: habit.v1.CreateExerciseResponse.exercise:type_name -> habit.v1.Exercise
-	11, // 7: habit.v1.UpdateExerciseRequest.kind:type_name -> habit.v1.ExerciseKind
-	0,  // 8: habit.v1.UpdateExerciseResponse.exercise:type_name -> habit.v1.Exercise
+var file_traininglog_v1_exercise_proto_depIdxs = []int32{
+	11, // 0: traininglog.v1.Exercise.kind:type_name -> traininglog.v1.ExerciseKind
+	12, // 1: traininglog.v1.Exercise.created_at:type_name -> google.protobuf.Timestamp
+	12, // 2: traininglog.v1.Exercise.archived_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: traininglog.v1.ListExercisesResponse.exercises:type_name -> traininglog.v1.Exercise
+	0,  // 4: traininglog.v1.GetExerciseResponse.exercise:type_name -> traininglog.v1.Exercise
+	11, // 5: traininglog.v1.CreateExerciseRequest.kind:type_name -> traininglog.v1.ExerciseKind
+	0,  // 6: traininglog.v1.CreateExerciseResponse.exercise:type_name -> traininglog.v1.Exercise
+	11, // 7: traininglog.v1.UpdateExerciseRequest.kind:type_name -> traininglog.v1.ExerciseKind
+	0,  // 8: traininglog.v1.UpdateExerciseResponse.exercise:type_name -> traininglog.v1.Exercise
 	9,  // [9:9] is the sub-list for method output_type
 	9,  // [9:9] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
@@ -828,30 +828,30 @@ var file_habit_v1_exercise_proto_depIdxs = []int32{
 	0,  // [0:9] is the sub-list for field type_name
 }
 
-func init() { file_habit_v1_exercise_proto_init() }
-func file_habit_v1_exercise_proto_init() {
-	if File_habit_v1_exercise_proto != nil {
+func init() { file_traininglog_v1_exercise_proto_init() }
+func file_traininglog_v1_exercise_proto_init() {
+	if File_traininglog_v1_exercise_proto != nil {
 		return
 	}
-	file_habit_v1_common_proto_init()
-	file_habit_v1_exercise_proto_msgTypes[0].OneofWrappers = []any{}
-	file_habit_v1_exercise_proto_msgTypes[5].OneofWrappers = []any{}
-	file_habit_v1_exercise_proto_msgTypes[7].OneofWrappers = []any{}
+	file_traininglog_v1_common_proto_init()
+	file_traininglog_v1_exercise_proto_msgTypes[0].OneofWrappers = []any{}
+	file_traininglog_v1_exercise_proto_msgTypes[5].OneofWrappers = []any{}
+	file_traininglog_v1_exercise_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_habit_v1_exercise_proto_rawDesc), len(file_habit_v1_exercise_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_exercise_proto_rawDesc), len(file_traininglog_v1_exercise_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_habit_v1_exercise_proto_goTypes,
-		DependencyIndexes: file_habit_v1_exercise_proto_depIdxs,
-		MessageInfos:      file_habit_v1_exercise_proto_msgTypes,
+		GoTypes:           file_traininglog_v1_exercise_proto_goTypes,
+		DependencyIndexes: file_traininglog_v1_exercise_proto_depIdxs,
+		MessageInfos:      file_traininglog_v1_exercise_proto_msgTypes,
 	}.Build()
-	File_habit_v1_exercise_proto = out.File
-	file_habit_v1_exercise_proto_goTypes = nil
-	file_habit_v1_exercise_proto_depIdxs = nil
+	File_traininglog_v1_exercise_proto = out.File
+	file_traininglog_v1_exercise_proto_goTypes = nil
+	file_traininglog_v1_exercise_proto_depIdxs = nil
 }

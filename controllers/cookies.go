@@ -38,20 +38,22 @@ type CookieOptions struct {
 
 // SetAuthCookies sends Set-Cookie headers for both tokens to the gateway.
 // Pass empty values + zero ttl to clear them (logout).
+//
+// The access token uses Path="/" (not "/v1") so the OAuth authorize endpoint
+// can recognize an already-logged-in PWA session during the MCP connection
+// flow; the refresh token stays scoped to the refresh path.
 func SetAuthCookies(ctx context.Context, accessToken, refreshToken string, accessTTL, refreshTTL time.Duration, opts CookieOptions) error {
 	md := metadata.MD{}
-
-	if accessToken != "" {
-		md.Append("set-cookie", buildCookie(CookieAccessToken, accessToken, accessTTL, "/v1", opts).String())
-	} else {
-		md.Append("set-cookie", buildCookie(CookieAccessToken, "", -time.Hour, "/v1", opts).String())
-	}
-	if refreshToken != "" {
-		md.Append("set-cookie", buildCookie(CookieRefreshToken, refreshToken, refreshTTL, "/v1/auth", opts).String())
-	} else {
-		md.Append("set-cookie", buildCookie(CookieRefreshToken, "", -time.Hour, "/v1/auth", opts).String())
-	}
+	md.Append("set-cookie", buildCookie(CookieAccessToken, accessToken, ttlOrClear(accessTTL), "/", opts).String())
+	md.Append("set-cookie", buildCookie(CookieRefreshToken, refreshToken, ttlOrClear(refreshTTL), "/v1/auth", opts).String())
 	return grpc.SetHeader(ctx, md)
+}
+
+func ttlOrClear(ttl time.Duration) time.Duration {
+	if ttl <= 0 {
+		return -time.Hour
+	}
+	return ttl
 }
 
 func buildCookie(name, value string, ttl time.Duration, path string, opts CookieOptions) *http.Cookie {

@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package habit.v1;
+package traininglog.v1;
 
 import "google/protobuf/timestamp.proto";
-import "habit/v1/common.proto";
+import "traininglog/v1/common.proto";
 
 message Exercise {
   int64 id = 1;

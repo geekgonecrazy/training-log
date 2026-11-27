@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package habit.v1;
+package traininglog.v1;
 
-import "habit/v1/common.proto";
+import "traininglog/v1/common.proto";
 
 message ExerciseRollup {
   int64 exercise_id = 1;

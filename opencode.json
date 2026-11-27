@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "training-log": {
+        "type": "remote",
+        "url": "http://localhost:18080/mcp"
+      }
+    }
+  }
+}

@@ -74,6 +74,8 @@ func trackDBOp(operation, table, method string) func() {
 
 func (s *Store) Users() store.UserStore                 { return &userStore{db: s.db} }
 func (s *Store) RefreshTokens() store.RefreshTokenStore { return &refreshTokenStore{db: s.db} }
+func (s *Store) OAuthClients() store.OAuthClientStore   { return &oauthClientStore{db: s.db} }
+func (s *Store) OAuthCodes() store.OAuthCodeStore       { return &oauthCodeStore{db: s.db} }
 func (s *Store) Machines() store.MachineStore           { return &machineStore{db: s.db} }
 func (s *Store) Exercises() store.ExerciseStore         { return &exerciseStore{db: s.db} }
 func (s *Store) Routines() store.RoutineStore           { return &routineStore{db: s.db} }

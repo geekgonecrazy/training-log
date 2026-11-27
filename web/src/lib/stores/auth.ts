@@ -13,6 +13,11 @@ const store = writable<AuthState>({ user: null, loading: true });
 export const authStore = {
   subscribe: store.subscribe,
 
+  /** Replace the cached user (e.g. after a profile update). */
+  setUser(user: User | null) {
+    store.update((s) => ({ ...s, user: user ?? s.user }));
+  },
+
   async refresh() {
     try {
       const { user } = await authApi.me();

@@ -143,6 +143,10 @@ func (s *sessionStore) Update(ctx context.Context, userID, id int64, p store.Ses
 		sets = append(sets, "weight_lb = ?")
 		args = append(args, *p.WeightLb)
 	}
+	if p.EndedAt != nil {
+		sets = append(sets, "ended_at = ?")
+		args = append(args, p.EndedAt.Unix())
+	}
 	if len(sets) == 0 {
 		return s.Get(ctx, userID, id)
 	}

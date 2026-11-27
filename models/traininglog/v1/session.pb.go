@@ -2,9 +2,9 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: habit/v1/session.proto
+// source: traininglog/v1/session.proto
 
-package habitv1
+package traininglogv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -29,11 +29,11 @@ type Session struct {
 	RoutineRunId    *int64                 `protobuf:"varint,3,opt,name=routine_run_id,json=routineRunId,proto3,oneof" json:"routine_run_id,omitempty"`
 	StartedAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	EndedAt         *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ended_at,json=endedAt,proto3,oneof" json:"ended_at,omitempty"`
-	Status          SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=habit.v1.SessionStatus" json:"status,omitempty"`
+	Status          SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=traininglog.v1.SessionStatus" json:"status,omitempty"`
 	CountCompleted  *int32                 `protobuf:"varint,7,opt,name=count_completed,json=countCompleted,proto3,oneof" json:"count_completed,omitempty"`
 	CountGoal       *int32                 `protobuf:"varint,8,opt,name=count_goal,json=countGoal,proto3,oneof" json:"count_goal,omitempty"`
 	DurationSeconds *int32                 `protobuf:"varint,9,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
-	Difficulty      *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=habit.v1.Difficulty,oneof" json:"difficulty,omitempty"`
+	Difficulty      *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=traininglog.v1.Difficulty,oneof" json:"difficulty,omitempty"`
 	Notes           string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
 	ClientId        string                 `protobuf:"bytes,12,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// 1-based set index for multi-set workouts; NULL/0 for logged-only kinds.
@@ -48,7 +48,7 @@ type Session struct {
 
 func (x *Session) Reset() {
 	*x = Session{}
-	mi := &file_habit_v1_session_proto_msgTypes[0]
+	mi := &file_traininglog_v1_session_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60,7 +60,7 @@ func (x *Session) String() string {
 func (*Session) ProtoMessage() {}
 
 func (x *Session) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[0]
+	mi := &file_traininglog_v1_session_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73,7 +73,7 @@ func (x *Session) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Session.ProtoReflect.Descriptor instead.
 func (*Session) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{0}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Session) GetId() int64 {
@@ -189,11 +189,11 @@ type LogSessionRequest struct {
 	RoutineRunId    *int64                 `protobuf:"varint,3,opt,name=routine_run_id,json=routineRunId,proto3,oneof" json:"routine_run_id,omitempty"`
 	StartedAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	EndedAt         *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
-	Status          SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=habit.v1.SessionStatus" json:"status,omitempty"`
+	Status          SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=traininglog.v1.SessionStatus" json:"status,omitempty"`
 	CountCompleted  *int32                 `protobuf:"varint,7,opt,name=count_completed,json=countCompleted,proto3,oneof" json:"count_completed,omitempty"`
 	CountGoal       *int32                 `protobuf:"varint,8,opt,name=count_goal,json=countGoal,proto3,oneof" json:"count_goal,omitempty"`
 	DurationSeconds *int32                 `protobuf:"varint,9,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
-	Difficulty      *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=habit.v1.Difficulty,oneof" json:"difficulty,omitempty"`
+	Difficulty      *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=traininglog.v1.Difficulty,oneof" json:"difficulty,omitempty"`
 	Notes           string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
 	SetIndex        *int32                 `protobuf:"varint,12,opt,name=set_index,json=setIndex,proto3,oneof" json:"set_index,omitempty"`
 	SetTotal        *int32                 `protobuf:"varint,13,opt,name=set_total,json=setTotal,proto3,oneof" json:"set_total,omitempty"`
@@ -204,7 +204,7 @@ type LogSessionRequest struct {
 
 func (x *LogSessionRequest) Reset() {
 	*x = LogSessionRequest{}
-	mi := &file_habit_v1_session_proto_msgTypes[1]
+	mi := &file_traininglog_v1_session_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -216,7 +216,7 @@ func (x *LogSessionRequest) String() string {
 func (*LogSessionRequest) ProtoMessage() {}
 
 func (x *LogSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[1]
+	mi := &file_traininglog_v1_session_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -229,7 +229,7 @@ func (x *LogSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogSessionRequest.ProtoReflect.Descriptor instead.
 func (*LogSessionRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{1}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *LogSessionRequest) GetClientId() string {
@@ -339,7 +339,7 @@ type LogSessionResponse struct {
 
 func (x *LogSessionResponse) Reset() {
 	*x = LogSessionResponse{}
-	mi := &file_habit_v1_session_proto_msgTypes[2]
+	mi := &file_traininglog_v1_session_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -351,7 +351,7 @@ func (x *LogSessionResponse) String() string {
 func (*LogSessionResponse) ProtoMessage() {}
 
 func (x *LogSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[2]
+	mi := &file_traininglog_v1_session_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -364,7 +364,7 @@ func (x *LogSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogSessionResponse.ProtoReflect.Descriptor instead.
 func (*LogSessionResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{2}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *LogSessionResponse) GetSession() *Session {
@@ -387,7 +387,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_habit_v1_session_proto_msgTypes[3]
+	mi := &file_traininglog_v1_session_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -399,7 +399,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[3]
+	mi := &file_traininglog_v1_session_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -412,7 +412,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{3}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListSessionsRequest) GetFrom() *timestamppb.Timestamp {
@@ -459,7 +459,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_habit_v1_session_proto_msgTypes[4]
+	mi := &file_traininglog_v1_session_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -471,7 +471,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[4]
+	mi := &file_traininglog_v1_session_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -484,7 +484,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{4}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListSessionsResponse) GetSessions() []*Session {
@@ -500,19 +500,21 @@ func (x *ListSessionsResponse) GetSessions() []*Session {
 type UpdateSessionRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Status          *SessionStatus         `protobuf:"varint,2,opt,name=status,proto3,enum=habit.v1.SessionStatus,oneof" json:"status,omitempty"`
+	Status          *SessionStatus         `protobuf:"varint,2,opt,name=status,proto3,enum=traininglog.v1.SessionStatus,oneof" json:"status,omitempty"`
 	CountCompleted  *int32                 `protobuf:"varint,3,opt,name=count_completed,json=countCompleted,proto3,oneof" json:"count_completed,omitempty"`
 	DurationSeconds *int32                 `protobuf:"varint,4,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
-	Difficulty      *Difficulty            `protobuf:"varint,5,opt,name=difficulty,proto3,enum=habit.v1.Difficulty,oneof" json:"difficulty,omitempty"`
+	Difficulty      *Difficulty            `protobuf:"varint,5,opt,name=difficulty,proto3,enum=traininglog.v1.Difficulty,oneof" json:"difficulty,omitempty"`
 	Notes           *string                `protobuf:"bytes,6,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
 	WeightLb        *float64               `protobuf:"fixed64,7,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Set when transitioning an in-progress session to a final state.
+	EndedAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ended_at,json=endedAt,proto3,oneof" json:"ended_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateSessionRequest) Reset() {
 	*x = UpdateSessionRequest{}
-	mi := &file_habit_v1_session_proto_msgTypes[5]
+	mi := &file_traininglog_v1_session_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -524,7 +526,7 @@ func (x *UpdateSessionRequest) String() string {
 func (*UpdateSessionRequest) ProtoMessage() {}
 
 func (x *UpdateSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[5]
+	mi := &file_traininglog_v1_session_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -537,7 +539,7 @@ func (x *UpdateSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSessionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSessionRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{5}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *UpdateSessionRequest) GetId() int64 {
@@ -589,6 +591,13 @@ func (x *UpdateSessionRequest) GetWeightLb() float64 {
 	return 0
 }
 
+func (x *UpdateSessionRequest) GetEndedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndedAt
+	}
+	return nil
+}
+
 type UpdateSessionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
@@ -598,7 +607,7 @@ type UpdateSessionResponse struct {
 
 func (x *UpdateSessionResponse) Reset() {
 	*x = UpdateSessionResponse{}
-	mi := &file_habit_v1_session_proto_msgTypes[6]
+	mi := &file_traininglog_v1_session_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -610,7 +619,7 @@ func (x *UpdateSessionResponse) String() string {
 func (*UpdateSessionResponse) ProtoMessage() {}
 
 func (x *UpdateSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[6]
+	mi := &file_traininglog_v1_session_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -623,7 +632,7 @@ func (x *UpdateSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSessionResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSessionResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{6}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UpdateSessionResponse) GetSession() *Session {
@@ -642,7 +651,7 @@ type DeleteSessionRequest struct {
 
 func (x *DeleteSessionRequest) Reset() {
 	*x = DeleteSessionRequest{}
-	mi := &file_habit_v1_session_proto_msgTypes[7]
+	mi := &file_traininglog_v1_session_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -654,7 +663,7 @@ func (x *DeleteSessionRequest) String() string {
 func (*DeleteSessionRequest) ProtoMessage() {}
 
 func (x *DeleteSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[7]
+	mi := &file_traininglog_v1_session_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -667,7 +676,7 @@ func (x *DeleteSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionRequest) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{7}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteSessionRequest) GetId() int64 {
@@ -685,7 +694,7 @@ type DeleteSessionResponse struct {
 
 func (x *DeleteSessionResponse) Reset() {
 	*x = DeleteSessionResponse{}
-	mi := &file_habit_v1_session_proto_msgTypes[8]
+	mi := &file_traininglog_v1_session_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -697,7 +706,7 @@ func (x *DeleteSessionResponse) String() string {
 func (*DeleteSessionResponse) ProtoMessage() {}
 
 func (x *DeleteSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_habit_v1_session_proto_msgTypes[8]
+	mi := &file_traininglog_v1_session_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -710,14 +719,14 @@ func (x *DeleteSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSessionResponse) Descriptor() ([]byte, []int) {
-	return file_habit_v1_session_proto_rawDescGZIP(), []int{8}
+	return file_traininglog_v1_session_proto_rawDescGZIP(), []int{8}
 }
 
-var File_habit_v1_session_proto protoreflect.FileDescriptor
+var File_traininglog_v1_session_proto protoreflect.FileDescriptor
 
-const file_habit_v1_session_proto_rawDesc = "" +
+const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\n" +
-	"\x16habit/v1/session.proto\x12\bhabit.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x15habit/v1/common.proto\"\xf4\x05\n" +
+	"\x1ctraininglog/v1/session.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\x80\x06\n" +
 	"\aSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
 	"\vexercise_id\x18\x02 \x01(\x03R\n" +
@@ -725,15 +734,15 @@ const file_habit_v1_session_proto_rawDesc = "" +
 	"\x0eroutine_run_id\x18\x03 \x01(\x03H\x00R\froutineRunId\x88\x01\x01\x129\n" +
 	"\n" +
 	"started_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12:\n" +
-	"\bended_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendedAt\x88\x01\x01\x12/\n" +
-	"\x06status\x18\x06 \x01(\x0e2\x17.habit.v1.SessionStatusR\x06status\x12,\n" +
+	"\bended_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\aendedAt\x88\x01\x01\x125\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x1d.traininglog.v1.SessionStatusR\x06status\x12,\n" +
 	"\x0fcount_completed\x18\a \x01(\x05H\x02R\x0ecountCompleted\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"count_goal\x18\b \x01(\x05H\x03R\tcountGoal\x88\x01\x01\x12.\n" +
-	"\x10duration_seconds\x18\t \x01(\x05H\x04R\x0fdurationSeconds\x88\x01\x01\x129\n" +
+	"\x10duration_seconds\x18\t \x01(\x05H\x04R\x0fdurationSeconds\x88\x01\x01\x12?\n" +
 	"\n" +
 	"difficulty\x18\n" +
-	" \x01(\x0e2\x14.habit.v1.DifficultyH\x05R\n" +
+	" \x01(\x0e2\x1a.traininglog.v1.DifficultyH\x05R\n" +
 	"difficulty\x88\x01\x01\x12\x14\n" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12\x1b\n" +
 	"\tclient_id\x18\f \x01(\tR\bclientId\x12 \n" +
@@ -751,7 +760,7 @@ const file_habit_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"_set_totalB\f\n" +
 	"\n" +
-	"_weight_lb\"\xdc\x05\n" +
+	"_weight_lb\"\xe8\x05\n" +
 	"\x11LogSessionRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1f\n" +
 	"\vexercise_id\x18\x02 \x01(\x03R\n" +
@@ -759,15 +768,15 @@ const file_habit_v1_session_proto_rawDesc = "" +
 	"\x0eroutine_run_id\x18\x03 \x01(\x03H\x00R\froutineRunId\x88\x01\x01\x129\n" +
 	"\n" +
 	"started_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x125\n" +
-	"\bended_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\x12/\n" +
-	"\x06status\x18\x06 \x01(\x0e2\x17.habit.v1.SessionStatusR\x06status\x12,\n" +
+	"\bended_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\x125\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x1d.traininglog.v1.SessionStatusR\x06status\x12,\n" +
 	"\x0fcount_completed\x18\a \x01(\x05H\x01R\x0ecountCompleted\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"count_goal\x18\b \x01(\x05H\x02R\tcountGoal\x88\x01\x01\x12.\n" +
-	"\x10duration_seconds\x18\t \x01(\x05H\x03R\x0fdurationSeconds\x88\x01\x01\x129\n" +
+	"\x10duration_seconds\x18\t \x01(\x05H\x03R\x0fdurationSeconds\x88\x01\x01\x12?\n" +
 	"\n" +
 	"difficulty\x18\n" +
-	" \x01(\x0e2\x14.habit.v1.DifficultyH\x04R\n" +
+	" \x01(\x0e2\x1a.traininglog.v1.DifficultyH\x04R\n" +
 	"difficulty\x88\x01\x01\x12\x14\n" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12 \n" +
 	"\tset_index\x18\f \x01(\x05H\x05R\bsetIndex\x88\x01\x01\x12 \n" +
@@ -783,9 +792,9 @@ const file_habit_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"_set_totalB\f\n" +
 	"\n" +
-	"_weight_lb\"A\n" +
-	"\x12LogSessionResponse\x12+\n" +
-	"\asession\x18\x01 \x01(\v2\x11.habit.v1.SessionR\asession\"\x95\x02\n" +
+	"_weight_lb\"G\n" +
+	"\x12LogSessionResponse\x121\n" +
+	"\asession\x18\x01 \x01(\v2\x17.traininglog.v1.SessionR\asession\"\x95\x02\n" +
 	"\x13ListSessionsRequest\x123\n" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x04from\x88\x01\x01\x12/\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x02to\x88\x01\x01\x12$\n" +
@@ -796,108 +805,111 @@ const file_habit_v1_session_proto_rawDesc = "" +
 	"\x05_fromB\x05\n" +
 	"\x03_toB\x0e\n" +
 	"\f_exercise_idB\x11\n" +
-	"\x0f_routine_run_id\"E\n" +
-	"\x14ListSessionsResponse\x12-\n" +
-	"\bsessions\x18\x01 \x03(\v2\x11.habit.v1.SessionR\bsessions\"\x8d\x03\n" +
+	"\x0f_routine_run_id\"K\n" +
+	"\x14ListSessionsResponse\x123\n" +
+	"\bsessions\x18\x01 \x03(\v2\x17.traininglog.v1.SessionR\bsessions\"\xe2\x03\n" +
 	"\x14UpdateSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x124\n" +
-	"\x06status\x18\x02 \x01(\x0e2\x17.habit.v1.SessionStatusH\x00R\x06status\x88\x01\x01\x12,\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12:\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x1d.traininglog.v1.SessionStatusH\x00R\x06status\x88\x01\x01\x12,\n" +
 	"\x0fcount_completed\x18\x03 \x01(\x05H\x01R\x0ecountCompleted\x88\x01\x01\x12.\n" +
-	"\x10duration_seconds\x18\x04 \x01(\x05H\x02R\x0fdurationSeconds\x88\x01\x01\x129\n" +
+	"\x10duration_seconds\x18\x04 \x01(\x05H\x02R\x0fdurationSeconds\x88\x01\x01\x12?\n" +
 	"\n" +
-	"difficulty\x18\x05 \x01(\x0e2\x14.habit.v1.DifficultyH\x03R\n" +
+	"difficulty\x18\x05 \x01(\x0e2\x1a.traininglog.v1.DifficultyH\x03R\n" +
 	"difficulty\x88\x01\x01\x12\x19\n" +
 	"\x05notes\x18\x06 \x01(\tH\x04R\x05notes\x88\x01\x01\x12 \n" +
-	"\tweight_lb\x18\a \x01(\x01H\x05R\bweightLb\x88\x01\x01B\t\n" +
+	"\tweight_lb\x18\a \x01(\x01H\x05R\bweightLb\x88\x01\x01\x12:\n" +
+	"\bended_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x06R\aendedAt\x88\x01\x01B\t\n" +
 	"\a_statusB\x12\n" +
 	"\x10_count_completedB\x13\n" +
 	"\x11_duration_secondsB\r\n" +
 	"\v_difficultyB\b\n" +
 	"\x06_notesB\f\n" +
 	"\n" +
-	"_weight_lb\"D\n" +
-	"\x15UpdateSessionResponse\x12+\n" +
-	"\asession\x18\x01 \x01(\v2\x11.habit.v1.SessionR\asession\"&\n" +
+	"_weight_lbB\v\n" +
+	"\t_ended_at\"J\n" +
+	"\x15UpdateSessionResponse\x121\n" +
+	"\asession\x18\x01 \x01(\v2\x17.traininglog.v1.SessionR\asession\"&\n" +
 	"\x14DeleteSessionRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x17\n" +
-	"\x15DeleteSessionResponseB\x9c\x01\n" +
-	"\fcom.habit.v1B\fSessionProtoP\x01Z=github.com/geekgonecrazy/training-log/models/habit/v1;habitv1\xa2\x02\x03HXX\xaa\x02\bHabit.V1\xca\x02\bHabit\\V1\xe2\x02\x14Habit\\V1\\GPBMetadata\xea\x02\tHabit::V1b\x06proto3"
+	"\x15DeleteSessionResponseB\xc6\x01\n" +
+	"\x12com.traininglog.v1B\fSessionProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
-	file_habit_v1_session_proto_rawDescOnce sync.Once
-	file_habit_v1_session_proto_rawDescData []byte
+	file_traininglog_v1_session_proto_rawDescOnce sync.Once
+	file_traininglog_v1_session_proto_rawDescData []byte
 )
 
-func file_habit_v1_session_proto_rawDescGZIP() []byte {
-	file_habit_v1_session_proto_rawDescOnce.Do(func() {
-		file_habit_v1_session_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_habit_v1_session_proto_rawDesc), len(file_habit_v1_session_proto_rawDesc)))
+func file_traininglog_v1_session_proto_rawDescGZIP() []byte {
+	file_traininglog_v1_session_proto_rawDescOnce.Do(func() {
+		file_traininglog_v1_session_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_traininglog_v1_session_proto_rawDesc), len(file_traininglog_v1_session_proto_rawDesc)))
 	})
-	return file_habit_v1_session_proto_rawDescData
+	return file_traininglog_v1_session_proto_rawDescData
 }
 
-var file_habit_v1_session_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
-var file_habit_v1_session_proto_goTypes = []any{
-	(*Session)(nil),               // 0: habit.v1.Session
-	(*LogSessionRequest)(nil),     // 1: habit.v1.LogSessionRequest
-	(*LogSessionResponse)(nil),    // 2: habit.v1.LogSessionResponse
-	(*ListSessionsRequest)(nil),   // 3: habit.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),  // 4: habit.v1.ListSessionsResponse
-	(*UpdateSessionRequest)(nil),  // 5: habit.v1.UpdateSessionRequest
-	(*UpdateSessionResponse)(nil), // 6: habit.v1.UpdateSessionResponse
-	(*DeleteSessionRequest)(nil),  // 7: habit.v1.DeleteSessionRequest
-	(*DeleteSessionResponse)(nil), // 8: habit.v1.DeleteSessionResponse
+var file_traininglog_v1_session_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_traininglog_v1_session_proto_goTypes = []any{
+	(*Session)(nil),               // 0: traininglog.v1.Session
+	(*LogSessionRequest)(nil),     // 1: traininglog.v1.LogSessionRequest
+	(*LogSessionResponse)(nil),    // 2: traininglog.v1.LogSessionResponse
+	(*ListSessionsRequest)(nil),   // 3: traininglog.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),  // 4: traininglog.v1.ListSessionsResponse
+	(*UpdateSessionRequest)(nil),  // 5: traininglog.v1.UpdateSessionRequest
+	(*UpdateSessionResponse)(nil), // 6: traininglog.v1.UpdateSessionResponse
+	(*DeleteSessionRequest)(nil),  // 7: traininglog.v1.DeleteSessionRequest
+	(*DeleteSessionResponse)(nil), // 8: traininglog.v1.DeleteSessionResponse
 	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(SessionStatus)(0),            // 10: habit.v1.SessionStatus
-	(Difficulty)(0),               // 11: habit.v1.Difficulty
+	(SessionStatus)(0),            // 10: traininglog.v1.SessionStatus
+	(Difficulty)(0),               // 11: traininglog.v1.Difficulty
 }
-var file_habit_v1_session_proto_depIdxs = []int32{
-	9,  // 0: habit.v1.Session.started_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: habit.v1.Session.ended_at:type_name -> google.protobuf.Timestamp
-	10, // 2: habit.v1.Session.status:type_name -> habit.v1.SessionStatus
-	11, // 3: habit.v1.Session.difficulty:type_name -> habit.v1.Difficulty
-	9,  // 4: habit.v1.LogSessionRequest.started_at:type_name -> google.protobuf.Timestamp
-	9,  // 5: habit.v1.LogSessionRequest.ended_at:type_name -> google.protobuf.Timestamp
-	10, // 6: habit.v1.LogSessionRequest.status:type_name -> habit.v1.SessionStatus
-	11, // 7: habit.v1.LogSessionRequest.difficulty:type_name -> habit.v1.Difficulty
-	0,  // 8: habit.v1.LogSessionResponse.session:type_name -> habit.v1.Session
-	9,  // 9: habit.v1.ListSessionsRequest.from:type_name -> google.protobuf.Timestamp
-	9,  // 10: habit.v1.ListSessionsRequest.to:type_name -> google.protobuf.Timestamp
-	0,  // 11: habit.v1.ListSessionsResponse.sessions:type_name -> habit.v1.Session
-	10, // 12: habit.v1.UpdateSessionRequest.status:type_name -> habit.v1.SessionStatus
-	11, // 13: habit.v1.UpdateSessionRequest.difficulty:type_name -> habit.v1.Difficulty
-	0,  // 14: habit.v1.UpdateSessionResponse.session:type_name -> habit.v1.Session
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+var file_traininglog_v1_session_proto_depIdxs = []int32{
+	9,  // 0: traininglog.v1.Session.started_at:type_name -> google.protobuf.Timestamp
+	9,  // 1: traininglog.v1.Session.ended_at:type_name -> google.protobuf.Timestamp
+	10, // 2: traininglog.v1.Session.status:type_name -> traininglog.v1.SessionStatus
+	11, // 3: traininglog.v1.Session.difficulty:type_name -> traininglog.v1.Difficulty
+	9,  // 4: traininglog.v1.LogSessionRequest.started_at:type_name -> google.protobuf.Timestamp
+	9,  // 5: traininglog.v1.LogSessionRequest.ended_at:type_name -> google.protobuf.Timestamp
+	10, // 6: traininglog.v1.LogSessionRequest.status:type_name -> traininglog.v1.SessionStatus
+	11, // 7: traininglog.v1.LogSessionRequest.difficulty:type_name -> traininglog.v1.Difficulty
+	0,  // 8: traininglog.v1.LogSessionResponse.session:type_name -> traininglog.v1.Session
+	9,  // 9: traininglog.v1.ListSessionsRequest.from:type_name -> google.protobuf.Timestamp
+	9,  // 10: traininglog.v1.ListSessionsRequest.to:type_name -> google.protobuf.Timestamp
+	0,  // 11: traininglog.v1.ListSessionsResponse.sessions:type_name -> traininglog.v1.Session
+	10, // 12: traininglog.v1.UpdateSessionRequest.status:type_name -> traininglog.v1.SessionStatus
+	11, // 13: traininglog.v1.UpdateSessionRequest.difficulty:type_name -> traininglog.v1.Difficulty
+	9,  // 14: traininglog.v1.UpdateSessionRequest.ended_at:type_name -> google.protobuf.Timestamp
+	0,  // 15: traininglog.v1.UpdateSessionResponse.session:type_name -> traininglog.v1.Session
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
-func init() { file_habit_v1_session_proto_init() }
-func file_habit_v1_session_proto_init() {
-	if File_habit_v1_session_proto != nil {
+func init() { file_traininglog_v1_session_proto_init() }
+func file_traininglog_v1_session_proto_init() {
+	if File_traininglog_v1_session_proto != nil {
 		return
 	}
-	file_habit_v1_common_proto_init()
-	file_habit_v1_session_proto_msgTypes[0].OneofWrappers = []any{}
-	file_habit_v1_session_proto_msgTypes[1].OneofWrappers = []any{}
-	file_habit_v1_session_proto_msgTypes[3].OneofWrappers = []any{}
-	file_habit_v1_session_proto_msgTypes[5].OneofWrappers = []any{}
+	file_traininglog_v1_common_proto_init()
+	file_traininglog_v1_session_proto_msgTypes[0].OneofWrappers = []any{}
+	file_traininglog_v1_session_proto_msgTypes[1].OneofWrappers = []any{}
+	file_traininglog_v1_session_proto_msgTypes[3].OneofWrappers = []any{}
+	file_traininglog_v1_session_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_habit_v1_session_proto_rawDesc), len(file_habit_v1_session_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_session_proto_rawDesc), len(file_traininglog_v1_session_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_habit_v1_session_proto_goTypes,
-		DependencyIndexes: file_habit_v1_session_proto_depIdxs,
-		MessageInfos:      file_habit_v1_session_proto_msgTypes,
+		GoTypes:           file_traininglog_v1_session_proto_goTypes,
+		DependencyIndexes: file_traininglog_v1_session_proto_depIdxs,
+		MessageInfos:      file_traininglog_v1_session_proto_msgTypes,
 	}.Build()
-	File_habit_v1_session_proto = out.File
-	file_habit_v1_session_proto_goTypes = nil
-	file_habit_v1_session_proto_depIdxs = nil
+	File_traininglog_v1_session_proto = out.File
+	file_traininglog_v1_session_proto_goTypes = nil
+	file_traininglog_v1_session_proto_depIdxs = nil
 }

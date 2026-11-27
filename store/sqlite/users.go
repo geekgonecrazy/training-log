@@ -52,6 +52,35 @@ func (s *userStore) GetByEmail(ctx context.Context, email string) (*store.User, 
 	return scanUser(row)
 }
 
+func (s *userStore) Update(ctx context.Context, id int64, email, name string) (*store.User, error) {
+	defer trackDBOp("update", "users", "Update")()
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE users SET email = ?, name = ? WHERE id = ?`, email, name, id)
+	if err != nil {
+		if isUniqueViolation(err) {
+			return nil, store.ErrConflict
+		}
+		return nil, fmt.Errorf("update user: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, store.ErrNotFound
+	}
+	return s.GetByID(ctx, id)
+}
+
+func (s *userStore) UpdatePassword(ctx context.Context, id int64, passwordHash string) error {
+	defer trackDBOp("update", "users", "UpdatePassword")()
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE users SET password_hash = ? WHERE id = ?`, passwordHash, id)
+	if err != nil {
+		return fmt.Errorf("update password: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return store.ErrNotFound
+	}
+	return nil
+}
+
 func scanUser(row *sql.Row) (*store.User, error) {
 	var u store.User
 	var createdAt int64

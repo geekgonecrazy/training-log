@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "habit/v1/auth.proto",
+    "title": "traininglog/v1/auth.proto",
     "version": "version not set"
   },
   "tags": [
@@ -9,7 +9,7 @@
       "name": "AuthService"
     },
     {
-      "name": "HabitService"
+      "name": "TrainingService"
     }
   ],
   "consumes": [
@@ -19,6 +19,66 @@
     "application/json"
   ],
   "paths": {
+    "/v1/auth/connected-apps": {
+      "get": {
+        "operationId": "AuthService_ListConnectedApps",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListConnectedAppsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/v1/auth/connected-apps/{clientId}:revoke": {
+      "post": {
+        "operationId": "AuthService_RevokeConnectedApp",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RevokeConnectedAppResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AuthServiceRevokeConnectedAppBody"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
     "/v1/auth/login": {
       "post": {
         "operationId": "AuthService_Login",
@@ -103,6 +163,69 @@
         "tags": [
           "AuthService"
         ]
+      },
+      "put": {
+        "operationId": "AuthService_UpdateMe",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Account management.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateMeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/v1/auth/password:change": {
+      "post": {
+        "operationId": "AuthService_ChangePassword",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ChangePasswordResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ChangePasswordRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
       }
     },
     "/v1/auth/refresh": {
@@ -169,10 +292,42 @@
         ]
       }
     },
+    "/v1/auth/sessions:revoke-all": {
+      "post": {
+        "operationId": "AuthService_RevokeAllSessions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RevokeAllSessionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RevokeAllSessionsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
     "/v1/exercises": {
       "get": {
         "summary": "Exercises",
-        "operationId": "HabitService_ListExercises",
+        "operationId": "TrainingService_ListExercises",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -196,11 +351,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "post": {
-        "operationId": "HabitService_CreateExercise",
+        "operationId": "TrainingService_CreateExercise",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -226,13 +381,13 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/exercises/{id}": {
       "get": {
-        "operationId": "HabitService_GetExercise",
+        "operationId": "TrainingService_GetExercise",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -257,11 +412,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "delete": {
-        "operationId": "HabitService_ArchiveExercise",
+        "operationId": "TrainingService_ArchiveExercise",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -286,11 +441,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "put": {
-        "operationId": "HabitService_UpdateExercise",
+        "operationId": "TrainingService_UpdateExercise",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -318,19 +473,19 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceUpdateExerciseBody"
+              "$ref": "#/definitions/TrainingServiceUpdateExerciseBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/machines": {
       "get": {
         "summary": "Machines",
-        "operationId": "HabitService_ListMachines",
+        "operationId": "TrainingService_ListMachines",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -346,11 +501,11 @@
           }
         },
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "post": {
-        "operationId": "HabitService_CreateMachine",
+        "operationId": "TrainingService_CreateMachine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -376,13 +531,13 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/machines/{id}": {
       "get": {
-        "operationId": "HabitService_GetMachine",
+        "operationId": "TrainingService_GetMachine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -407,11 +562,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "delete": {
-        "operationId": "HabitService_DeleteMachine",
+        "operationId": "TrainingService_DeleteMachine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -436,11 +591,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "put": {
-        "operationId": "HabitService_UpdateMachine",
+        "operationId": "TrainingService_UpdateMachine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -468,18 +623,18 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceUpdateMachineBody"
+              "$ref": "#/definitions/TrainingServiceUpdateMachineBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/progression-suggestions": {
       "get": {
-        "operationId": "HabitService_ListProgressionSuggestions",
+        "operationId": "TrainingService_ListProgressionSuggestions",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -495,13 +650,13 @@
           }
         },
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/reports/monthly": {
       "get": {
-        "operationId": "HabitService_GetMonthlyReport",
+        "operationId": "TrainingService_GetMonthlyReport",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -526,14 +681,14 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/reports/weekly": {
       "get": {
         "summary": "Reports + progression",
-        "operationId": "HabitService_GetWeeklyReport",
+        "operationId": "TrainingService_GetWeeklyReport",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -558,14 +713,36 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
+        ]
+      }
+    },
+    "/v1/routine-runs/active": {
+      "get": {
+        "operationId": "TrainingService_ListActiveRuns",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListActiveRunsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TrainingService"
         ]
       }
     },
     "/v1/routine-runs/{id}": {
       "get": {
         "summary": "Runner checkpoints: the client snapshots its runner state periodically so\nan interrupted run (OS killed the PWA mid-set) can resume from the server.",
-        "operationId": "HabitService_GetRoutineRun",
+        "operationId": "TrainingService_GetRoutineRun",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -590,13 +767,13 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/routine-runs/{runId}:checkpoint": {
       "post": {
-        "operationId": "HabitService_CheckpointRun",
+        "operationId": "TrainingService_CheckpointRun",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -624,18 +801,18 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceCheckpointRunBody"
+              "$ref": "#/definitions/TrainingServiceCheckpointRunBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/routine-runs/{runId}:end": {
       "post": {
-        "operationId": "HabitService_EndRoutineRun",
+        "operationId": "TrainingService_EndRoutineRun",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -663,19 +840,19 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceEndRoutineRunBody"
+              "$ref": "#/definitions/TrainingServiceEndRoutineRunBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/routines": {
       "get": {
         "summary": "Routines",
-        "operationId": "HabitService_ListRoutines",
+        "operationId": "TrainingService_ListRoutines",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -699,11 +876,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "post": {
-        "operationId": "HabitService_CreateRoutine",
+        "operationId": "TrainingService_CreateRoutine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -729,13 +906,13 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/routines/{id}": {
       "get": {
-        "operationId": "HabitService_GetRoutine",
+        "operationId": "TrainingService_GetRoutine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -760,11 +937,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "delete": {
-        "operationId": "HabitService_ArchiveRoutine",
+        "operationId": "TrainingService_ArchiveRoutine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -789,11 +966,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "put": {
-        "operationId": "HabitService_UpdateRoutine",
+        "operationId": "TrainingService_UpdateRoutine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -821,18 +998,18 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceUpdateRoutineBody"
+              "$ref": "#/definitions/TrainingServiceUpdateRoutineBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/routines/{routineId}:start": {
       "post": {
-        "operationId": "HabitService_StartRoutine",
+        "operationId": "TrainingService_StartRoutine",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -860,18 +1037,18 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceStartRoutineBody"
+              "$ref": "#/definitions/TrainingServiceStartRoutineBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/sessions": {
       "get": {
-        "operationId": "HabitService_ListSessions",
+        "operationId": "TrainingService_ListSessions",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -924,12 +1101,12 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "post": {
         "summary": "Sessions",
-        "operationId": "HabitService_LogSession",
+        "operationId": "TrainingService_LogSession",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -955,13 +1132,13 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     },
     "/v1/sessions/{id}": {
       "delete": {
-        "operationId": "HabitService_DeleteSession",
+        "operationId": "TrainingService_DeleteSession",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -986,11 +1163,11 @@
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       },
       "put": {
-        "operationId": "HabitService_UpdateSession",
+        "operationId": "TrainingService_UpdateSession",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -1018,18 +1195,21 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/HabitServiceUpdateSessionBody"
+              "$ref": "#/definitions/TrainingServiceUpdateSessionBody"
             }
           }
         ],
         "tags": [
-          "HabitService"
+          "TrainingService"
         ]
       }
     }
   },
   "definitions": {
-    "HabitServiceCheckpointRunBody": {
+    "AuthServiceRevokeConnectedAppBody": {
+      "type": "object"
+    },
+    "TrainingServiceCheckpointRunBody": {
       "type": "object",
       "properties": {
         "checkpoint": {
@@ -1037,13 +1217,13 @@
         }
       }
     },
-    "HabitServiceEndRoutineRunBody": {
+    "TrainingServiceEndRoutineRunBody": {
       "type": "object"
     },
-    "HabitServiceStartRoutineBody": {
+    "TrainingServiceStartRoutineBody": {
       "type": "object"
     },
-    "HabitServiceUpdateExerciseBody": {
+    "TrainingServiceUpdateExerciseBody": {
       "type": "object",
       "properties": {
         "name": {
@@ -1077,7 +1257,7 @@
         }
       }
     },
-    "HabitServiceUpdateMachineBody": {
+    "TrainingServiceUpdateMachineBody": {
       "type": "object",
       "properties": {
         "name": {
@@ -1091,7 +1271,7 @@
         }
       }
     },
-    "HabitServiceUpdateRoutineBody": {
+    "TrainingServiceUpdateRoutineBody": {
       "type": "object",
       "properties": {
         "name": {
@@ -1110,7 +1290,7 @@
         }
       }
     },
-    "HabitServiceUpdateSessionBody": {
+    "TrainingServiceUpdateSessionBody": {
       "type": "object",
       "properties": {
         "status": {
@@ -1133,6 +1313,11 @@
         "weightLb": {
           "type": "number",
           "format": "double"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Set when transitioning an in-progress session to a final state."
         }
       },
       "description": "UpdateSessionRequest patches an already-logged session. All fields except\n`id` are optional; only fields explicitly set in the request are written.\nThe exercise_id, routine_run_id and client_id of the row never change."
@@ -1165,10 +1350,36 @@
         }
       }
     },
+    "v1ActiveRoutineRun": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "$ref": "#/definitions/v1RoutineRun"
+        },
+        "routineName": {
+          "type": "string"
+        }
+      },
+      "description": "An in-progress run joined with its routine's name — lets a client (or AI\nagent) discover and resume an interrupted workout."
+    },
     "v1ArchiveExerciseResponse": {
       "type": "object"
     },
     "v1ArchiveRoutineResponse": {
+      "type": "object"
+    },
+    "v1ChangePasswordRequest": {
+      "type": "object",
+      "properties": {
+        "currentPassword": {
+          "type": "string"
+        },
+        "newPassword": {
+          "type": "string"
+        }
+      }
+    },
+    "v1ChangePasswordResponse": {
       "type": "object"
     },
     "v1CheckpointRunResponse": {
@@ -1178,6 +1389,30 @@
           "$ref": "#/definitions/v1RoutineRun"
         }
       }
+    },
+    "v1ConnectedApp": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "connectedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "active": {
+          "type": "boolean",
+          "title": "has at least one non-revoked refresh token"
+        }
+      },
+      "description": "Connected apps: OAuth clients (e.g. AI agents) authorized against the MCP\nendpoint, with their token rotation state. Revoking kills the client's\nrefresh token families; short-lived access tokens then expire naturally."
     },
     "v1CreateExerciseRequest": {
       "type": "object",
@@ -1452,6 +1687,30 @@
         }
       }
     },
+    "v1ListActiveRunsResponse": {
+      "type": "object",
+      "properties": {
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ActiveRoutineRun"
+          }
+        }
+      }
+    },
+    "v1ListConnectedAppsResponse": {
+      "type": "object",
+      "properties": {
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ConnectedApp"
+          }
+        }
+      }
+    },
     "v1ListExercisesResponse": {
       "type": "object",
       "properties": {
@@ -1713,6 +1972,15 @@
         }
       }
     },
+    "v1RevokeAllSessionsRequest": {
+      "type": "object"
+    },
+    "v1RevokeAllSessionsResponse": {
+      "type": "object"
+    },
+    "v1RevokeConnectedAppResponse": {
+      "type": "object"
+    },
     "v1Routine": {
       "type": "object",
       "properties": {
@@ -1951,6 +2219,26 @@
       "properties": {
         "machine": {
           "$ref": "#/definitions/v1Machine"
+        }
+      }
+    },
+    "v1UpdateMeRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "description": "Account management."
+    },
+    "v1UpdateMeResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/v1User"
         }
       }
     },

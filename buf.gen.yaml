@@ -26,4 +26,4 @@ plugins:
     out: models
     opt:
       - allow_merge=true
-      - merge_file_name=habit
+      - merge_file_name=traininglog

@@ -21,8 +21,9 @@ import (
 // proceeds — the controller will reject unauthenticated calls.
 //
 // publicPathPrefixes are matched against r.URL.Path; when a request matches,
-// the middleware skips authentication entirely (used for /v1/auth/*).
-func Auth(secret []byte, publicPathPrefixes []string) func(http.Handler) http.Handler {
+// the middleware skips authentication entirely (used for /v1/auth/* and the
+// OAuth/MCP endpoints that manage their own auth).
+func Auth(keys *auth.KeySet, publicPathPrefixes []string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			path := r.URL.Path
@@ -41,7 +42,7 @@ func Auth(secret []byte, publicPathPrefixes []string) func(http.Handler) http.Ha
 					metrics.AuthTokenValidationsTotal.WithLabelValues("missing_token").Inc()
 				}
 			default:
-				if claims, perr := auth.ParseAccessToken(secret, c.Value, time.Now()); perr == nil {
+				if claims, perr := auth.ParseAccessToken(keys, c.Value, time.Now()); perr == nil {
 					r = r.WithContext(auth.ContextWithUserID(r.Context(), claims.Subject))
 					metrics.AuthTokenValidationsTotal.WithLabelValues("success").Inc()
 				} else {
