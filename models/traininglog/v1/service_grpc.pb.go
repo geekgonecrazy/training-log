@@ -34,6 +34,10 @@ const (
 // AuthServiceClient is the client API for AuthService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// AuthService is browser-facing only (cookie flows). It is deliberately not
+// exposed over MCP — agents authenticate through OAuth and act via
+// TrainingService.
 type AuthServiceClient interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
@@ -158,6 +162,10 @@ func (c *authServiceClient) RevokeAllSessions(ctx context.Context, in *RevokeAll
 // AuthServiceServer is the server API for AuthService service.
 // All implementations should embed UnimplementedAuthServiceServer
 // for forward compatibility.
+//
+// AuthService is browser-facing only (cookie flows). It is deliberately not
+// exposed over MCP — agents authenticate through OAuth and act via
+// TrainingService.
 type AuthServiceServer interface {
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
@@ -518,6 +526,8 @@ type TrainingServiceClient interface {
 	// an interrupted run (OS killed the PWA mid-set) can resume from the server.
 	GetRoutineRun(ctx context.Context, in *GetRoutineRunRequest, opts ...grpc.CallOption) (*GetRoutineRunResponse, error)
 	CheckpointRun(ctx context.Context, in *CheckpointRunRequest, opts ...grpc.CallOption) (*CheckpointRunResponse, error)
+	// An in-progress run joined with its routine name — lets a client (or AI
+	// agent) discover and resume an interrupted workout.
 	ListActiveRuns(ctx context.Context, in *ListActiveRunsRequest, opts ...grpc.CallOption) (*ListActiveRunsResponse, error)
 	// Sessions
 	LogSession(ctx context.Context, in *LogSessionRequest, opts ...grpc.CallOption) (*LogSessionResponse, error)
@@ -836,6 +846,8 @@ type TrainingServiceServer interface {
 	// an interrupted run (OS killed the PWA mid-set) can resume from the server.
 	GetRoutineRun(context.Context, *GetRoutineRunRequest) (*GetRoutineRunResponse, error)
 	CheckpointRun(context.Context, *CheckpointRunRequest) (*CheckpointRunResponse, error)
+	// An in-progress run joined with its routine name — lets a client (or AI
+	// agent) discover and resume an interrupted workout.
 	ListActiveRuns(context.Context, *ListActiveRunsRequest) (*ListActiveRunsResponse, error)
 	// Sessions
 	LogSession(context.Context, *LogSessionRequest) (*LogSessionResponse, error)

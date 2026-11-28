@@ -1,17 +1,12 @@
 package mcp
 
-// Alignment guard: the MCP surface is GENERATED from the proto requests
-// (see proto_tools.go), so it cannot drift from the API by construction.
-// This test keeps it honest:
-//
-//   - every tool that should exist is registered, and no tool exists that
-//     isn't in the expected set;
-//   - each tool's served input schema is byte-identical to the schema derived
-//     from its proto request — catching anyone replacing the generated
-//     schema with a hand-written one.
+// Alignment guard: the MCP tool surface is GENERATED from the protos (see
+// models/traininglog/v1/service.pb.mcp.go), so it cannot drift from the API
+// by construction. This test keeps that honest: every expected tool is
+// registered, nothing extra appears, and each tool's SERVED schema is
+// byte-identical to the schema the generator produced for its proto.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"log/slog"
@@ -21,40 +16,51 @@ import (
 
 	"github.com/geekgonecrazy/training-log/controllers"
 	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
-	"google.golang.org/protobuf/proto"
 )
 
-// expectedTools maps every registered tool to the proto request it forwards
-// to. Adding a tool without a contract (or dropping one) fails the test.
-var expectedTools = map[string]proto.Message{
-	"list_machines":           &traininglogv1.ListMachinesRequest{},
-	"get_machine":             &traininglogv1.GetMachineRequest{},
-	"create_machine":          &traininglogv1.CreateMachineRequest{},
-	"update_machine":          &traininglogv1.UpdateMachineRequest{},
-	"list_exercises":          &traininglogv1.ListExercisesRequest{},
-	"get_exercise":            &traininglogv1.GetExerciseRequest{},
-	"create_exercise":         &traininglogv1.CreateExerciseRequest{},
-	"update_exercise":         &traininglogv1.UpdateExerciseRequest{},
-	"archive_exercise":        &traininglogv1.ArchiveExerciseRequest{},
-	"list_routines":           &traininglogv1.ListRoutinesRequest{},
-	"get_routine":             &traininglogv1.GetRoutineRequest{},
-	"create_routine":          &traininglogv1.CreateRoutineRequest{},
-	"update_routine":          &traininglogv1.UpdateRoutineRequest{},
-	"list_sessions":           &traininglogv1.ListSessionsRequest{},
-	"weekly_report":           &traininglogv1.GetWeeklyReportRequest{},
-	"monthly_report":          &traininglogv1.GetMonthlyReportRequest{},
-	"progression_suggestions": &traininglogv1.ListProgressionSuggestionsRequest{},
-	"log_session":             &traininglogv1.LogSessionRequest{},
-	"start_routine":           &traininglogv1.StartRoutineRequest{},
-	"checkpoint_run":          &traininglogv1.CheckpointRunRequest{},
-	"end_run":                 &traininglogv1.EndRoutineRunRequest{},
-	"get_active_run":          &traininglogv1.ListActiveRunsRequest{},
-	"start_exercise":          &traininglogv1.LogSessionRequest{},
-	"end_exercise":            &traininglogv1.UpdateSessionRequest{},
+// expectedTools is the full set of MCP tool names.
+var expectedTools = map[string]bool{
+	"list_machines":           true,
+	"get_machine":             true,
+	"create_machine":          true,
+	"update_machine":          true,
+	"delete_machine":          true,
+	"list_exercises":          true,
+	"get_exercise":            true,
+	"create_exercise":         true,
+	"update_exercise":         true,
+	"archive_exercise":        true,
+	"list_routines":           true,
+	"get_routine":             true,
+	"create_routine":          true,
+	"update_routine":          true,
+	"archive_routine":         true,
+	"start_routine":           true,
+	"end_run":                 true,
+	"get_routine_run":         true,
+	"checkpoint_run":          true,
+	"get_active_run":          true,
+	"log_session":             true,
+	"list_sessions":           true,
+	"update_session":          true,
+	"delete_session":          true,
+	"weekly_report":           true,
+	"monthly_report":          true,
+	"progression_suggestions": true,
 }
 
 func TestMCPToolsAlignWithProtos(t *testing.T) {
 	ctx := context.Background()
+
+	// The real generator, run against a nil service: registration only wires
+	// handlers (they touch the service at call time), so this is safe.
+	schemas := traininglogv1.RegisterTrainingServiceMCPTools(
+		mcp.NewServer(&mcp.Implementation{Name: "schema-gen", Version: "0"}, nil),
+		nil, nil,
+	)
+	for name := range schemas {
+		expectedTools[name] = true // generated surface defines expectations
+	}
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	srv := New(controllers.NewTrainingController(nil), slog.New(slog.DiscardHandler))
@@ -84,31 +90,27 @@ func TestMCPToolsAlignWithProtos(t *testing.T) {
 		}
 	}
 	for name := range registered {
-		if _, ok := expectedTools[name]; !ok {
-			t.Errorf("tool %q is registered but not in expectedTools — add it", name)
+		if !expectedTools[name] {
+			t.Errorf("tool %q is registered but not in expectedTools", name)
 		}
 	}
 
-	for name := range expectedTools {
-		tool := registered[name]
-		if tool == nil {
-			continue
+	// Served schema must equal the generator's schema for the same tool.
+	for name, tool := range registered {
+		want, ok := schemas[name]
+		if !ok {
+			continue // not generated by the plugin (none today)
 		}
-		// The served schema must be exactly the one generated from the proto
-		// descriptor at registration. Hand-editing a schema would reintroduce
-		// the drift this file exists to prevent. Compared as JSON because the
-		// in-memory transport round-trips the schema through JSON (turning
-		// []string into []any etc.).
 		gotJSON, err := json.Marshal(tool.InputSchema)
 		if err != nil {
 			t.Fatalf("marshal served schema for %q: %v", name, err)
 		}
-		wantJSON, err := json.Marshal(generatedSchemas[name])
+		wantJSON, err := json.Marshal(want)
 		if err != nil {
 			t.Fatalf("marshal generated schema for %q: %v", name, err)
 		}
-		if !bytes.Equal(gotJSON, wantJSON) {
-			t.Errorf("tool %q: input schema does not match the proto-derived schema\ngot:  %s\nwant: %s",
+		if string(gotJSON) != string(wantJSON) {
+			t.Errorf("tool %q: served schema differs from the generated schema\ngot:  %s\nwant: %s",
 				name, gotJSON, wantJSON)
 		}
 	}

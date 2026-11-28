@@ -7,8 +7,12 @@ SEED_BIN := $(BIN_DIR)/seed-user
 
 all: build
 
-proto:
+proto: mcp-plugin
 	buf generate
+
+# Rebuild the local protoc-gen-mcp-tools binary (see buf.gen.yaml).
+mcp-plugin:
+	cd /Users/aaron/code/protoc-gen-mcp-tools && go build -o /Users/aaron/go/bin/protoc-gen-mcp-tools ./cmd/protoc-gen-mcp-tools
 
 tidy:
 	$(GO) mod tidy

@@ -7,6 +7,7 @@
 package traininglogv1
 
 import (
+	_ "github.com/geekgonecrazy/training-log/models/mcp/tools/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -25,7 +26,7 @@ var File_traininglog_v1_service_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1ctraininglog/v1/service.proto\x12\x0etraininglog.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19traininglog/v1/auth.proto\x1a\x1dtraininglog/v1/exercise.proto\x1a\x1ctraininglog/v1/machine.proto\x1a\x1btraininglog/v1/report.proto\x1a\x1ctraininglog/v1/routine.proto\x1a\x1ctraininglog/v1/session.proto2\xae\t\n" +
+	"\x1ctraininglog/v1/service.proto\x12\x0etraininglog.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1amcp/tools/v1/options.proto\x1a\x19traininglog/v1/auth.proto\x1a\x1dtraininglog/v1/exercise.proto\x1a\x1ctraininglog/v1/machine.proto\x1a\x1btraininglog/v1/report.proto\x1a\x1ctraininglog/v1/routine.proto\x1a\x1ctraininglog/v1/session.proto2\xb6\t\n" +
 	"\vAuthService\x12k\n" +
 	"\bRegister\x12\x1f.traininglog.v1.RegisterRequest\x1a .traininglog.v1.RegisterResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/auth/register\x12_\n" +
 	"\x05Login\x12\x1c.traininglog.v1.LoginRequest\x1a\x1d.traininglog.v1.LoginResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/auth/login\x12g\n" +
@@ -36,38 +37,40 @@ const file_traininglog_v1_service_proto_rawDesc = "" +
 	"\x12RevokeConnectedApp\x12).traininglog.v1.RevokeConnectedAppRequest\x1a*.traininglog.v1.RevokeConnectedAppResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/auth/connected-apps/{client_id}:revoke\x12e\n" +
 	"\bUpdateMe\x12\x1f.traininglog.v1.UpdateMeRequest\x1a .traininglog.v1.UpdateMeResponse\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\x1a\v/v1/auth/me\x12\x84\x01\n" +
 	"\x0eChangePassword\x12%.traininglog.v1.ChangePasswordRequest\x1a&.traininglog.v1.ChangePasswordResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/auth/password:change\x12\x91\x01\n" +
-	"\x11RevokeAllSessions\x12(.traininglog.v1.RevokeAllSessionsRequest\x1a).traininglog.v1.RevokeAllSessionsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/auth/sessions:revoke-all2\xb7\x1a\n" +
-	"\x0fTrainingService\x12o\n" +
-	"\fListMachines\x12#.traininglog.v1.ListMachinesRequest\x1a$.traininglog.v1.ListMachinesResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/machines\x12n\n" +
+	"\x11RevokeAllSessions\x12(.traininglog.v1.RevokeAllSessionsRequest\x1a).traininglog.v1.RevokeAllSessionsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/auth/sessions:revoke-all\x1a\x06\xca\xf3\x18\x02\b\x012\xde/\n" +
+	"\x0fTrainingService\x12\xa0\x01\n" +
+	"\fListMachines\x12#.traininglog.v1.ListMachinesRequest\x1a$.traininglog.v1.ListMachinesResponse\"E\xca\xf3\x18-\x1a%Gym machines with location and notes.\"\x04read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/machines\x12\x8e\x01\n" +
 	"\n" +
-	"GetMachine\x12!.traininglog.v1.GetMachineRequest\x1a\".traininglog.v1.GetMachineResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/machines/{id}\x12u\n" +
-	"\rCreateMachine\x12$.traininglog.v1.CreateMachineRequest\x1a%.traininglog.v1.CreateMachineResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/machines\x12z\n" +
-	"\rUpdateMachine\x12$.traininglog.v1.UpdateMachineRequest\x1a%.traininglog.v1.UpdateMachineResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/machines/{id}\x12w\n" +
-	"\rDeleteMachine\x12$.traininglog.v1.DeleteMachineRequest\x1a%.traininglog.v1.DeleteMachineResponse\"\x19\x82\xd3\xe4\x93\x02\x13*\x11/v1/machines/{id}\x12s\n" +
-	"\rListExercises\x12$.traininglog.v1.ListExercisesRequest\x1a%.traininglog.v1.ListExercisesResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/exercises\x12r\n" +
-	"\vGetExercise\x12\".traininglog.v1.GetExerciseRequest\x1a#.traininglog.v1.GetExerciseResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/exercises/{id}\x12y\n" +
-	"\x0eCreateExercise\x12%.traininglog.v1.CreateExerciseRequest\x1a&.traininglog.v1.CreateExerciseResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/exercises\x12~\n" +
-	"\x0eUpdateExercise\x12%.traininglog.v1.UpdateExerciseRequest\x1a&.traininglog.v1.UpdateExerciseResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/exercises/{id}\x12~\n" +
-	"\x0fArchiveExercise\x12&.traininglog.v1.ArchiveExerciseRequest\x1a'.traininglog.v1.ArchiveExerciseResponse\"\x1a\x82\xd3\xe4\x93\x02\x14*\x12/v1/exercises/{id}\x12o\n" +
-	"\fListRoutines\x12#.traininglog.v1.ListRoutinesRequest\x1a$.traininglog.v1.ListRoutinesResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/routines\x12n\n" +
+	"GetMachine\x12!.traininglog.v1.GetMachineRequest\x1a\".traininglog.v1.GetMachineResponse\"9\xca\xf3\x18\x1c\x1a\x10One gym machine.\"\x04read*\x02id\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/machines/{id}\x12\x9f\x01\n" +
+	"\rCreateMachine\x12$.traininglog.v1.CreateMachineRequest\x1a%.traininglog.v1.CreateMachineResponse\"A\xca\xf3\x18&\x1a\x17Register a gym machine.\"\x05write*\x04name\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/machines\x12\xba\x01\n" +
+	"\rUpdateMachine\x12$.traininglog.v1.UpdateMachineRequest\x1a%.traininglog.v1.UpdateMachineResponse\"\\\xca\xf3\x18<\x1a)Edit a machine's name, location or notes.\"\x05write*\x02id*\x04name\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/machines/{id}\x12\x9d\x01\n" +
+	"\rDeleteMachine\x12$.traininglog.v1.DeleteMachineRequest\x1a%.traininglog.v1.DeleteMachineResponse\"?\xca\xf3\x18\"\x1a\x15Delete a gym machine.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x13*\x11/v1/machines/{id}\x12\xcf\x01\n" +
+	"\rListExercises\x12$.traininglog.v1.ListExercisesRequest\x1a%.traininglog.v1.ListExercisesResponse\"q\xca\xf3\x18X\x1aPAll exercises with their goals (count/duration/sets/weight) and linked machines.\"\x04read\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/exercises\x12\xb1\x01\n" +
+	"\vGetExercise\x12\".traininglog.v1.GetExerciseRequest\x1a#.traininglog.v1.GetExerciseResponse\"Y\xca\xf3\x18;\x1a/One exercise with its goals and linked machine.\"\x04read*\x02id\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/exercises/{id}\x12\xcc\x02\n" +
+	"\x0eCreateExercise\x12%.traininglog.v1.CreateExerciseRequest\x1a&.traininglog.v1.CreateExerciseResponse\"\xea\x01\xca\xf3\x18\xcd\x01\x1a\xb7\x01Create an exercise. kind is an EXERCISE_KIND_* enum name (TIMED/COUNTED/LOGGED/WEIGHTED/RUN) with matching goal fields — RUN takes goal_distance_meters and/or goal_duration_seconds.\"\x05write*\x04name*\x04kind\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/exercises\x12\x81\x02\n" +
+	"\x0eUpdateExercise\x12%.traininglog.v1.UpdateExerciseRequest\x1a&.traininglog.v1.UpdateExerciseResponse\"\x9f\x01\xca\xf3\x18~\x1aeEdit an exercise's name, kind, machine link or goals. To clear the machine link, set machine_id to 0.\"\x05write*\x02id*\x04name*\x04kind\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/exercises/{id}\x12\xb1\x01\n" +
+	"\x0fArchiveExercise\x12&.traininglog.v1.ArchiveExerciseRequest\x1a'.traininglog.v1.ArchiveExerciseResponse\"M\xca\xf3\x18/\x1a\"Archive (soft-delete) an exercise.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x14*\x12/v1/exercises/{id}\x12\xa5\x01\n" +
+	"\fListRoutines\x12#.traininglog.v1.ListRoutinesRequest\x1a$.traininglog.v1.ListRoutinesResponse\"J\xca\xf3\x182\x1a*Defined routines (ordered exercise lists).\"\x04read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/routines\x12\xa5\x01\n" +
 	"\n" +
-	"GetRoutine\x12!.traininglog.v1.GetRoutineRequest\x1a\".traininglog.v1.GetRoutineResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/routines/{id}\x12u\n" +
-	"\rCreateRoutine\x12$.traininglog.v1.CreateRoutineRequest\x1a%.traininglog.v1.CreateRoutineResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/routines\x12z\n" +
-	"\rUpdateRoutine\x12$.traininglog.v1.UpdateRoutineRequest\x1a%.traininglog.v1.UpdateRoutineResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/routines/{id}\x12z\n" +
-	"\x0eArchiveRoutine\x12%.traininglog.v1.ArchiveRoutineRequest\x1a&.traininglog.v1.ArchiveRoutineResponse\"\x19\x82\xd3\xe4\x93\x02\x13*\x11/v1/routines/{id}\x12\x85\x01\n" +
-	"\fStartRoutine\x12#.traininglog.v1.StartRoutineRequest\x1a$.traininglog.v1.StartRoutineResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/routines/{routine_id}:start\x12\x86\x01\n" +
-	"\rEndRoutineRun\x12$.traininglog.v1.EndRoutineRunRequest\x1a%.traininglog.v1.EndRoutineRunResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/routine-runs/{run_id}:end\x12{\n" +
-	"\rGetRoutineRun\x12$.traininglog.v1.GetRoutineRunRequest\x1a%.traininglog.v1.GetRoutineRunResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/routine-runs/{id}\x12\x8d\x01\n" +
-	"\rCheckpointRun\x12$.traininglog.v1.CheckpointRunRequest\x1a%.traininglog.v1.CheckpointRunResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/routine-runs/{run_id}:checkpoint\x12\x80\x01\n" +
-	"\x0eListActiveRuns\x12%.traininglog.v1.ListActiveRunsRequest\x1a&.traininglog.v1.ListActiveRunsResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/routine-runs/active\x12l\n" +
+	"GetRoutine\x12!.traininglog.v1.GetRoutineRequest\x1a\".traininglog.v1.GetRoutineResponse\"P\xca\xf3\x183\x1a'One routine with its ordered exercises.\"\x04read*\x02id\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/routines/{id}\x12\xf6\x01\n" +
+	"\rCreateRoutine\x12$.traininglog.v1.CreateRoutineRequest\x1a%.traininglog.v1.CreateRoutineResponse\"\x97\x01\xca\xf3\x18|\x1a`Create a routine from an ordered list of exercise IDs, optionally scheduled on days of the week.\"\x05write*\x04name*\vexerciseIds\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/routines\x12\xf4\x01\n" +
+	"\rUpdateRoutine\x12$.traininglog.v1.UpdateRoutineRequest\x1a%.traininglog.v1.UpdateRoutineResponse\"\x95\x01\xca\xf3\x18u\x1abRename a routine, reorder/replace its exercises, toggle alternate-sets, or set its scheduled days.\"\x05write*\x02id*\x04name\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/routines/{id}\x12\xab\x01\n" +
+	"\x0eArchiveRoutine\x12%.traininglog.v1.ArchiveRoutineRequest\x1a&.traininglog.v1.ArchiveRoutineResponse\"J\xca\xf3\x18-\x1a Archive (soft-delete) a routine.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x13*\x11/v1/routines/{id}\x12\xd3\x01\n" +
+	"\fStartRoutine\x12#.traininglog.v1.StartRoutineRequest\x1a$.traininglog.v1.StartRoutineResponse\"x\xca\xf3\x18J\x1a6Start a routine run; returns the run ID and its items.\"\x05write*\troutineId\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/routines/{routine_id}:start\x12\xea\x01\n" +
+	"\rEndRoutineRun\x12$.traininglog.v1.EndRoutineRunRequest\x1a%.traininglog.v1.EndRoutineRunResponse\"\x8b\x01\xca\xf3\x18_\x12\aend_run\x1aFFinish a routine run, optionally rating the overall effort (rpe 1-10).\"\x05write*\x05runId\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/routine-runs/{run_id}:end\x12\xbe\x01\n" +
+	"\rGetRoutineRun\x12$.traininglog.v1.GetRoutineRunRequest\x1a%.traininglog.v1.GetRoutineRunResponse\"`\xca\xf3\x18?\x1a3One routine run with its runner checkpoint, if any.\"\x04read*\x02id\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/routine-runs/{id}\x12\x96\x02\n" +
+	"\rCheckpointRun\x12$.traininglog.v1.CheckpointRunRequest\x1a%.traininglog.v1.CheckpointRunResponse\"\xb7\x01\xca\xf3\x18\x83\x01\x1agSnapshot an in-progress routine run so it can be resumed (crash safety): a RoutineRunCheckpoint object.\"\x05write*\x05runId*\n" +
+	"checkpoint\x82\xd3\xe4\x93\x02):\x01*\"$/v1/routine-runs/{run_id}:checkpoint\x12\xef\x01\n" +
+	"\x0eListActiveRuns\x12%.traininglog.v1.ListActiveRunsRequest\x1a&.traininglog.v1.ListActiveRunsResponse\"\x8d\x01\xca\xf3\x18j\x12\x0eget_active_run\x1aRIn-progress routine run(s), if any, with their routine names and checkpoint state.\"\x04read\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/routine-runs/active\x12\xd4\x03\n" +
 	"\n" +
-	"LogSession\x12!.traininglog.v1.LogSessionRequest\x1a\".traininglog.v1.LogSessionResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/sessions\x12o\n" +
-	"\fListSessions\x12#.traininglog.v1.ListSessionsRequest\x1a$.traininglog.v1.ListSessionsResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/sessions\x12z\n" +
-	"\rUpdateSession\x12$.traininglog.v1.UpdateSessionRequest\x1a%.traininglog.v1.UpdateSessionResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/sessions/{id}\x12w\n" +
-	"\rDeleteSession\x12$.traininglog.v1.DeleteSessionRequest\x1a%.traininglog.v1.DeleteSessionResponse\"\x19\x82\xd3\xe4\x93\x02\x13*\x11/v1/sessions/{id}\x12~\n" +
-	"\x0fGetWeeklyReport\x12&.traininglog.v1.GetWeeklyReportRequest\x1a'.traininglog.v1.GetWeeklyReportResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/reports/weekly\x12\x82\x01\n" +
-	"\x10GetMonthlyReport\x12'.traininglog.v1.GetMonthlyReportRequest\x1a(.traininglog.v1.GetMonthlyReportResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/reports/monthly\x12\xa8\x01\n" +
-	"\x1aListProgressionSuggestions\x121.traininglog.v1.ListProgressionSuggestionsRequest\x1a2.traininglog.v1.ListProgressionSuggestionsResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/progression-suggestionsB\xc6\x01\n" +
+	"LogSession\x12!.traininglog.v1.LogSessionRequest\x1a\".traininglog.v1.LogSessionResponse\"\xfe\x02\xca\xf3\x18\xe2\x02\x1a\xcc\x02Log a completed set/workout for an exercise. Exactly one of count_completed or duration_seconds usually applies; difficulty is a DIFFICULTY_* enum name; optional rpe 1-10 (10 = max effort), rir (reps in reserve); run exercises take distance_meters, run_distance_meters, run_duration_seconds, longest_run_seconds, avg/max_heart_rate.\"\x05write*\n" +
+	"exerciseId\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/sessions\x12\xdc\x01\n" +
+	"\fListSessions\x12#.traininglog.v1.ListSessionsRequest\x1a$.traininglog.v1.ListSessionsResponse\"\x80\x01\xca\xf3\x18h\x1a`Logged sessions, newest first. Filter by exercise_id and/or date range (YYYY-MM-DD or RFC 3339).\"\x04read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/sessions\x12\xc2\x02\n" +
+	"\rUpdateSession\x12$.traininglog.v1.UpdateSessionRequest\x1a%.traininglog.v1.UpdateSessionResponse\"\xe3\x01\xca\xf3\x18\xc2\x01\x1a\xb4\x01Finish or fix a session: sets the final status (SESSION_STATUS_COMPLETED or SESSION_STATUS_FAILED), ended time and results (optional rpe 1-10, rir, and run data for run exercises).\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x16:\x01*\x1a\x11/v1/sessions/{id}\x12\xb7\x01\n" +
+	"\rDeleteSession\x12$.traininglog.v1.DeleteSessionRequest\x1a%.traininglog.v1.DeleteSessionResponse\"Y\xca\xf3\x18<\x1a/Delete a logged session. This cannot be undone.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x13*\x11/v1/sessions/{id}\x12\xe6\x01\n" +
+	"\x0fGetWeeklyReport\x12&.traininglog.v1.GetWeeklyReportRequest\x1a'.traininglog.v1.GetWeeklyReportResponse\"\x81\x01\xca\xf3\x18c\x12\rweekly_report\x1aLPer-exercise rollup for an ISO week (e.g. \"2026-W18\"). Empty = current week.\"\x04read\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/reports/weekly\x12\xe6\x01\n" +
+	"\x10GetMonthlyReport\x12'.traininglog.v1.GetMonthlyReportRequest\x1a(.traininglog.v1.GetMonthlyReportResponse\"\x7f\xca\xf3\x18`\x12\x0emonthly_report\x1aHPer-exercise rollup for a month (e.g. \"2026-11\"). Empty = current month.\"\x04read\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/reports/monthly\x12\x86\x02\n" +
+	"\x1aListProgressionSuggestions\x121.traininglog.v1.ListProgressionSuggestionsRequest\x1a2.traininglog.v1.ListProgressionSuggestionsResponse\"\x80\x01\xca\xf3\x18Y\x12\x17progression_suggestions\x1a8Exercises whose recent performance suggests a goal bump.\"\x04read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/progression-suggestionsB\xc6\x01\n" +
 	"\x12com.traininglog.v1B\fServiceProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var file_traininglog_v1_service_proto_goTypes = []any{

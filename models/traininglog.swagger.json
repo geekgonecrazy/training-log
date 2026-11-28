@@ -1,12 +1,13 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "traininglog/v1/auth.proto",
+    "title": "mcp/tools/v1/options.proto",
     "version": "version not set"
   },
   "tags": [
     {
-      "name": "AuthService"
+      "name": "AuthService",
+      "description": "AuthService is browser-facing only (cookie flows). It is deliberately not\nexposed over MCP — agents authenticate through OAuth and act via\nTrainingService."
     },
     {
       "name": "TrainingService"
@@ -719,6 +720,7 @@
     },
     "/v1/routine-runs/active": {
       "get": {
+        "summary": "An in-progress run joined with its routine name — lets a client (or AI\nagent) discover and resume an interrupted workout.",
         "operationId": "TrainingService_ListActiveRuns",
         "responses": {
           "200": {
