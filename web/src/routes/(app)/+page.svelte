@@ -5,7 +5,7 @@
   import type { Exercise, Routine, ProgressionSuggestion } from '$lib/api/types';
   import { setupOfflineFlush, flushOfflineQueue, pendingWrites } from '$lib/api/offline';
   import { authStore } from '$lib/stores/auth';
-  import { exerciseGoalSummary, kindIcon } from '$lib/util/format';
+  import { exerciseGoalSummary, kindIcon, routineDaysSummary, todayDay, dayIndex } from '$lib/util/format';
 
   let exs: Exercise[] = [];
   let rts: Routine[] = [];
@@ -45,6 +45,19 @@
   }
 
   $: firstName = $authStore.user?.name?.split(' ')[0] ?? '';
+
+  // Today's routines first, then the rest of the week in day order; anything
+  // unscheduled sits at the end (alphabetical fallback keeps it stable).
+  $: today = todayDay();
+  $: sortedRts = [...rts].sort((a, b) => {
+    const aToday = a.days?.includes(today) ? 0 : 1;
+    const bToday = b.days?.includes(today) ? 0 : 1;
+    if (aToday !== bToday) return aToday - bToday;
+    const first = (r: (typeof rts)[number]) =>
+      r.days?.length ? Math.min(...r.days.map(dayIndex)) : 99;
+    if (first(a) !== first(b)) return first(a) - first(b);
+    return a.name.localeCompare(b.name);
+  });
 </script>
 
 <div class="app-shell">
@@ -98,13 +111,14 @@
     </div>
   {:else}
     <div class="list">
-      {#each rts as r}
+      {#each sortedRts as r}
         <div class="card row" style="padding: 0.75rem 1rem;">
           <span class="icon-circle"><Icon name="list" size={20} /></span>
           <div class="grow">
             <strong>{r.name}</strong>
+            {#if r.days?.includes(today)}<span class="badge accent" style="margin-left: 0.5rem;">Today</span>{/if}
             <div class="muted" style="font-size: 0.85rem;">
-              {r.items.length} exercise{r.items.length === 1 ? '' : 's'}
+              {r.items.length} exercise{r.items.length === 1 ? '' : 's'}{routineDaysSummary(r.days)}
             </div>
           </div>
           <a class="btn primary pill" href="/routines/{r.id}/start" style="padding: 0.55rem 1rem; min-height: 0;">

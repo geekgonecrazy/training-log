@@ -1,9 +1,12 @@
 <script lang="ts">
-  import type { Routine, Exercise, DayOfWeek } from '$lib/api/types';
+  import type { Routine, Exercise, Machine, DayOfWeek } from '$lib/api/types';
   import type { RoutineInput } from '$lib/api/endpoints';
+  import { DAY_ORDER, DAY_LABEL } from '$lib/util/format';
+  import Icon from '$lib/components/Icon.svelte';
 
   export let initial: Partial<Routine> = {};
   export let allExercises: Exercise[] = [];
+  export let machines: Machine[] = [];
   export let onSubmit: (input: RoutineInput) => Promise<void>;
   export let submitLabel = 'Save';
 
@@ -15,26 +18,19 @@
   let error = '';
 
   $: exById = new Map(allExercises.map((e) => [e.id, e]));
+  $: machineById = new Map(machines.map((m) => [m.id, m]));
 
-  // ISO order, Monday first.
-  const DAY_ORDER: DayOfWeek[] = [
-    'DAY_OF_WEEK_MONDAY',
-    'DAY_OF_WEEK_TUESDAY',
-    'DAY_OF_WEEK_WEDNESDAY',
-    'DAY_OF_WEEK_THURSDAY',
-    'DAY_OF_WEEK_FRIDAY',
-    'DAY_OF_WEEK_SATURDAY',
-    'DAY_OF_WEEK_SUNDAY'
+  // Unique machines across the selected exercises — what you need to grab.
+  $: machineIds = [
+    ...new Set(
+      selectedIds
+        .map((id) => exById.get(id)?.machineId)
+        .filter((mid): mid is string => !!mid)
+    )
   ];
-  const DAY_LABEL: Record<DayOfWeek, string> = {
-    DAY_OF_WEEK_MONDAY: 'Mon',
-    DAY_OF_WEEK_TUESDAY: 'Tue',
-    DAY_OF_WEEK_WEDNESDAY: 'Wed',
-    DAY_OF_WEEK_THURSDAY: 'Thu',
-    DAY_OF_WEEK_FRIDAY: 'Fri',
-    DAY_OF_WEEK_SATURDAY: 'Sat',
-    DAY_OF_WEEK_SUNDAY: 'Sun'
-  };
+  $: equipment = machineIds
+    .map((mid) => machineById.get(mid))
+    .filter((m): m is Machine => !!m);
 
   function toggleDay(d: DayOfWeek) {
     days = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];
@@ -111,8 +107,18 @@
   </div>
 
   <div class="field">
-    <label>Scheduled days</label>
-    <div class="day-chips" role="group" aria-label="Scheduled days">
+    <label>Add exercise</label>
+    <select bind:value={pickerValue}>
+      <option value="">— Select —</option>
+      {#each allExercises as e}
+        <option value={e.id}>{e.name}</option>
+      {/each}
+    </select>
+  </div>
+
+  <div class="field">
+    <div class="field-label" id="scheduled-days-label">Scheduled days</div>
+    <div class="day-chips" role="group" aria-labelledby="scheduled-days-label">
       {#each DAY_ORDER as d}
         <button
           type="button"
@@ -129,13 +135,24 @@
   </div>
 
   <div class="field">
-    <label>Add exercise</label>
-    <select bind:value={pickerValue}>
-      <option value="">— Select —</option>
-      {#each allExercises as e}
-        <option value={e.id}>{e.name}</option>
-      {/each}
-    </select>
+    <div class="field-label">Equipment</div>
+    {#if equipment.length === 0}
+      <p class="muted" style="margin: 0;">No machines — bodyweight / free weights.</p>
+    {:else}
+      <div class="stack" style="gap: 0.5rem;">
+        {#each equipment as m (m.id)}
+          <div class="card row" style="padding: 0.6rem 0.9rem;">
+            <span class="icon-circle"><Icon name="cog" size={16} /></span>
+            <div class="grow">
+              <strong>{m.name}</strong>
+              {#if m.location}
+                <div class="muted" style="font-size: 0.85rem;">{m.location}</div>
+              {/if}
+            </div>
+          </div>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   <label class="toggle-row card">
@@ -153,6 +170,17 @@
 </form>
 
 <style>
+  /* Same look as the global `label` style, for headings that don't label a
+     single control (chip groups, informational sections). */
+  .field-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.5rem 0.125rem;
+  }
   .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .day-chip {
     min-width: 44px;

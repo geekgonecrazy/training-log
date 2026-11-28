@@ -3,19 +3,21 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import RoutineForm from '$lib/components/RoutineForm.svelte';
-  import { exercises as exApi, routines } from '$lib/api/endpoints';
-  import type { Exercise, Routine } from '$lib/api/types';
+  import { exercises as exApi, routines, machines as machinesApi } from '$lib/api/endpoints';
+  import type { Exercise, Routine, Machine } from '$lib/api/types';
 
   let routine: Routine | null = null;
   let allExercises: Exercise[] = [];
+  let allMachines: Machine[] = [];
   let loading = true;
 
   $: id = $page.params.id;
 
   onMount(async () => {
-    const [r, ex] = await Promise.all([routines.get(id), exApi.list()]);
+    const [r, ex, m] = await Promise.all([routines.get(id), exApi.list(), machinesApi.list()]);
     routine = r.routine;
     allExercises = ex.exercises ?? [];
+    allMachines = m.machines ?? [];
     loading = false;
   });
 
@@ -34,6 +36,7 @@
     <RoutineForm
       initial={routine}
       {allExercises}
+      machines={allMachines}
       submitLabel="Save"
       onSubmit={async (input) => {
         await routines.update(id, input);

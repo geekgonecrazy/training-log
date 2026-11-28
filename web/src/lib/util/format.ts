@@ -8,23 +8,45 @@ export function formatDuration(secs: number): string {
   return s === 0 ? `${m}m` : `${m}m ${s}s`;
 }
 
+// ISO order, Monday first.
+export const DAY_ORDER: DayOfWeek[] = [
+  'DAY_OF_WEEK_MONDAY',
+  'DAY_OF_WEEK_TUESDAY',
+  'DAY_OF_WEEK_WEDNESDAY',
+  'DAY_OF_WEEK_THURSDAY',
+  'DAY_OF_WEEK_FRIDAY',
+  'DAY_OF_WEEK_SATURDAY',
+  'DAY_OF_WEEK_SUNDAY'
+];
+
+export const DAY_LABEL: Record<DayOfWeek, string> = {
+  DAY_OF_WEEK_MONDAY: 'Mon',
+  DAY_OF_WEEK_TUESDAY: 'Tue',
+  DAY_OF_WEEK_WEDNESDAY: 'Wed',
+  DAY_OF_WEEK_THURSDAY: 'Thu',
+  DAY_OF_WEEK_FRIDAY: 'Fri',
+  DAY_OF_WEEK_SATURDAY: 'Sat',
+  DAY_OF_WEEK_SUNDAY: 'Sun'
+};
+
 /** Short labels for scheduled days, e.g. "Mon/Wed/Fri". Empty for unscheduled. */
 export function routineDaysSummary(days: DayOfWeek[] | undefined): string {
   if (!days || days.length === 0) return '';
-  const labels: Partial<Record<DayOfWeek, string>> = {
-    DAY_OF_WEEK_MONDAY: 'Mon',
-    DAY_OF_WEEK_TUESDAY: 'Tue',
-    DAY_OF_WEEK_WEDNESDAY: 'Wed',
-    DAY_OF_WEEK_THURSDAY: 'Thu',
-    DAY_OF_WEEK_FRIDAY: 'Fri',
-    DAY_OF_WEEK_SATURDAY: 'Sat',
-    DAY_OF_WEEK_SUNDAY: 'Sun'
-  };
   const short = days
-    .map((d) => labels[d])
+    .map((d) => DAY_LABEL[d])
     .filter(Boolean)
     .join('/');
   return short ? ` · ${short}` : '';
+}
+
+/** ISO index (1 = Monday … 7 = Sunday) for a DayOfWeek. */
+export function dayIndex(d: DayOfWeek): number {
+  return DAY_ORDER.indexOf(d) + 1;
+}
+
+/** Today as a DayOfWeek, in the device's local time. */
+export function todayDay(): DayOfWeek {
+  return DAY_ORDER[(new Date().getDay() + 6) % 7];
 }
 
 /** Concise summary like "3 × 20 reps", "3 × 30s", "3 × 8 @ 135 lb", or "Log only". */
