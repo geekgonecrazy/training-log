@@ -41,10 +41,10 @@ func New(training *controllers.TrainingController, logger *slog.Logger) *mcp.Ser
 }
 
 // protoText renders a protobuf response as JSON text content for the model.
-func protoText(v proto.Message) (*mcp.CallToolResult, any, error) {
+func protoText(v proto.Message) (*mcp.CallToolResult, error) {
 	b, err := protojson.MarshalOptions{EmitUnpopulated: false}.Marshal(v)
 	if err != nil {
-		return nil, nil, fmt.Errorf("encode response: %w", err)
+		return nil, fmt.Errorf("encode response: %w", err)
 	}
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil, nil
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
 }
