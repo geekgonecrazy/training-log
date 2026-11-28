@@ -23,13 +23,29 @@
     // current /service-worker.js registration controls the page.
     if ('serviceWorker' in navigator) {
       try {
+        // autoUpdate: new workers activate immediately (skipWaiting +
+        // clientsClaim in the SW). When a fresh worker claims this
+        // already-loaded page, reload once so the user is never left
+        // staring at a stale shell after a deploy. The sessionStorage
+        // guard prevents a reload loop; it resets per session, so each
+        // session takes one reload at most.
+        let reloaded = sessionStorage.getItem('sw-reloaded') === '1';
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (reloaded || !navigator.serviceWorker.controller) return;
+          reloaded = true;
+          sessionStorage.setItem('sw-reloaded', '1');
+          window.location.reload();
+        });
+
+        // Migration: an older deploy registered its worker at /sw.js; that
+        // file no longer exists (and the server now 404s missing assets
+        // instead of serving HTML). A stale /sw.js worker can never update —
+        // drop it so the current /service-worker.js registration controls
+        // the page.
         for (const reg of await navigator.serviceWorker.getRegistrations()) {
           if (reg.active?.scriptURL.endsWith('/sw.js')) await reg.unregister();
         }
-      } catch {
-        // best-effort cleanup
-      }
-      try {
+
         const { registerSW } = await import('virtual:pwa-register');
         registerSW({ immediate: true });
       } catch {
