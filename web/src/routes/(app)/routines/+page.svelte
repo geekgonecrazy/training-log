@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { routines as api } from '$lib/api/endpoints';
   import type { Routine } from '$lib/api/types';
@@ -16,7 +15,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" />
   <div class="row" style="margin-bottom: 1rem;">
     <h1 class="title-large grow" style="margin: 0;">Routines</h1>
     <a class="btn primary pill" href="/routines/new"><Icon name="plus" size={16} />New</a>

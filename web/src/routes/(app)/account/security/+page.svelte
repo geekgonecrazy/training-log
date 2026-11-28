@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { auth as authApi } from '$lib/api/endpoints';
   import type { ConnectedApp } from '$lib/api/types';
@@ -88,7 +87,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="Security" back="/" />
 
   {#if error}
     <p class="danger-text">{error}</p>

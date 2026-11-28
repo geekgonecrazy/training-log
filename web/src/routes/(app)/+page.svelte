@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { exercises as exercisesApi, routines as routinesApi, reports as reportsApi } from '$lib/api/endpoints';
   import type { Exercise, Routine, ProgressionSuggestion } from '$lib/api/types';
@@ -49,7 +48,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" />
 
   <h1 class="title-large">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
   <p class="subtitle">Let's get a workout in.</p>

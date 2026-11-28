@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import RoutineForm from '$lib/components/RoutineForm.svelte';
   import { exercises as exApi, routines } from '$lib/api/endpoints';
   import type { Exercise, Routine } from '$lib/api/types';
@@ -28,7 +27,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="Edit routine" back="/routines" />
 
   {#if loading}
     <p class="muted">Loading…</p>

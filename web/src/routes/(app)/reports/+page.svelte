@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { reports } from '$lib/api/endpoints';
   import type { PeriodReport } from '$lib/api/types';
@@ -30,7 +29,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" />
   <h1 class="title-large">Reports</h1>
 
   <div class="row" style="margin: 0 0 1rem; padding: 0.25rem; background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px;">

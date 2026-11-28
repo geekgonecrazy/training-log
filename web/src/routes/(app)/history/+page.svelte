@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import LineChart from '$lib/components/LineChart.svelte';
   import type { Series } from '$lib/components/LineChart';
@@ -235,7 +234,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" />
   <h1 class="title-large">History</h1>
 
   {#if !loading && items.length > 0}

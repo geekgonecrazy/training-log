@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import { machines as api } from '$lib/api/endpoints';
   import type { Machine } from '$lib/api/types';
 
@@ -58,7 +57,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="Machines" back="/exercises" />
 
   {#if !creating && !editing}
     <button class="primary" on:click={startCreate}>+ New machine</button>

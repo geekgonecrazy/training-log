@@ -1,5 +1,4 @@
 <script lang="ts">
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { authStore } from '$lib/stores/auth';
   import { auth as authApi } from '$lib/api/endpoints';
@@ -27,7 +26,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="Edit profile" back="/" />
 
   <div class="card stack">
     <div class="field">

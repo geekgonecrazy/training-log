@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import AppHeader from '$lib/components/AppHeader.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { exercises as api } from '$lib/api/endpoints';
   import type { Exercise } from '$lib/api/types';
@@ -18,7 +17,6 @@
 </script>
 
 <div class="app-shell">
-  <AppHeader title="" />
   <div class="row" style="margin-bottom: 1rem;">
     <h1 class="title-large grow" style="margin: 0;">Exercises</h1>
     <a class="btn ghost icon" href="/machines" aria-label="Machines"><Icon name="cog" size={20} /></a>
