@@ -42,7 +42,13 @@ export default defineConfig({
       injectManifest: {
         swSrc: 'src/service-worker.ts',
         swDest: 'service-worker.js',
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,mp3,ogg}'],
+        // Patterns are scoped to client/ on purpose: the plugin's glob
+        // directory is .svelte-kit/output (BOTH build outputs), and unscoped
+        // patterns sweep in server-build artifacts (server/_app/...) that
+        // don't exist as real URLs — the precache then 404s at install. The
+        // plugin strips the client/ prefix from entries, and its own
+        // defaults are client-scoped for exactly this reason.
+        globPatterns: ['client/**/*.{js,css,html,svg,png,webp,woff2,mp3,ogg}'],
         // adapter-static writes index.html *after* vite-pwa builds the
         // precache manifest, so the SPA shell ('/') is missing from it. The
         // navigation fallback handler then throws non-precached-url. Add it
