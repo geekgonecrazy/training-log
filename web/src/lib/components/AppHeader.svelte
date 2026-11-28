@@ -40,8 +40,14 @@
     </a>
   {/if}
 
-  {#if variant === 'compact'}
+  {#if variant === 'compact' && title}
     <h1>{title}</h1>
+  {:else if variant === 'compact'}
+    <!-- Top-level pages: brand mark + wordmark instead of an empty title. -->
+    <a class="brand" href="/" aria-label="Training Log home">
+      <img src="/logo.png" alt="" width={28} height={28} />
+      <span>Training Log</span>
+    </a>
   {/if}
   <div class="grow"></div>
 
@@ -90,6 +96,21 @@
 </header>
 
 <style>
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+  .brand img {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
   .account-wrap {
     position: relative;
     display: flex;
