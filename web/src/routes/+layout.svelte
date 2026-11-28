@@ -17,12 +17,18 @@
     await authStore.refresh();
     initialized = true;
 
-    // Register the service worker so the app shell is cached. Critical on iOS
-    // standalone PWAs: when the OS kills the webview after backgrounding, the
-    // first nav on resume can hit a flaky TLS state and Safari shows
-    // "Unable to establish a secure connection". A registered SW serves the
-    // cached shell instead of a hard error page.
+    // Migration: an older deploy registered its worker at /sw.js; that file
+    // no longer exists (and the server now 404s missing assets instead of
+    // serving HTML). A stale /sw.js worker can never update — drop it so the
+    // current /service-worker.js registration controls the page.
     if ('serviceWorker' in navigator) {
+      try {
+        for (const reg of await navigator.serviceWorker.getRegistrations()) {
+          if (reg.active?.scriptURL.endsWith('/sw.js')) await reg.unregister();
+        }
+      } catch {
+        // best-effort cleanup
+      }
       try {
         const { registerSW } = await import('virtual:pwa-register');
         registerSW({ immediate: true });

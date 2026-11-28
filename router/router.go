@@ -20,7 +20,6 @@ package router
 
 import (
 	"context"
-	"errors"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -171,7 +170,12 @@ func userIDFromCtx(ctx context.Context) (int64, bool) {
 }
 
 // spaHandler serves the SvelteKit static build from staticFS, falling back
-// to index.html for any path not found (so client-side routes work on hard reload).
+// to index.html for any path not found (so client-side routes work on hard
+// reload). Paths that look like real assets (contain a dot) get a clean 404
+// instead — a missing .js/.png must never be answered with HTML. That
+// matters for stale service-worker registrations: a worker whose script was
+// removed would otherwise be handed index.html as its script (MIME error),
+// and script-update checks would never cleanly fail.
 func spaHandler(staticFS fs.FS, logger *slog.Logger) http.Handler {
 	if staticFS == nil {
 		return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -185,8 +189,10 @@ func spaHandler(staticFS fs.FS, logger *slog.Logger) http.Handler {
 			clean = "index.html"
 		}
 		if _, err := fs.Stat(staticFS, clean); err != nil {
-			if !errors.Is(err, fs.ErrNotExist) {
-				logger.Warn("static stat", "path", clean, "err", err)
+			if strings.Contains(clean, ".") {
+				logger.Warn("static asset not found", "path", clean)
+				http.NotFound(w, r)
+				return
 			}
 			r2 := r.Clone(r.Context())
 			r2.URL.Path = "/"
