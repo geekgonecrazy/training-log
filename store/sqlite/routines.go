@@ -15,7 +15,7 @@ type routineStore struct{ db *sql.DB }
 
 func (s *routineStore) List(ctx context.Context, userID int64, includeArchived bool) ([]*store.Routine, error) {
 	defer trackDBOp("select", "routines", "List")()
-	q := `SELECT id, user_id, name, created_at, archived_at, alternate_sets FROM routines WHERE user_id = ?`
+	q := `SELECT id, user_id, name, created_at, archived_at, alternate_sets, days_of_week FROM routines WHERE user_id = ?`
 	if !includeArchived {
 		q += ` AND archived_at IS NULL`
 	}
@@ -50,7 +50,7 @@ func (s *routineStore) List(ctx context.Context, userID int64, includeArchived b
 func (s *routineStore) Get(ctx context.Context, userID, id int64) (*store.Routine, error) {
 	defer trackDBOp("select", "routines", "Get")()
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, user_id, name, created_at, archived_at, alternate_sets FROM routines WHERE user_id = ? AND id = ?`,
+		`SELECT id, user_id, name, created_at, archived_at, alternate_sets, days_of_week FROM routines WHERE user_id = ? AND id = ?`,
 		userID, id)
 	if err != nil {
 		return nil, err
@@ -71,7 +71,7 @@ func (s *routineStore) Get(ctx context.Context, userID, id int64) (*store.Routin
 	return r, nil
 }
 
-func (s *routineStore) Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool) (*store.Routine, error) {
+func (s *routineStore) Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
 	defer trackDBOp("insert", "routines", "Create")()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -81,8 +81,8 @@ func (s *routineStore) Create(ctx context.Context, userID int64, name string, ex
 
 	now := time.Now().Unix()
 	res, err := tx.ExecContext(ctx,
-		`INSERT INTO routines(user_id, name, created_at, alternate_sets) VALUES(?, ?, ?, ?)`,
-		userID, name, now, boolToInt(alternateSets))
+		`INSERT INTO routines(user_id, name, created_at, alternate_sets, days_of_week) VALUES(?, ?, ?, ?, ?)`,
+		userID, name, now, boolToInt(alternateSets), daysToBitmask(days))
 	if err != nil {
 		return nil, fmt.Errorf("insert routine: %w", err)
 	}
@@ -99,7 +99,7 @@ func (s *routineStore) Create(ctx context.Context, userID int64, name string, ex
 	return s.Get(ctx, userID, id)
 }
 
-func (s *routineStore) Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool) (*store.Routine, error) {
+func (s *routineStore) Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
 	defer trackDBOp("update", "routines", "Update")()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -108,8 +108,8 @@ func (s *routineStore) Update(ctx context.Context, userID, id int64, name string
 	defer tx.Rollback() //nolint:errcheck
 
 	res, err := tx.ExecContext(ctx,
-		`UPDATE routines SET name = ?, alternate_sets = ? WHERE user_id = ? AND id = ?`,
-		name, boolToInt(alternateSets), userID, id)
+		`UPDATE routines SET name = ?, alternate_sets = ?, days_of_week = ? WHERE user_id = ? AND id = ?`,
+		name, boolToInt(alternateSets), daysToBitmask(days), userID, id)
 	if err != nil {
 		return nil, err
 	}
@@ -136,6 +136,27 @@ func boolToInt(b bool) int {
 		return 1
 	}
 	return 0
+}
+
+// daysToBitmask packs weekdays into the days_of_week column: bit 0 = Monday
+// ... bit 6 = Sunday (ISO order, see migration 0006).
+func daysToBitmask(days []time.Weekday) int64 {
+	var m int64
+	for _, d := range days {
+		m |= 1 << ((int(d) + 6) % 7) // time.Weekday: Sunday=0 → Monday lands on bit 0
+	}
+	return m
+}
+
+// bitmaskToDays is the inverse of daysToBitmask, returned in Mon..Sun order.
+func bitmaskToDays(mask int64) []time.Weekday {
+	var out []time.Weekday
+	for bit := 0; bit < 7; bit++ {
+		if mask&(1<<bit) != 0 {
+			out = append(out, time.Weekday((bit+1)%7)) // bit 0 (Monday) → time.Monday=1
+		}
+	}
+	return out
 }
 
 func (s *routineStore) Archive(ctx context.Context, userID, id int64, at time.Time) error {
@@ -360,12 +381,14 @@ func scanRoutine(rows *sql.Rows) (*store.Routine, error) {
 		created   int64
 		archived  sql.NullInt64
 		alternate int64
+		days      int64
 	)
-	if err := rows.Scan(&r.ID, &r.UserID, &r.Name, &created, &archived, &alternate); err != nil {
+	if err := rows.Scan(&r.ID, &r.UserID, &r.Name, &created, &archived, &alternate, &days); err != nil {
 		return nil, err
 	}
 	r.CreatedAt = time.Unix(created, 0).UTC()
 	r.AlternateSets = alternate != 0
+	r.DaysOfWeek = bitmaskToDays(days)
 	if archived.Valid {
 		ts := time.Unix(archived.Int64, 0).UTC()
 		r.ArchivedAt = &ts

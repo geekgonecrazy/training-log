@@ -35,8 +35,8 @@
       initial={routine}
       {allExercises}
       submitLabel="Save"
-      onSubmit={async ({ name, exerciseIds, alternateSets }) => {
-        await routines.update(id, name, exerciseIds, alternateSets);
+      onSubmit={async (input) => {
+        await routines.update(id, input);
         goto('/routines');
       }}
     />

@@ -274,7 +274,11 @@ func (c *TrainingController) CreateRoutine(ctx context.Context, req *traininglog
 	if req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name is required")
 	}
-	r, err := c.Store.Routines().Create(ctx, uid, req.GetName(), req.GetExerciseIds(), req.GetAlternateSets())
+	days, err := daysFromProto(req.GetDays())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	r, err := c.Store.Routines().Create(ctx, uid, req.GetName(), req.GetExerciseIds(), req.GetAlternateSets(), days)
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
@@ -290,7 +294,11 @@ func (c *TrainingController) UpdateRoutine(ctx context.Context, req *traininglog
 	if len(req.GetExerciseIds()) > 0 {
 		ids = req.GetExerciseIds()
 	}
-	r, err := c.Store.Routines().Update(ctx, uid, req.GetId(), req.GetName(), ids, req.GetAlternateSets())
+	days, err := daysFromProto(req.GetDays())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	r, err := c.Store.Routines().Update(ctx, uid, req.GetId(), req.GetName(), ids, req.GetAlternateSets(), days)
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}

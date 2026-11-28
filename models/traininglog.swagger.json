@@ -1287,6 +1287,13 @@
         },
         "alternateSets": {
           "type": "boolean"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          },
+          "description": "Replaces the scheduled days; empty = unscheduled."
         }
       }
     },
@@ -1494,6 +1501,13 @@
         },
         "alternateSets": {
           "type": "boolean"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          },
+          "description": "Days of the week the routine is scheduled for; empty = unscheduled."
         }
       }
     },
@@ -1504,6 +1518,21 @@
           "$ref": "#/definitions/v1Routine"
         }
       }
+    },
+    "v1DayOfWeek": {
+      "type": "string",
+      "enum": [
+        "DAY_OF_WEEK_UNSPECIFIED",
+        "DAY_OF_WEEK_MONDAY",
+        "DAY_OF_WEEK_TUESDAY",
+        "DAY_OF_WEEK_WEDNESDAY",
+        "DAY_OF_WEEK_THURSDAY",
+        "DAY_OF_WEEK_FRIDAY",
+        "DAY_OF_WEEK_SATURDAY",
+        "DAY_OF_WEEK_SUNDAY"
+      ],
+      "default": "DAY_OF_WEEK_UNSPECIFIED",
+      "description": "ISO order (Monday first). Values map 1:1 to bit positions in the stored\ndays_of_week bitmask (bit value-1)."
     },
     "v1DeleteMachineResponse": {
       "type": "object"
@@ -2009,6 +2038,13 @@
         "alternateSets": {
           "type": "boolean",
           "description": "When true, the runner walks one set at a time round-robin across items\n(circuit / superset style). When false, each item is fully exhausted\nbefore moving to the next."
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          },
+          "description": "Days of the week this routine is scheduled for. Empty = unscheduled."
         }
       }
     },

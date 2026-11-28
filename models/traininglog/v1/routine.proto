@@ -4,6 +4,19 @@ package traininglog.v1;
 
 import "google/protobuf/timestamp.proto";
 
+// ISO order (Monday first). Values map 1:1 to bit positions in the stored
+// days_of_week bitmask (bit value-1).
+enum DayOfWeek {
+  DAY_OF_WEEK_UNSPECIFIED = 0;
+  DAY_OF_WEEK_MONDAY = 1;
+  DAY_OF_WEEK_TUESDAY = 2;
+  DAY_OF_WEEK_WEDNESDAY = 3;
+  DAY_OF_WEEK_THURSDAY = 4;
+  DAY_OF_WEEK_FRIDAY = 5;
+  DAY_OF_WEEK_SATURDAY = 6;
+  DAY_OF_WEEK_SUNDAY = 7;
+}
+
 message RoutineItem {
   int64 id = 1;
   int64 routine_id = 2;
@@ -21,6 +34,8 @@ message Routine {
   // (circuit / superset style). When false, each item is fully exhausted
   // before moving to the next.
   bool alternate_sets = 6;
+  // Days of the week this routine is scheduled for. Empty = unscheduled.
+  repeated DayOfWeek days = 7;
 }
 
 message ListRoutinesRequest {
@@ -38,6 +53,8 @@ message CreateRoutineRequest {
   // Ordered list of exercise IDs that compose the routine.
   repeated int64 exercise_ids = 2;
   bool alternate_sets = 3;
+  // Days of the week the routine is scheduled for; empty = unscheduled.
+  repeated DayOfWeek days = 4;
 }
 message CreateRoutineResponse { Routine routine = 1; }
 
@@ -47,6 +64,8 @@ message UpdateRoutineRequest {
   // If non-empty, replaces the routine items in the given order.
   repeated int64 exercise_ids = 3;
   bool alternate_sets = 4;
+  // Replaces the scheduled days; empty = unscheduled.
+  repeated DayOfWeek days = 5;
 }
 message UpdateRoutineResponse { Routine routine = 1; }
 

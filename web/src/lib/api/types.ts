@@ -68,6 +68,15 @@ export interface RoutineItem {
   position: number;
 }
 
+export type DayOfWeek =
+  | 'DAY_OF_WEEK_MONDAY'
+  | 'DAY_OF_WEEK_TUESDAY'
+  | 'DAY_OF_WEEK_WEDNESDAY'
+  | 'DAY_OF_WEEK_THURSDAY'
+  | 'DAY_OF_WEEK_FRIDAY'
+  | 'DAY_OF_WEEK_SATURDAY'
+  | 'DAY_OF_WEEK_SUNDAY';
+
 export interface Routine {
   id: string;
   name: string;
@@ -75,6 +84,8 @@ export interface Routine {
   archivedAt?: string;
   items: RoutineItem[];
   alternateSets: boolean;
+  // Days of the week this routine is scheduled for; empty = unscheduled.
+  days: DayOfWeek[];
 }
 
 export interface RoutineRun {

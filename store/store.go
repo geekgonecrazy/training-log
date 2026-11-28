@@ -192,6 +192,8 @@ type Routine struct {
 	ArchivedAt    *time.Time
 	Items         []*RoutineItem
 	AlternateSets bool
+	// DaysOfWeek is the weekly schedule (nil/empty = unscheduled).
+	DaysOfWeek []time.Weekday
 }
 
 type RoutineItem struct {
@@ -239,9 +241,10 @@ type RoutineStore interface {
 	List(ctx context.Context, userID int64, includeArchived bool) ([]*Routine, error)
 	Get(ctx context.Context, userID, id int64) (*Routine, error)
 	// Create inserts a routine and replaces its items with exerciseIDs in order.
-	Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool) (*Routine, error)
-	// Update changes name + alternateSets, and (if exerciseIDs non-nil) replaces the item set.
-	Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool) (*Routine, error)
+	Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*Routine, error)
+	// Update changes name + alternateSets + the day schedule, and (if
+	// exerciseIDs non-nil) replaces the item set.
+	Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*Routine, error)
 	Archive(ctx context.Context, userID, id int64, at time.Time) error
 
 	StartRun(ctx context.Context, userID, routineID int64, startedAt time.Time) (*RoutineRun, error)

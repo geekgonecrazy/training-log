@@ -1,4 +1,4 @@
-import type { Exercise } from '$lib/api/types';
+import type { DayOfWeek, Exercise } from '$lib/api/types';
 
 /** Human-readable duration: "45s", "30m", "1m 30s". Rolls over to minutes past 60s. */
 export function formatDuration(secs: number): string {
@@ -6,6 +6,25 @@ export function formatDuration(secs: number): string {
   const m = Math.floor(secs / 60);
   const s = Math.round(secs % 60);
   return s === 0 ? `${m}m` : `${m}m ${s}s`;
+}
+
+/** Short labels for scheduled days, e.g. "Mon/Wed/Fri". Empty for unscheduled. */
+export function routineDaysSummary(days: DayOfWeek[] | undefined): string {
+  if (!days || days.length === 0) return '';
+  const labels: Partial<Record<DayOfWeek, string>> = {
+    DAY_OF_WEEK_MONDAY: 'Mon',
+    DAY_OF_WEEK_TUESDAY: 'Tue',
+    DAY_OF_WEEK_WEDNESDAY: 'Wed',
+    DAY_OF_WEEK_THURSDAY: 'Thu',
+    DAY_OF_WEEK_FRIDAY: 'Fri',
+    DAY_OF_WEEK_SATURDAY: 'Sat',
+    DAY_OF_WEEK_SUNDAY: 'Sun'
+  };
+  const short = days
+    .map((d) => labels[d])
+    .filter(Boolean)
+    .join('/');
+  return short ? ` · ${short}` : '';
 }
 
 /** Concise summary like "3 × 20 reps", "3 × 30s", "3 × 8 @ 135 lb", or "Log only". */

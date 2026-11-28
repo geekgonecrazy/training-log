@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { routines as api } from '$lib/api/endpoints';
+  import { routineDaysSummary } from '$lib/util/format';
   import type { Routine } from '$lib/api/types';
 
   let items: Routine[] = [];
@@ -40,7 +41,7 @@
             <div class="grow">
               <strong>{r.name}</strong>
               <div class="muted" style="font-size: 0.85rem;">
-                {r.items.length} exercise{r.items.length === 1 ? '' : 's'}{r.alternateSets ? ' · circuit' : ''}
+                {r.items.length} exercise{r.items.length === 1 ? '' : 's'}{r.alternateSets ? ' · circuit' : ''}{routineDaysSummary(r.days)}
               </div>
             </div>
           </a>

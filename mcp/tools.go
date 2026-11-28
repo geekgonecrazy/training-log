@@ -597,6 +597,8 @@ type createRoutineIn struct {
 	// Ordered exercise IDs — the run executes them in this order.
 	ExerciseIDs   []int64 `json:"exercise_ids"`
 	AlternateSets bool    `json:"alternate_sets,omitempty"`
+	// Optional weekly schedule, e.g. ["monday", "wednesday"].
+	Days []string `json:"days,omitempty"`
 }
 
 func createRoutine(h *controllers.TrainingController) mcp.ToolHandlerFor[createRoutineIn, any] {
@@ -607,8 +609,12 @@ func createRoutine(h *controllers.TrainingController) mcp.ToolHandlerFor[createR
 		if len(in.ExerciseIDs) == 0 {
 			return nil, nil, fmt.Errorf("exercise_ids is required")
 		}
+		days, err := parseDays(in.Days)
+		if err != nil {
+			return nil, nil, err
+		}
 		resp, err := h.CreateRoutine(ctx, &traininglogv1.CreateRoutineRequest{
-			Name: in.Name, ExerciseIds: in.ExerciseIDs, AlternateSets: in.AlternateSets,
+			Name: in.Name, ExerciseIds: in.ExerciseIDs, AlternateSets: in.AlternateSets, Days: days,
 		})
 		if err != nil {
 			return nil, nil, err
@@ -623,6 +629,8 @@ type updateRoutineIn struct {
 	// If non-empty, replaces the ordered item set; omit to keep current items.
 	ExerciseIDs   []int64 `json:"exercise_ids,omitempty"`
 	AlternateSets bool    `json:"alternate_sets,omitempty"`
+	// Replaces the weekly schedule, e.g. ["tuesday", "friday"]; omit/empty to clear.
+	Days []string `json:"days,omitempty"`
 }
 
 func updateRoutine(h *controllers.TrainingController) mcp.ToolHandlerFor[updateRoutineIn, any] {
@@ -630,8 +638,12 @@ func updateRoutine(h *controllers.TrainingController) mcp.ToolHandlerFor[updateR
 		if err := requireScope(ctx, scopeWrite); err != nil {
 			return nil, nil, err
 		}
+		days, err := parseDays(in.Days)
+		if err != nil {
+			return nil, nil, err
+		}
 		resp, err := h.UpdateRoutine(ctx, &traininglogv1.UpdateRoutineRequest{
-			Id: in.ID, Name: in.Name, ExerciseIds: in.ExerciseIDs, AlternateSets: in.AlternateSets,
+			Id: in.ID, Name: in.Name, ExerciseIds: in.ExerciseIDs, AlternateSets: in.AlternateSets, Days: days,
 		})
 		if err != nil {
 			return nil, nil, err
@@ -641,6 +653,32 @@ func updateRoutine(h *controllers.TrainingController) mcp.ToolHandlerFor[updateR
 }
 
 // --- registration ---
+
+// parseDays converts day names ("monday", "TUESDAY", ...) to proto enums.
+var dayNames = map[string]traininglogv1.DayOfWeek{
+	"MONDAY":    traininglogv1.DayOfWeek_DAY_OF_WEEK_MONDAY,
+	"TUESDAY":   traininglogv1.DayOfWeek_DAY_OF_WEEK_TUESDAY,
+	"WEDNESDAY": traininglogv1.DayOfWeek_DAY_OF_WEEK_WEDNESDAY,
+	"THURSDAY":  traininglogv1.DayOfWeek_DAY_OF_WEEK_THURSDAY,
+	"FRIDAY":    traininglogv1.DayOfWeek_DAY_OF_WEEK_FRIDAY,
+	"SATURDAY":  traininglogv1.DayOfWeek_DAY_OF_WEEK_SATURDAY,
+	"SUNDAY":    traininglogv1.DayOfWeek_DAY_OF_WEEK_SUNDAY,
+}
+
+func parseDays(raw []string) ([]traininglogv1.DayOfWeek, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	out := make([]traininglogv1.DayOfWeek, 0, len(raw))
+	for _, s := range raw {
+		d, ok := dayNames[strings.ToUpper(strings.TrimSpace(s))]
+		if !ok {
+			return nil, fmt.Errorf("invalid day %q: use monday, tuesday, wednesday, thursday, friday, saturday or sunday", s)
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
 
 func registerRunAndCrudTools(server *mcp.Server, h *controllers.TrainingController) {
 	mcp.AddTool(server, &mcp.Tool{Name: "get_active_run",
@@ -660,7 +698,7 @@ func registerRunAndCrudTools(server *mcp.Server, h *controllers.TrainingControll
 	mcp.AddTool(server, &mcp.Tool{Name: "update_machine",
 		Description: "Edit a machine's name, location or notes."}, updateMachine(h))
 	mcp.AddTool(server, &mcp.Tool{Name: "create_routine",
-		Description: "Create a routine from an ordered list of exercise IDs."}, createRoutine(h))
+		Description: "Create a routine from an ordered list of exercise IDs, optionally scheduled on days of the week."}, createRoutine(h))
 	mcp.AddTool(server, &mcp.Tool{Name: "update_routine",
-		Description: "Rename a routine, reorder/replace its exercises, toggle alternate-sets."}, updateRoutine(h))
+		Description: "Rename a routine, reorder/replace its exercises, toggle alternate-sets, or set its scheduled days."}, updateRoutine(h))
 }

@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"fmt"
 	"time"
 
 	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
@@ -92,7 +93,40 @@ func routineToProto(r *store.Routine) *traininglogv1.Routine {
 		ArchivedAt:    tsFromPtr(r.ArchivedAt),
 		Items:         items,
 		AlternateSets: r.AlternateSets,
+		Days:          daysToProto(r.DaysOfWeek),
 	}
+}
+
+func daysToProto(days []time.Weekday) []traininglogv1.DayOfWeek {
+	out := make([]traininglogv1.DayOfWeek, 0, len(days))
+	for _, d := range days {
+		if d == time.Sunday {
+			out = append(out, traininglogv1.DayOfWeek_DAY_OF_WEEK_SUNDAY)
+		} else {
+			out = append(out, traininglogv1.DayOfWeek(d))
+		}
+	}
+	return out
+}
+
+// daysFromProto validates and normalizes scheduled days: values must be in
+// 1..7, duplicates are collapsed, and the result is returned in Mon..Sun
+// order. Unspecified (0) entries are ignored so an empty list = unscheduled.
+func daysFromProto(days []traininglogv1.DayOfWeek) ([]time.Weekday, error) {
+	seen := make(map[traininglogv1.DayOfWeek]bool, len(days))
+	for _, d := range days {
+		if d < 1 || d > 7 {
+			return nil, fmt.Errorf("invalid day: %d", d)
+		}
+		seen[d] = true
+	}
+	out := make([]time.Weekday, 0, len(seen))
+	for d := traininglogv1.DayOfWeek_DAY_OF_WEEK_MONDAY; d <= traininglogv1.DayOfWeek_DAY_OF_WEEK_SUNDAY; d++ {
+		if seen[d] {
+			out = append(out, time.Weekday(d%7)) // SUNDAY(7) → time.Sunday(0)
+		}
+	}
+	return out, nil
 }
 
 func routineRunToProto(r *store.RoutineRun) *traininglogv1.RoutineRun {

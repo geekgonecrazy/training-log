@@ -22,6 +22,72 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ISO order (Monday first). Values map 1:1 to bit positions in the stored
+// days_of_week bitmask (bit value-1).
+type DayOfWeek int32
+
+const (
+	DayOfWeek_DAY_OF_WEEK_UNSPECIFIED DayOfWeek = 0
+	DayOfWeek_DAY_OF_WEEK_MONDAY      DayOfWeek = 1
+	DayOfWeek_DAY_OF_WEEK_TUESDAY     DayOfWeek = 2
+	DayOfWeek_DAY_OF_WEEK_WEDNESDAY   DayOfWeek = 3
+	DayOfWeek_DAY_OF_WEEK_THURSDAY    DayOfWeek = 4
+	DayOfWeek_DAY_OF_WEEK_FRIDAY      DayOfWeek = 5
+	DayOfWeek_DAY_OF_WEEK_SATURDAY    DayOfWeek = 6
+	DayOfWeek_DAY_OF_WEEK_SUNDAY      DayOfWeek = 7
+)
+
+// Enum value maps for DayOfWeek.
+var (
+	DayOfWeek_name = map[int32]string{
+		0: "DAY_OF_WEEK_UNSPECIFIED",
+		1: "DAY_OF_WEEK_MONDAY",
+		2: "DAY_OF_WEEK_TUESDAY",
+		3: "DAY_OF_WEEK_WEDNESDAY",
+		4: "DAY_OF_WEEK_THURSDAY",
+		5: "DAY_OF_WEEK_FRIDAY",
+		6: "DAY_OF_WEEK_SATURDAY",
+		7: "DAY_OF_WEEK_SUNDAY",
+	}
+	DayOfWeek_value = map[string]int32{
+		"DAY_OF_WEEK_UNSPECIFIED": 0,
+		"DAY_OF_WEEK_MONDAY":      1,
+		"DAY_OF_WEEK_TUESDAY":     2,
+		"DAY_OF_WEEK_WEDNESDAY":   3,
+		"DAY_OF_WEEK_THURSDAY":    4,
+		"DAY_OF_WEEK_FRIDAY":      5,
+		"DAY_OF_WEEK_SATURDAY":    6,
+		"DAY_OF_WEEK_SUNDAY":      7,
+	}
+)
+
+func (x DayOfWeek) Enum() *DayOfWeek {
+	p := new(DayOfWeek)
+	*p = x
+	return p
+}
+
+func (x DayOfWeek) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DayOfWeek) Descriptor() protoreflect.EnumDescriptor {
+	return file_traininglog_v1_routine_proto_enumTypes[0].Descriptor()
+}
+
+func (DayOfWeek) Type() protoreflect.EnumType {
+	return &file_traininglog_v1_routine_proto_enumTypes[0]
+}
+
+func (x DayOfWeek) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DayOfWeek.Descriptor instead.
+func (DayOfWeek) EnumDescriptor() ([]byte, []int) {
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{0}
+}
+
 type RoutineItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -101,6 +167,8 @@ type Routine struct {
 	// (circuit / superset style). When false, each item is fully exhausted
 	// before moving to the next.
 	AlternateSets bool `protobuf:"varint,6,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
+	// Days of the week this routine is scheduled for. Empty = unscheduled.
+	Days          []DayOfWeek `protobuf:"varint,7,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -175,6 +243,13 @@ func (x *Routine) GetAlternateSets() bool {
 		return x.AlternateSets
 	}
 	return false
+}
+
+func (x *Routine) GetDays() []DayOfWeek {
+	if x != nil {
+		return x.Days
+	}
+	return nil
 }
 
 type ListRoutinesRequest struct {
@@ -359,6 +434,8 @@ type CreateRoutineRequest struct {
 	// Ordered list of exercise IDs that compose the routine.
 	ExerciseIds   []int64 `protobuf:"varint,2,rep,packed,name=exercise_ids,json=exerciseIds,proto3" json:"exercise_ids,omitempty"`
 	AlternateSets bool    `protobuf:"varint,3,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
+	// Days of the week the routine is scheduled for; empty = unscheduled.
+	Days          []DayOfWeek `protobuf:"varint,4,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -414,6 +491,13 @@ func (x *CreateRoutineRequest) GetAlternateSets() bool {
 	return false
 }
 
+func (x *CreateRoutineRequest) GetDays() []DayOfWeek {
+	if x != nil {
+		return x.Days
+	}
+	return nil
+}
+
 type CreateRoutineResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Routine       *Routine               `protobuf:"bytes,1,opt,name=routine,proto3" json:"routine,omitempty"`
@@ -465,6 +549,8 @@ type UpdateRoutineRequest struct {
 	// If non-empty, replaces the routine items in the given order.
 	ExerciseIds   []int64 `protobuf:"varint,3,rep,packed,name=exercise_ids,json=exerciseIds,proto3" json:"exercise_ids,omitempty"`
 	AlternateSets bool    `protobuf:"varint,4,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
+	// Replaces the scheduled days; empty = unscheduled.
+	Days          []DayOfWeek `protobuf:"varint,5,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -525,6 +611,13 @@ func (x *UpdateRoutineRequest) GetAlternateSets() bool {
 		return x.AlternateSets
 	}
 	return false
+}
+
+func (x *UpdateRoutineRequest) GetDays() []DayOfWeek {
+	if x != nil {
+		return x.Days
+	}
+	return nil
 }
 
 type UpdateRoutineResponse struct {
@@ -1413,7 +1506,7 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"routine_id\x18\x02 \x01(\x03R\troutineId\x12\x1f\n" +
 	"\vexercise_id\x18\x03 \x01(\x03R\n" +
 	"exerciseId\x12\x1a\n" +
-	"\bposition\x18\x04 \x01(\x05R\bposition\"\x94\x02\n" +
+	"\bposition\x18\x04 \x01(\x05R\bposition\"\xc3\x02\n" +
 	"\aRoutine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
@@ -1422,7 +1515,8 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\varchived_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\n" +
 	"archivedAt\x88\x01\x01\x121\n" +
 	"\x05items\x18\x05 \x03(\v2\x1b.traininglog.v1.RoutineItemR\x05items\x12%\n" +
-	"\x0ealternate_sets\x18\x06 \x01(\bR\ralternateSetsB\x0e\n" +
+	"\x0ealternate_sets\x18\x06 \x01(\bR\ralternateSets\x12-\n" +
+	"\x04days\x18\a \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04daysB\x0e\n" +
 	"\f_archived_at\"@\n" +
 	"\x13ListRoutinesRequest\x12)\n" +
 	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"K\n" +
@@ -1431,18 +1525,20 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\x11GetRoutineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"G\n" +
 	"\x12GetRoutineResponse\x121\n" +
-	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"t\n" +
+	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xa3\x01\n" +
 	"\x14CreateRoutineRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fexercise_ids\x18\x02 \x03(\x03R\vexerciseIds\x12%\n" +
-	"\x0ealternate_sets\x18\x03 \x01(\bR\ralternateSets\"J\n" +
+	"\x0ealternate_sets\x18\x03 \x01(\bR\ralternateSets\x12-\n" +
+	"\x04days\x18\x04 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\"J\n" +
 	"\x15CreateRoutineResponse\x121\n" +
-	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\x84\x01\n" +
+	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xb3\x01\n" +
 	"\x14UpdateRoutineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12!\n" +
 	"\fexercise_ids\x18\x03 \x03(\x03R\vexerciseIds\x12%\n" +
-	"\x0ealternate_sets\x18\x04 \x01(\bR\ralternateSets\"J\n" +
+	"\x0ealternate_sets\x18\x04 \x01(\bR\ralternateSets\x12-\n" +
+	"\x04days\x18\x05 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\"J\n" +
 	"\x15UpdateRoutineResponse\x121\n" +
 	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"'\n" +
 	"\x15ArchiveRoutineRequest\x12\x0e\n" +
@@ -1504,7 +1600,16 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\froutine_name\x18\x02 \x01(\tR\vroutineName\"\x17\n" +
 	"\x15ListActiveRunsRequest\"N\n" +
 	"\x16ListActiveRunsResponse\x124\n" +
-	"\x04runs\x18\x01 \x03(\v2 .traininglog.v1.ActiveRoutineRunR\x04runsB\xc6\x01\n" +
+	"\x04runs\x18\x01 \x03(\v2 .traininglog.v1.ActiveRoutineRunR\x04runs*\xd8\x01\n" +
+	"\tDayOfWeek\x12\x1b\n" +
+	"\x17DAY_OF_WEEK_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12DAY_OF_WEEK_MONDAY\x10\x01\x12\x17\n" +
+	"\x13DAY_OF_WEEK_TUESDAY\x10\x02\x12\x19\n" +
+	"\x15DAY_OF_WEEK_WEDNESDAY\x10\x03\x12\x18\n" +
+	"\x14DAY_OF_WEEK_THURSDAY\x10\x04\x12\x16\n" +
+	"\x12DAY_OF_WEEK_FRIDAY\x10\x05\x12\x18\n" +
+	"\x14DAY_OF_WEEK_SATURDAY\x10\x06\x12\x16\n" +
+	"\x12DAY_OF_WEEK_SUNDAY\x10\aB\xc6\x01\n" +
 	"\x12com.traininglog.v1B\fRoutineProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
@@ -1519,62 +1624,67 @@ func file_traininglog_v1_routine_proto_rawDescGZIP() []byte {
 	return file_traininglog_v1_routine_proto_rawDescData
 }
 
+var file_traininglog_v1_routine_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_traininglog_v1_routine_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_traininglog_v1_routine_proto_goTypes = []any{
-	(*RoutineItem)(nil),            // 0: traininglog.v1.RoutineItem
-	(*Routine)(nil),                // 1: traininglog.v1.Routine
-	(*ListRoutinesRequest)(nil),    // 2: traininglog.v1.ListRoutinesRequest
-	(*ListRoutinesResponse)(nil),   // 3: traininglog.v1.ListRoutinesResponse
-	(*GetRoutineRequest)(nil),      // 4: traininglog.v1.GetRoutineRequest
-	(*GetRoutineResponse)(nil),     // 5: traininglog.v1.GetRoutineResponse
-	(*CreateRoutineRequest)(nil),   // 6: traininglog.v1.CreateRoutineRequest
-	(*CreateRoutineResponse)(nil),  // 7: traininglog.v1.CreateRoutineResponse
-	(*UpdateRoutineRequest)(nil),   // 8: traininglog.v1.UpdateRoutineRequest
-	(*UpdateRoutineResponse)(nil),  // 9: traininglog.v1.UpdateRoutineResponse
-	(*ArchiveRoutineRequest)(nil),  // 10: traininglog.v1.ArchiveRoutineRequest
-	(*ArchiveRoutineResponse)(nil), // 11: traininglog.v1.ArchiveRoutineResponse
-	(*RoutineRun)(nil),             // 12: traininglog.v1.RoutineRun
-	(*RoutineRunCheckpoint)(nil),   // 13: traininglog.v1.RoutineRunCheckpoint
-	(*RoutineItemState)(nil),       // 14: traininglog.v1.RoutineItemState
-	(*GetRoutineRunRequest)(nil),   // 15: traininglog.v1.GetRoutineRunRequest
-	(*GetRoutineRunResponse)(nil),  // 16: traininglog.v1.GetRoutineRunResponse
-	(*CheckpointRunRequest)(nil),   // 17: traininglog.v1.CheckpointRunRequest
-	(*CheckpointRunResponse)(nil),  // 18: traininglog.v1.CheckpointRunResponse
-	(*StartRoutineRequest)(nil),    // 19: traininglog.v1.StartRoutineRequest
-	(*StartRoutineResponse)(nil),   // 20: traininglog.v1.StartRoutineResponse
-	(*EndRoutineRunRequest)(nil),   // 21: traininglog.v1.EndRoutineRunRequest
-	(*EndRoutineRunResponse)(nil),  // 22: traininglog.v1.EndRoutineRunResponse
-	(*ActiveRoutineRun)(nil),       // 23: traininglog.v1.ActiveRoutineRun
-	(*ListActiveRunsRequest)(nil),  // 24: traininglog.v1.ListActiveRunsRequest
-	(*ListActiveRunsResponse)(nil), // 25: traininglog.v1.ListActiveRunsResponse
-	(*timestamppb.Timestamp)(nil),  // 26: google.protobuf.Timestamp
+	(DayOfWeek)(0),                 // 0: traininglog.v1.DayOfWeek
+	(*RoutineItem)(nil),            // 1: traininglog.v1.RoutineItem
+	(*Routine)(nil),                // 2: traininglog.v1.Routine
+	(*ListRoutinesRequest)(nil),    // 3: traininglog.v1.ListRoutinesRequest
+	(*ListRoutinesResponse)(nil),   // 4: traininglog.v1.ListRoutinesResponse
+	(*GetRoutineRequest)(nil),      // 5: traininglog.v1.GetRoutineRequest
+	(*GetRoutineResponse)(nil),     // 6: traininglog.v1.GetRoutineResponse
+	(*CreateRoutineRequest)(nil),   // 7: traininglog.v1.CreateRoutineRequest
+	(*CreateRoutineResponse)(nil),  // 8: traininglog.v1.CreateRoutineResponse
+	(*UpdateRoutineRequest)(nil),   // 9: traininglog.v1.UpdateRoutineRequest
+	(*UpdateRoutineResponse)(nil),  // 10: traininglog.v1.UpdateRoutineResponse
+	(*ArchiveRoutineRequest)(nil),  // 11: traininglog.v1.ArchiveRoutineRequest
+	(*ArchiveRoutineResponse)(nil), // 12: traininglog.v1.ArchiveRoutineResponse
+	(*RoutineRun)(nil),             // 13: traininglog.v1.RoutineRun
+	(*RoutineRunCheckpoint)(nil),   // 14: traininglog.v1.RoutineRunCheckpoint
+	(*RoutineItemState)(nil),       // 15: traininglog.v1.RoutineItemState
+	(*GetRoutineRunRequest)(nil),   // 16: traininglog.v1.GetRoutineRunRequest
+	(*GetRoutineRunResponse)(nil),  // 17: traininglog.v1.GetRoutineRunResponse
+	(*CheckpointRunRequest)(nil),   // 18: traininglog.v1.CheckpointRunRequest
+	(*CheckpointRunResponse)(nil),  // 19: traininglog.v1.CheckpointRunResponse
+	(*StartRoutineRequest)(nil),    // 20: traininglog.v1.StartRoutineRequest
+	(*StartRoutineResponse)(nil),   // 21: traininglog.v1.StartRoutineResponse
+	(*EndRoutineRunRequest)(nil),   // 22: traininglog.v1.EndRoutineRunRequest
+	(*EndRoutineRunResponse)(nil),  // 23: traininglog.v1.EndRoutineRunResponse
+	(*ActiveRoutineRun)(nil),       // 24: traininglog.v1.ActiveRoutineRun
+	(*ListActiveRunsRequest)(nil),  // 25: traininglog.v1.ListActiveRunsRequest
+	(*ListActiveRunsResponse)(nil), // 26: traininglog.v1.ListActiveRunsResponse
+	(*timestamppb.Timestamp)(nil),  // 27: google.protobuf.Timestamp
 }
 var file_traininglog_v1_routine_proto_depIdxs = []int32{
-	26, // 0: traininglog.v1.Routine.created_at:type_name -> google.protobuf.Timestamp
-	26, // 1: traininglog.v1.Routine.archived_at:type_name -> google.protobuf.Timestamp
-	0,  // 2: traininglog.v1.Routine.items:type_name -> traininglog.v1.RoutineItem
-	1,  // 3: traininglog.v1.ListRoutinesResponse.routines:type_name -> traininglog.v1.Routine
-	1,  // 4: traininglog.v1.GetRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	1,  // 5: traininglog.v1.CreateRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	1,  // 6: traininglog.v1.UpdateRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	26, // 7: traininglog.v1.RoutineRun.started_at:type_name -> google.protobuf.Timestamp
-	26, // 8: traininglog.v1.RoutineRun.ended_at:type_name -> google.protobuf.Timestamp
-	13, // 9: traininglog.v1.RoutineRun.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
-	26, // 10: traininglog.v1.RoutineRun.checkpointed_at:type_name -> google.protobuf.Timestamp
-	14, // 11: traininglog.v1.RoutineRunCheckpoint.items:type_name -> traininglog.v1.RoutineItemState
-	26, // 12: traininglog.v1.RoutineRunCheckpoint.set_started_at:type_name -> google.protobuf.Timestamp
-	12, // 13: traininglog.v1.GetRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	13, // 14: traininglog.v1.CheckpointRunRequest.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
-	12, // 15: traininglog.v1.CheckpointRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	12, // 16: traininglog.v1.StartRoutineResponse.run:type_name -> traininglog.v1.RoutineRun
-	12, // 17: traininglog.v1.EndRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	12, // 18: traininglog.v1.ActiveRoutineRun.run:type_name -> traininglog.v1.RoutineRun
-	23, // 19: traininglog.v1.ListActiveRunsResponse.runs:type_name -> traininglog.v1.ActiveRoutineRun
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	27, // 0: traininglog.v1.Routine.created_at:type_name -> google.protobuf.Timestamp
+	27, // 1: traininglog.v1.Routine.archived_at:type_name -> google.protobuf.Timestamp
+	1,  // 2: traininglog.v1.Routine.items:type_name -> traininglog.v1.RoutineItem
+	0,  // 3: traininglog.v1.Routine.days:type_name -> traininglog.v1.DayOfWeek
+	2,  // 4: traininglog.v1.ListRoutinesResponse.routines:type_name -> traininglog.v1.Routine
+	2,  // 5: traininglog.v1.GetRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	0,  // 6: traininglog.v1.CreateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
+	2,  // 7: traininglog.v1.CreateRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	0,  // 8: traininglog.v1.UpdateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
+	2,  // 9: traininglog.v1.UpdateRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	27, // 10: traininglog.v1.RoutineRun.started_at:type_name -> google.protobuf.Timestamp
+	27, // 11: traininglog.v1.RoutineRun.ended_at:type_name -> google.protobuf.Timestamp
+	14, // 12: traininglog.v1.RoutineRun.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
+	27, // 13: traininglog.v1.RoutineRun.checkpointed_at:type_name -> google.protobuf.Timestamp
+	15, // 14: traininglog.v1.RoutineRunCheckpoint.items:type_name -> traininglog.v1.RoutineItemState
+	27, // 15: traininglog.v1.RoutineRunCheckpoint.set_started_at:type_name -> google.protobuf.Timestamp
+	13, // 16: traininglog.v1.GetRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	14, // 17: traininglog.v1.CheckpointRunRequest.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
+	13, // 18: traininglog.v1.CheckpointRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	13, // 19: traininglog.v1.StartRoutineResponse.run:type_name -> traininglog.v1.RoutineRun
+	13, // 20: traininglog.v1.EndRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	13, // 21: traininglog.v1.ActiveRoutineRun.run:type_name -> traininglog.v1.RoutineRun
+	24, // 22: traininglog.v1.ListActiveRunsResponse.runs:type_name -> traininglog.v1.ActiveRoutineRun
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_traininglog_v1_routine_proto_init() }
@@ -1590,13 +1700,14 @@ func file_traininglog_v1_routine_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_routine_proto_rawDesc), len(file_traininglog_v1_routine_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_traininglog_v1_routine_proto_goTypes,
 		DependencyIndexes: file_traininglog_v1_routine_proto_depIdxs,
+		EnumInfos:         file_traininglog_v1_routine_proto_enumTypes,
 		MessageInfos:      file_traininglog_v1_routine_proto_msgTypes,
 	}.Build()
 	File_traininglog_v1_routine_proto = out.File

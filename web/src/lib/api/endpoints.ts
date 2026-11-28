@@ -1,6 +1,7 @@
 import { api } from './client';
 import type {
   ConnectedApp,
+  DayOfWeek,
   Exercise,
   ExerciseKind,
   Machine,
@@ -82,20 +83,19 @@ export const exercises = {
 
 // --- Routines ---
 
+export interface RoutineInput {
+  name: string;
+  exerciseIds: string[];
+  alternateSets: boolean;
+  days?: DayOfWeek[];
+}
+
 export const routines = {
   list: (includeArchived = false) =>
     api<{ routines?: Routine[] }>(`/v1/routines${includeArchived ? '?includeArchived=true' : ''}`),
   get: (id: string) => api<{ routine: Routine }>(`/v1/routines/${id}`),
-  create: (name: string, exerciseIds: string[], alternateSets: boolean) =>
-    api<{ routine: Routine }>('/v1/routines', {
-      method: 'POST',
-      body: { name, exerciseIds, alternateSets }
-    }),
-  update: (id: string, name: string, exerciseIds: string[], alternateSets: boolean) =>
-    api<{ routine: Routine }>(`/v1/routines/${id}`, {
-      method: 'PUT',
-      body: { id, name, exerciseIds, alternateSets }
-    }),
+  create: (r: RoutineInput) => api<{ routine: Routine }>('/v1/routines', { method: 'POST', body: r }),
+  update: (id: string, r: RoutineInput) => api<{ routine: Routine }>(`/v1/routines/${id}`, { method: 'PUT', body: { id, ...r } }),
   archive: (id: string) => api<{}>(`/v1/routines/${id}`, { method: 'DELETE' }),
   start: (routineId: string) =>
     api<{ run: RoutineRun }>(`/v1/routines/${routineId}:start`, { method: 'POST', body: { routineId } }),

@@ -17,8 +17,8 @@
   <RoutineForm
     {allExercises}
     submitLabel="Create"
-    onSubmit={async ({ name, exerciseIds, alternateSets }) => {
-      await routines.create(name, exerciseIds, alternateSets);
+    onSubmit={async (input) => {
+      await routines.create(input);
       goto('/routines');
     }}
   />

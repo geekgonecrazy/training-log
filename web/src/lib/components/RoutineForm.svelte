@@ -1,18 +1,44 @@
 <script lang="ts">
-  import type { Routine, Exercise } from '$lib/api/types';
+  import type { Routine, Exercise, DayOfWeek } from '$lib/api/types';
+  import type { RoutineInput } from '$lib/api/endpoints';
 
   export let initial: Partial<Routine> = {};
   export let allExercises: Exercise[] = [];
-  export let onSubmit: (input: { name: string; exerciseIds: string[]; alternateSets: boolean }) => Promise<void>;
+  export let onSubmit: (input: RoutineInput) => Promise<void>;
   export let submitLabel = 'Save';
 
   let name = initial.name ?? '';
   let selectedIds: string[] = (initial.items ?? []).map((it) => it.exerciseId);
   let alternateSets: boolean = initial.alternateSets ?? false;
+  let days: DayOfWeek[] = initial.days ?? [];
   let busy = false;
   let error = '';
 
   $: exById = new Map(allExercises.map((e) => [e.id, e]));
+
+  // ISO order, Monday first.
+  const DAY_ORDER: DayOfWeek[] = [
+    'DAY_OF_WEEK_MONDAY',
+    'DAY_OF_WEEK_TUESDAY',
+    'DAY_OF_WEEK_WEDNESDAY',
+    'DAY_OF_WEEK_THURSDAY',
+    'DAY_OF_WEEK_FRIDAY',
+    'DAY_OF_WEEK_SATURDAY',
+    'DAY_OF_WEEK_SUNDAY'
+  ];
+  const DAY_LABEL: Record<DayOfWeek, string> = {
+    DAY_OF_WEEK_MONDAY: 'Mon',
+    DAY_OF_WEEK_TUESDAY: 'Tue',
+    DAY_OF_WEEK_WEDNESDAY: 'Wed',
+    DAY_OF_WEEK_THURSDAY: 'Thu',
+    DAY_OF_WEEK_FRIDAY: 'Fri',
+    DAY_OF_WEEK_SATURDAY: 'Sat',
+    DAY_OF_WEEK_SUNDAY: 'Sun'
+  };
+
+  function toggleDay(d: DayOfWeek) {
+    days = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];
+  }
 
   function addExercise(id: string) {
     if (!id) return;
@@ -35,7 +61,7 @@
     busy = true;
     error = '';
     try {
-      await onSubmit({ name, exerciseIds: selectedIds, alternateSets });
+      await onSubmit({ name, exerciseIds: selectedIds, alternateSets, days });
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     } finally {
@@ -85,6 +111,24 @@
   </div>
 
   <div class="field">
+    <label>Scheduled days</label>
+    <div class="day-chips" role="group" aria-label="Scheduled days">
+      {#each DAY_ORDER as d}
+        <button
+          type="button"
+          class="day-chip"
+          class:on={days.includes(d)}
+          aria-pressed={days.includes(d)}
+          on:click={() => toggleDay(d)}
+        >{DAY_LABEL[d]}</button>
+      {/each}
+    </div>
+    <div class="muted" style="font-size: 0.85rem; margin-top: 0.3rem;">
+      Optional — when this routine fits in your week.
+    </div>
+  </div>
+
+  <div class="field">
     <label>Add exercise</label>
     <select bind:value={pickerValue}>
       <option value="">— Select —</option>
@@ -109,6 +153,23 @@
 </form>
 
 <style>
+  .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-chip {
+    min-width: 44px;
+    padding: 0.45rem 0.6rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .day-chip.on {
+    background: rgba(0, 210, 168, 0.12);
+    border-color: rgba(0, 210, 168, 0.3);
+    color: var(--accent);
+  }
   .toggle-row {
     display: flex;
     align-items: center;
