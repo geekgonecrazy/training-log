@@ -1,5 +1,9 @@
 # Training Log
 
+<p align="center">
+  <img src="docs/logo.png" alt="Training Log — gopher in a black-belt gi" width="280" />
+</p>
+
 Mobile-first PWA for tracking martial-arts practice, calisthenics, and gym work. Go backend (gRPC + grpc-gateway, SQLite) serves an embedded SvelteKit frontend, plus an MCP server so AI agents can read/write your log.
 
 ## Quick start
