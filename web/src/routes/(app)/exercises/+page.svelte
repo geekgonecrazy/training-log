@@ -1,16 +1,18 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
-  import { exercises as api } from '$lib/api/endpoints';
-  import type { Exercise } from '$lib/api/types';
+  import { exercises as api, machines as machinesApi } from '$lib/api/endpoints';
+  import type { Exercise, Machine } from '$lib/api/types';
   import { exerciseGoalSummary, kindIcon } from '$lib/util/format';
 
   let items: Exercise[] = [];
+  let machinesById: Map<string, Machine> = new Map();
   let loading = true;
 
   onMount(async () => {
-    const r = await api.list();
+    const [r, m] = await Promise.all([api.list(), machinesApi.list()]);
     items = r.exercises ?? [];
+    machinesById = new Map((m.machines ?? []).map((x) => [x.id, x]));
     loading = false;
   });
 
@@ -42,7 +44,12 @@
             <span class="icon-circle"><Icon name={kindIcon(e.kind)} size={20} /></span>
             <div class="grow">
               <strong>{e.name}</strong>
-              <div class="muted tabular" style="font-size: 0.85rem;">{exerciseGoalSummary(e)}</div>
+              <div class="muted tabular" style="font-size: 0.85rem;">
+                {exerciseGoalSummary(e)}
+                {#if e.machineId && machinesById.get(e.machineId)}
+                  · {machinesById.get(e.machineId)?.name}
+                {/if}
+              </div>
             </div>
           </a>
           <a class="btn primary pill" href="/exercises/{e.id}/do" style="padding: 0.55rem 1rem; min-height: 0;">

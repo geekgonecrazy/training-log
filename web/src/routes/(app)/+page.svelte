@@ -113,14 +113,16 @@
     <div class="list">
       {#each sortedRts as r}
         <div class="card row" style="padding: 0.75rem 1rem;">
-          <span class="icon-circle"><Icon name="list" size={20} /></span>
-          <div class="grow">
-            <strong>{r.name}</strong>
-            {#if r.days?.includes(today)}<span class="badge accent" style="margin-left: 0.5rem;">Today</span>{/if}
-            <div class="muted" style="font-size: 0.85rem;">
-              {r.items.length} exercise{r.items.length === 1 ? '' : 's'}{routineDaysSummary(r.days)}
+          <a href="/routines/{r.id}" style="text-decoration: none; color: inherit;" class="row grow">
+            <span class="icon-circle"><Icon name="list" size={20} /></span>
+            <div class="grow">
+              <strong>{r.name}</strong>
+              {#if r.days?.includes(today)}<span class="badge accent" style="margin-left: 0.5rem;">Today</span>{/if}
+              <div class="muted" style="font-size: 0.85rem;">
+                {r.items.length} exercise{r.items.length === 1 ? '' : 's'}{routineDaysSummary(r.days)}
+              </div>
             </div>
-          </div>
+          </a>
           <a class="btn primary pill" href="/routines/{r.id}/start" style="padding: 0.55rem 1rem; min-height: 0;">
             <Icon name="play" size={14} />
             Start

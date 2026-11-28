@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Routine, Exercise, Machine, DayOfWeek } from '$lib/api/types';
   import type { RoutineInput } from '$lib/api/endpoints';
-  import { DAY_ORDER, DAY_LABEL } from '$lib/util/format';
+  import { DAY_ORDER, DAY_LABEL, exerciseGoalSummary } from '$lib/util/format';
   import Icon from '$lib/components/Icon.svelte';
 
   export let initial: Partial<Routine> = {};
@@ -86,9 +86,19 @@
       <div class="stack">
         {#each selectedIds as id, i (i + ':' + id)}
           {@const ex = exById.get(id)}
+          {@const machine = ex?.machineId ? machineById.get(ex.machineId) : null}
           <div class="card row">
             <div class="grow">
-              <strong>{i + 1}. {ex?.name ?? '?'}</strong>
+              <strong>{i + 1}. <a class="ex-link" href="/exercises/{id}">{ex?.name ?? '?'}</a></strong>
+              {#if ex}
+                <div class="muted tabular" style="font-size: 0.85rem;">
+                  {exerciseGoalSummary(ex)}
+                  {#if machine} · {machine.name}{/if}
+                </div>
+              {/if}
+              {#if ex?.instructions}
+                <div class="muted ex-instructions">{ex.instructions}</div>
+              {/if}
             </div>
             <button type="button" class="ghost" on:click={() => move(i, -1)} disabled={i === 0}>↑</button>
             <button
@@ -170,6 +180,19 @@
 </form>
 
 <style>
+  /* Exercise names link to their exercise page. */
+  .ex-link { color: var(--accent); text-decoration: none; }
+  .ex-link:hover { text-decoration: underline; }
+  /* Long instructions get two lines, then ellipsis. */
+  .ex-instructions {
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   /* Same look as the global `label` style, for headings that don't label a
      single control (chip groups, informational sections). */
   .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
