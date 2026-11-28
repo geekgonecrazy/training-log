@@ -23,11 +23,9 @@ plugins:
       - paths=source_relative
       - generate_unbound_methods=true
   # protoc-gen-mcp-tools: generates the MCP tool registrations from the
-  # (mcp.tools.v1.*) annotations. Binary is built from
-  # /Users/aaron/code/protoc-gen-mcp-tools by `make mcp-plugin`; once that
-  # repo is published this can become:
-  #   local: ["go", "run", "github.com/geekgonecrazy/protoc-gen-mcp-tools/cmd/protoc-gen-mcp-tools@v1"]
-  - local: ["/Users/aaron/go/bin/protoc-gen-mcp-tools"]
+  # (mcp.tools.v1.*) annotations. Pinned to the published plugin version;
+  # bump the tag when the plugin changes.
+  - local: ["go", "run", "github.com/geekgonecrazy/protoc-gen-mcp-tools/cmd/protoc-gen-mcp-tools@v0.1.0"]
     out: models
     opt: paths=source_relative
   - remote: buf.build/grpc-ecosystem/openapiv2
