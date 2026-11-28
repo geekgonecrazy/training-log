@@ -15,7 +15,7 @@ func (s *exerciseStore) List(ctx context.Context, userID int64, includeArchived 
 	defer trackDBOp("select", "exercises", "List")()
 	q := `
 		SELECT id, user_id, name, kind, machine_id, goal_count, goal_duration_seconds,
-		       instructions, created_at, archived_at, goal_sets, goal_weight_lb
+		       instructions, created_at, archived_at, goal_sets, goal_weight_lb, goal_distance_meters
 		FROM exercises WHERE user_id = ?`
 	if !includeArchived {
 		q += ` AND archived_at IS NULL`
@@ -42,7 +42,7 @@ func (s *exerciseStore) Get(ctx context.Context, userID, id int64) (*store.Exerc
 	defer trackDBOp("select", "exercises", "Get")()
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, user_id, name, kind, machine_id, goal_count, goal_duration_seconds,
-		       instructions, created_at, archived_at, goal_sets, goal_weight_lb
+		       instructions, created_at, archived_at, goal_sets, goal_weight_lb, goal_distance_meters
 		FROM exercises WHERE user_id = ? AND id = ?`, userID, id)
 	if err != nil {
 		return nil, err
@@ -59,11 +59,11 @@ func (s *exerciseStore) Create(ctx context.Context, e *store.Exercise) (int64, e
 	now := time.Now().Unix()
 	res, err := s.db.ExecContext(ctx, `
 		INSERT INTO exercises(user_id, name, kind, machine_id, goal_count, goal_duration_seconds,
-		                     instructions, created_at, goal_sets, goal_weight_lb)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                     instructions, created_at, goal_sets, goal_weight_lb, goal_distance_meters)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		e.UserID, e.Name, e.Kind, nullableInt64(e.MachineID), nullableInt32(e.GoalCount),
 		nullableInt32(e.GoalDurationSeconds), e.Instructions, now,
-		nullableInt32(e.GoalSets), nullableFloat64(e.GoalWeightLb))
+		nullableInt32(e.GoalSets), nullableFloat64(e.GoalWeightLb), nullableInt32(e.GoalDistanceMeters))
 	if err != nil {
 		return 0, fmt.Errorf("insert exercise: %w", err)
 	}
@@ -81,11 +81,11 @@ func (s *exerciseStore) Update(ctx context.Context, e *store.Exercise) error {
 	res, err := s.db.ExecContext(ctx, `
 		UPDATE exercises
 		SET name = ?, kind = ?, machine_id = ?, goal_count = ?, goal_duration_seconds = ?,
-		    instructions = ?, goal_sets = ?, goal_weight_lb = ?
+		    instructions = ?, goal_sets = ?, goal_weight_lb = ?, goal_distance_meters = ?
 		WHERE id = ? AND user_id = ?`,
 		e.Name, e.Kind, nullableInt64(e.MachineID), nullableInt32(e.GoalCount),
 		nullableInt32(e.GoalDurationSeconds), e.Instructions,
-		nullableInt32(e.GoalSets), nullableFloat64(e.GoalWeightLb),
+		nullableInt32(e.GoalSets), nullableFloat64(e.GoalWeightLb), nullableInt32(e.GoalDistanceMeters),
 		e.ID, e.UserID)
 	if err != nil {
 		return err
@@ -126,10 +126,15 @@ func scanExercise(rows *sql.Rows) (*store.Exercise, error) {
 		archived                      sql.NullInt64
 		goalSets                      sql.NullInt64
 		goalWeight                    sql.NullFloat64
+		goalDistance                  sql.NullInt64
 	)
 	if err := rows.Scan(&e.ID, &e.UserID, &e.Name, &e.Kind, &machineID, &goalCount, &goalDur,
-		&e.Instructions, &created, &archived, &goalSets, &goalWeight); err != nil {
+		&e.Instructions, &created, &archived, &goalSets, &goalWeight, &goalDistance); err != nil {
 		return nil, err
+	}
+	if goalDistance.Valid {
+		v := int32(goalDistance.Int64)
+		e.GoalDistanceMeters = &v
 	}
 	if machineID.Valid {
 		v := machineID.Int64

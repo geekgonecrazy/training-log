@@ -13,8 +13,13 @@ proto:
 tidy:
 	$(GO) mod tidy
 
+# Cache-bust ID for the PWA (git short hash). Explicit override possible:
+#   make web BUILD_ID=abc1234
+# Only meaningful when the git tree is the deployed code — CI passes its own.
+BUILD_ID ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
+
 web:
-	cd web && npm install && npm run build
+	cd web && BUILD_ID=$(BUILD_ID) npm install && BUILD_ID=$(BUILD_ID) npm run build
 	rm -rf webfs/dist
 	mkdir -p webfs/dist
 	cp -R web/build/. webfs/dist/

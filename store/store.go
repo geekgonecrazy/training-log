@@ -172,6 +172,7 @@ type Exercise struct {
 	ArchivedAt          *time.Time
 	GoalSets            *int32
 	GoalWeightLb        *float64
+	GoalDistanceMeters  *int32
 }
 
 type ExerciseStore interface {
@@ -214,6 +215,8 @@ type RoutineRun struct {
 	// the run has no checkpoint — and always nil once the run has ended.
 	Checkpoint     *RunCheckpoint
 	CheckpointedAt *time.Time
+	// Overall perceived effort for the whole routine (1-10), rated at the end.
+	OverallRPE *int32
 }
 
 // RunCheckpoint mirrors the client's runner snapshot (see
@@ -248,7 +251,10 @@ type RoutineStore interface {
 	Archive(ctx context.Context, userID, id int64, at time.Time) error
 
 	StartRun(ctx context.Context, userID, routineID int64, startedAt time.Time) (*RoutineRun, error)
-	EndRun(ctx context.Context, userID, runID int64, endedAt time.Time) (*RoutineRun, error)
+	// EndRun marks the run ended and (optionally) records the user's overall
+	// effort rating (1-10, nil = unrated). Fails with ErrNotFound if the run
+	// is missing or already ended.
+	EndRun(ctx context.Context, userID, runID int64, endedAt time.Time, overallRPE *int32) (*RoutineRun, error)
 	GetRun(ctx context.Context, userID, runID int64) (*RoutineRun, error)
 	// CheckpointRun stores the client's runner state on an in-progress run.
 	// Fails with ErrNotFound if the run is missing or already ended.
@@ -283,6 +289,16 @@ type Session struct {
 	SetIndex        *int32
 	SetTotal        *int32
 	WeightLb        *float64
+	// Perceived effort: 1-10; reps in reserve for counted/weighted.
+	RPE *int32
+	RIR *int32
+	// Run/walk data (meters internally). Walking = total − running.
+	DistanceMeters     *int32
+	RunDistanceMeters  *int32
+	RunDurationSeconds *int32
+	LongestRunSeconds  *int32
+	AvgHeartRate       *int32
+	MaxHeartRate       *int32
 }
 
 type SessionFilter struct {
@@ -305,6 +321,16 @@ type SessionPatch struct {
 	Notes           *string
 	WeightLb        *float64
 	EndedAt         *time.Time
+	// Perceived effort: 1-10; reps in reserve for counted/weighted.
+	RPE *int32
+	RIR *int32
+	// Run/walk data.
+	DistanceMeters     *int32
+	RunDistanceMeters  *int32
+	RunDurationSeconds *int32
+	LongestRunSeconds  *int32
+	AvgHeartRate       *int32
+	MaxHeartRate       *int32
 }
 
 type SessionStore interface {
@@ -333,6 +359,8 @@ type ExerciseRollup struct {
 	TotalCount           int32
 	TotalDurationSeconds int32
 	AvgDifficulty        float64
+	TotalDistanceMeters  int32
+	AvgRPE               float64
 }
 
 type ReportStore interface {

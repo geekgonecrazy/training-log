@@ -46,8 +46,19 @@
           if (reg.active?.scriptURL.endsWith('/sw.js')) await reg.unregister();
         }
 
-        const { registerSW } = await import('virtual:pwa-register');
-        registerSW({ immediate: true });
+        // Cache-bust: iOS caches the SW script itself, so update checks keep
+        // receiving the stale worker and the app stays on its old precached
+        // shell forever ("can't force the new version"). Keying the script
+        // URL on the build ID makes every deploy a brand-new script the
+        // browser must fetch. Same scope → the registration updates in
+        // place; the controllerchange handler above reloads the page once
+        // the new worker takes over.
+        const reg = await navigator.serviceWorker.register(`/service-worker.js?v=${__BUILD_ID__}`);
+
+        // Also check for updates when the app wakes up, not just on launch.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') void reg.update().catch(() => {});
+        });
       } catch {
         // PWA module not available (dev or unsupported env) — ignore.
       }

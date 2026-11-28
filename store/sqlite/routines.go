@@ -180,7 +180,7 @@ func (s *routineStore) Archive(ctx context.Context, userID, id int64, at time.Ti
 func (s *routineStore) ListActiveRuns(ctx context.Context, userID int64) ([]*store.ActiveRun, error) {
 	defer trackDBOp("select", "routine_runs", "ListActiveRuns")()
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT r.id, r.user_id, r.routine_id, ro.name, r.started_at, r.checkpoint_json, r.checkpointed_at
+		SELECT r.id, r.user_id, r.routine_id, ro.name, r.started_at, r.checkpoint_json, r.checkpointed_at, r.overall_rpe
 		FROM routine_runs r
 		JOIN routines ro ON ro.id = r.routine_id
 		WHERE r.user_id = ? AND r.ended_at IS NULL
@@ -198,11 +198,16 @@ func (s *routineStore) ListActiveRuns(ctx context.Context, userID int64) ([]*sto
 			started int64
 			cpJSON  sql.NullString
 			cpAt    sql.NullInt64
+			overall sql.NullInt64
 		)
-		if err := rows.Scan(&run.ID, &run.UserID, &run.RoutineID, &name, &started, &cpJSON, &cpAt); err != nil {
+		if err := rows.Scan(&run.ID, &run.UserID, &run.RoutineID, &name, &started, &cpJSON, &cpAt, &overall); err != nil {
 			return nil, err
 		}
 		run.StartedAt = time.Unix(started, 0).UTC()
+		if overall.Valid {
+			v := int32(overall.Int64)
+			run.OverallRPE = &v
+		}
 		if cpAt.Valid {
 			ts := time.Unix(cpAt.Int64, 0).UTC()
 			run.CheckpointedAt = &ts
@@ -249,12 +254,13 @@ func (s *routineStore) StartRun(ctx context.Context, userID, routineID int64, st
 	}, nil
 }
 
-func (s *routineStore) EndRun(ctx context.Context, userID, runID int64, endedAt time.Time) (*store.RoutineRun, error) {
+func (s *routineStore) EndRun(ctx context.Context, userID, runID int64, endedAt time.Time, overallRPE *int32) (*store.RoutineRun, error) {
 	defer trackDBOp("update", "routine_runs", "EndRun")()
 	// Clear the checkpoint: the run is over, so the resume state is dead weight.
 	res, err := s.db.ExecContext(ctx,
-		`UPDATE routine_runs SET ended_at = ?, checkpoint_json = NULL, checkpointed_at = NULL WHERE id = ? AND user_id = ? AND ended_at IS NULL`,
-		endedAt.Unix(), runID, userID)
+		`UPDATE routine_runs SET ended_at = ?, overall_rpe = ?, checkpoint_json = NULL, checkpointed_at = NULL
+		 WHERE id = ? AND user_id = ? AND ended_at IS NULL`,
+		endedAt.Unix(), nullableInt32(overallRPE), runID, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -295,7 +301,7 @@ func (s *routineStore) CheckpointRun(ctx context.Context, userID, runID int64, c
 func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.RoutineRun, error) {
 	defer trackDBOp("select", "routine_runs", "GetRun")()
 	row := s.db.QueryRowContext(ctx,
-		`SELECT id, user_id, routine_id, started_at, ended_at, checkpoint_json, checkpointed_at FROM routine_runs WHERE id = ? AND user_id = ?`,
+		`SELECT id, user_id, routine_id, started_at, ended_at, checkpoint_json, checkpointed_at, overall_rpe FROM routine_runs WHERE id = ? AND user_id = ?`,
 		runID, userID)
 	var (
 		r       store.RoutineRun
@@ -303,8 +309,9 @@ func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.
 		ended   sql.NullInt64
 		ckpt    sql.NullString
 		ckptAt  sql.NullInt64
+		overall sql.NullInt64
 	)
-	if err := row.Scan(&r.ID, &r.UserID, &r.RoutineID, &started, &ended, &ckpt, &ckptAt); err != nil {
+	if err := row.Scan(&r.ID, &r.UserID, &r.RoutineID, &started, &ended, &ckpt, &ckptAt, &overall); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, store.ErrNotFound
 		}
@@ -314,6 +321,10 @@ func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.
 	if ended.Valid {
 		ts := time.Unix(ended.Int64, 0).UTC()
 		r.EndedAt = &ts
+	}
+	if overall.Valid {
+		v := int32(overall.Int64)
+		r.OverallRPE = &v
 	}
 	if ckptAt.Valid {
 		ts := time.Unix(ckptAt.Int64, 0).UTC()

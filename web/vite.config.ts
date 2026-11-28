@@ -1,8 +1,29 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { SvelteKitPWA } from '@vite-pwa/sveltekit';
 
+// Cache-bust ID for the deployed PWA. iOS caches the service-worker script
+// itself, which is how installs get stuck on an old version — so every build
+// gets an ID (git short hash) that's appended to the SW script URL and used
+// as the precache revision for the app shell. `make web` sets it explicitly;
+// plain `npm run build` asks git directly.
+function buildId(): string {
+  const fromEnv = process.env.BUILD_ID;
+  if (fromEnv) return fromEnv;
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    return Date.now().toString(36); // no git available — timestamp still busts
+  }
+}
+
+const BUILD_ID = buildId();
+
 export default defineConfig({
+  define: {
+    __BUILD_ID__: JSON.stringify(BUILD_ID)
+  },
   plugins: [
     sveltekit(),
     SvelteKitPWA({
@@ -52,10 +73,10 @@ export default defineConfig({
         // adapter-static writes index.html *after* vite-pwa builds the
         // precache manifest, so the SPA shell ('/') is missing from it. The
         // navigation fallback handler then throws non-precached-url. Add it
-        // explicitly with a per-build revision so the new SW re-fetches the
-        // shell when we deploy.
+        // explicitly with the per-build revision (BUILD_ID) so the new SW
+        // re-fetches the shell when we deploy.
         additionalManifestEntries: [
-          { url: '/', revision: `${Date.now()}` }
+          { url: '/', revision: BUILD_ID }
         ]
       }
     })

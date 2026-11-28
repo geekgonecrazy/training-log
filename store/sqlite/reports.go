@@ -31,7 +31,9 @@ func (s *reportStore) Rollup(ctx context.Context, userID int64, from, to time.Ti
 		  COALESCE(SUM(CASE WHEN s.status = 4 THEN 1 ELSE 0 END), 0) AS sessions_failed,
 		  COALESCE(SUM(CASE WHEN s.status = 2 THEN s.count_completed ELSE 0 END), 0) AS total_count,
 		  COALESCE(SUM(CASE WHEN s.status = 2 THEN s.duration_seconds ELSE 0 END), 0) AS total_duration_seconds,
-		  COALESCE(AVG(CASE WHEN s.status = 2 AND s.difficulty IS NOT NULL THEN s.difficulty END), 0) AS avg_difficulty
+		  COALESCE(AVG(CASE WHEN s.status = 2 AND s.difficulty IS NOT NULL THEN s.difficulty END), 0) AS avg_difficulty,
+		  COALESCE(SUM(CASE WHEN s.status = 2 THEN s.distance_meters ELSE 0 END), 0) AS total_distance_meters,
+		  COALESCE(AVG(CASE WHEN s.status = 2 AND s.rpe IS NOT NULL THEN s.rpe END), 0) AS avg_rpe
 		FROM exercises e
 		LEFT JOIN sessions s
 		  ON s.exercise_id = e.id
@@ -50,14 +52,17 @@ func (s *reportStore) Rollup(ctx context.Context, userID int64, from, to time.Ti
 	var out []*store.ExerciseRollup
 	for rows.Next() {
 		var r store.ExerciseRollup
-		var avgDiff sql.NullFloat64
+		var avgDiff, avgRPE sql.NullFloat64
 		if err := rows.Scan(&r.ExerciseID, &r.ExerciseName, &r.Kind,
 			&r.SessionsTotal, &r.SessionsCompleted, &r.SessionsSkipped, &r.SessionsFailed,
-			&r.TotalCount, &r.TotalDurationSeconds, &avgDiff); err != nil {
+			&r.TotalCount, &r.TotalDurationSeconds, &avgDiff, &r.TotalDistanceMeters, &avgRPE); err != nil {
 			return nil, err
 		}
 		if avgDiff.Valid {
 			r.AvgDifficulty = avgDiff.Float64
+		}
+		if avgRPE.Valid {
+			r.AvgRPE = avgRPE.Float64
 		}
 		out = append(out, &r)
 	}

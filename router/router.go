@@ -188,6 +188,19 @@ func spaHandler(staticFS fs.FS, logger *slog.Logger) http.Handler {
 		if clean == "" {
 			clean = "index.html"
 		}
+		// Cache policy (matters for PWA updates — iOS caches aggressively):
+		//   - service-worker.js and index.html must revalidate every time. A
+		//     cached service-worker.js is exactly how installs get stuck on an
+		//     old version: update checks receive the stale worker, which keeps
+		//     serving the stale precached shell.
+		//   - /_app/immutable/ files are content-hashed, so they can be cached
+		//     forever.
+		switch {
+		case clean == "service-worker.js" || clean == "index.html":
+			w.Header().Set("Cache-Control", "no-cache")
+		case strings.HasPrefix(clean, "_app/immutable/"):
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
 		if _, err := fs.Stat(staticFS, clean); err != nil {
 			if strings.Contains(clean, ".") {
 				logger.Warn("static asset not found", "path", clean)

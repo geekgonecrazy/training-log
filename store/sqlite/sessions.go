@@ -27,14 +27,20 @@ func (s *sessionStore) Log(ctx context.Context, sn *store.Session) (*store.Sessi
 	res, err := s.db.ExecContext(ctx, `
 		INSERT INTO sessions(user_id, exercise_id, routine_run_id, started_at, ended_at, status,
 		                    count_completed, count_goal, duration_seconds, difficulty, notes, client_id,
-		                    set_index, set_total, weight_lb)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                    set_index, set_total, weight_lb,
+		                    rpe, rir, distance_meters, run_distance_meters, run_duration_seconds,
+		                    longest_run_seconds, avg_heart_rate, max_heart_rate)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		sn.UserID, sn.ExerciseID, nullableInt64(sn.RoutineRunID),
 		sn.StartedAt.Unix(), nullableUnix(sn.EndedAt),
 		sn.Status, nullableInt32(sn.CountCompleted), nullableInt32(sn.CountGoal),
 		nullableInt32(sn.DurationSeconds), nullableInt32(sn.Difficulty),
 		sn.Notes, sn.ClientID,
-		nullableInt32(sn.SetIndex), nullableInt32(sn.SetTotal), nullableFloat64(sn.WeightLb))
+		nullableInt32(sn.SetIndex), nullableInt32(sn.SetTotal), nullableFloat64(sn.WeightLb),
+		nullableInt32(sn.RPE), nullableInt32(sn.RIR),
+		nullableInt32(sn.DistanceMeters), nullableInt32(sn.RunDistanceMeters),
+		nullableInt32(sn.RunDurationSeconds), nullableInt32(sn.LongestRunSeconds),
+		nullableInt32(sn.AvgHeartRate), nullableInt32(sn.MaxHeartRate))
 	if err != nil {
 		// Concurrent insert may race; treat unique violation as idempotent return.
 		if isUniqueViolation(err) {
@@ -143,6 +149,38 @@ func (s *sessionStore) Update(ctx context.Context, userID, id int64, p store.Ses
 		sets = append(sets, "weight_lb = ?")
 		args = append(args, *p.WeightLb)
 	}
+	if p.RPE != nil {
+		sets = append(sets, "rpe = ?")
+		args = append(args, *p.RPE)
+	}
+	if p.RIR != nil {
+		sets = append(sets, "rir = ?")
+		args = append(args, *p.RIR)
+	}
+	if p.DistanceMeters != nil {
+		sets = append(sets, "distance_meters = ?")
+		args = append(args, *p.DistanceMeters)
+	}
+	if p.RunDistanceMeters != nil {
+		sets = append(sets, "run_distance_meters = ?")
+		args = append(args, *p.RunDistanceMeters)
+	}
+	if p.RunDurationSeconds != nil {
+		sets = append(sets, "run_duration_seconds = ?")
+		args = append(args, *p.RunDurationSeconds)
+	}
+	if p.LongestRunSeconds != nil {
+		sets = append(sets, "longest_run_seconds = ?")
+		args = append(args, *p.LongestRunSeconds)
+	}
+	if p.AvgHeartRate != nil {
+		sets = append(sets, "avg_heart_rate = ?")
+		args = append(args, *p.AvgHeartRate)
+	}
+	if p.MaxHeartRate != nil {
+		sets = append(sets, "max_heart_rate = ?")
+		args = append(args, *p.MaxHeartRate)
+	}
 	if p.EndedAt != nil {
 		sets = append(sets, "ended_at = ?")
 		args = append(args, p.EndedAt.Unix())
@@ -226,7 +264,9 @@ func (s *sessionStore) getByClientID(ctx context.Context, userID int64, clientID
 
 const sessionCols = `id, user_id, exercise_id, routine_run_id, started_at, ended_at, status,
 	count_completed, count_goal, duration_seconds, difficulty, notes, client_id,
-	set_index, set_total, weight_lb`
+	set_index, set_total, weight_lb,
+	rpe, rir, distance_meters, run_distance_meters, run_duration_seconds,
+	longest_run_seconds, avg_heart_rate, max_heart_rate`
 
 func scanSession(rows *sql.Rows) (*store.Session, error) {
 	var sn store.Session
@@ -237,10 +277,15 @@ func scanSession(rows *sql.Rows) (*store.Session, error) {
 		countCompleted, countGoal, durationSecs, difficulty sql.NullInt64
 		setIndex, setTotal                                  sql.NullInt64
 		weightLb                                            sql.NullFloat64
+		rpe, rir                                            sql.NullInt64
+		distanceM, runDistanceM, runDurSec, longestRunSec   sql.NullInt64
+		avgHr, maxHr                                        sql.NullInt64
 	)
 	if err := rows.Scan(&sn.ID, &sn.UserID, &sn.ExerciseID, &runID, &started, &ended, &sn.Status,
 		&countCompleted, &countGoal, &durationSecs, &difficulty, &sn.Notes, &sn.ClientID,
-		&setIndex, &setTotal, &weightLb); err != nil {
+		&setIndex, &setTotal, &weightLb,
+		&rpe, &rir, &distanceM, &runDistanceM, &runDurSec,
+		&longestRunSec, &avgHr, &maxHr); err != nil {
 		return nil, err
 	}
 	if setIndex.Valid {
@@ -279,6 +324,38 @@ func scanSession(rows *sql.Rows) (*store.Session, error) {
 	if difficulty.Valid {
 		v := int32(difficulty.Int64)
 		sn.Difficulty = &v
+	}
+	if rpe.Valid {
+		v := int32(rpe.Int64)
+		sn.RPE = &v
+	}
+	if rir.Valid {
+		v := int32(rir.Int64)
+		sn.RIR = &v
+	}
+	if distanceM.Valid {
+		v := int32(distanceM.Int64)
+		sn.DistanceMeters = &v
+	}
+	if runDistanceM.Valid {
+		v := int32(runDistanceM.Int64)
+		sn.RunDistanceMeters = &v
+	}
+	if runDurSec.Valid {
+		v := int32(runDurSec.Int64)
+		sn.RunDurationSeconds = &v
+	}
+	if longestRunSec.Valid {
+		v := int32(longestRunSec.Int64)
+		sn.LongestRunSeconds = &v
+	}
+	if avgHr.Valid {
+		v := int32(avgHr.Int64)
+		sn.AvgHeartRate = &v
+	}
+	if maxHr.Valid {
+		v := int32(maxHr.Int64)
+		sn.MaxHeartRate = &v
 	}
 	return &sn, nil
 }
