@@ -12,7 +12,11 @@
   import { uuid } from '$lib/util/uuid';
   import DifficultyButtons from '$lib/components/DifficultyButtons.svelte';
   import RepsStepper from '$lib/components/RepsStepper.svelte';
+  import RpePicker from '$lib/components/RpePicker.svelte';
+  import RunDataForm from '$lib/components/RunDataForm.svelte';
+  import type { RunData } from '$lib/api/types';
   import Icon from '$lib/components/Icon.svelte';
+  import { METERS_PER_MILE, formatMiles } from '$lib/util/format';
 
   let runId: string;
   let routineId: string;
@@ -34,9 +38,24 @@
   let actualCount = 0;
   let actualWeight: number | null = null;
   let note = '';
+  // Perceived effort (optional) + reps in reserve (counted/weighted).
+  let rpe: number | null = null;
+  let rir: number | null = null;
+  // Run/walk data (EXERCISE_KIND_RUN).
+  let runData: RunData = {
+    distanceMi: null,
+    durationMin: null,
+    runDistanceMi: null,
+    runDurationMin: null,
+    longestRunMin: null,
+    avgHr: null,
+    maxHr: null
+  };
   let loading = true;
   let wakeLock: { release(): Promise<void> } | null = null;
   let runEnded = false;
+  // Overall routine effort, rated on the done screen.
+  let overallRpe: number | null = null;
 
   $: current = cursor >= 0 ? routine?.items[cursor] : null;
   $: currentEx = current ? exercisesById.get(current.exerciseId) : null;
@@ -109,6 +128,17 @@
     actualCount = 0;
     elapsedSec = 0;
     note = '';
+    rpe = null;
+    rir = null;
+    runData = {
+      distanceMi: null,
+      durationMin: null,
+      runDistanceMi: null,
+      runDurationMin: null,
+      longestRunMin: null,
+      avgHr: null,
+      maxHr: null
+    };
     phase = 'ready';
   }
 
@@ -248,6 +278,10 @@
     // Pre-fill with the goal so a misclick on difficulty defaults to "completed
     // all reps" instead of zero. User can step down if they did fewer.
     actualCount = currentEx?.goalCount ?? 0;
+    // For runs, the timer (phone carried) prefills the editable duration.
+    if (currentEx?.kind === 'EXERCISE_KIND_RUN') {
+      runData.durationMin = Math.round((elapsedSec / 60) * 10) / 10;
+    }
     phase = 'awaiting_difficulty';
   }
 
@@ -270,8 +304,23 @@
           ? actualCount : undefined,
       countGoal: (currentEx.kind === 'EXERCISE_KIND_COUNTED' || currentEx.kind === 'EXERCISE_KIND_WEIGHTED')
         ? currentEx.goalCount : undefined,
-      durationSeconds: currentEx.kind === 'EXERCISE_KIND_TIMED' ? elapsedSec : undefined,
+      durationSeconds: currentEx.kind === 'EXERCISE_KIND_TIMED' ? elapsedSec
+        : currentEx.kind === 'EXERCISE_KIND_RUN' && runData.durationMin != null
+          ? Math.round(runData.durationMin * 60) : undefined,
       weightLb: currentEx.kind === 'EXERCISE_KIND_WEIGHTED' && actualWeight !== null ? actualWeight : undefined,
+      rpe: rpe ?? undefined,
+      rir: (currentEx.kind === 'EXERCISE_KIND_COUNTED' || currentEx.kind === 'EXERCISE_KIND_WEIGHTED') && rir !== null
+        ? rir : undefined,
+      distanceMeters: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.distanceMi != null
+        ? Math.round(runData.distanceMi * METERS_PER_MILE) : undefined,
+      runDistanceMeters: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.runDistanceMi != null
+        ? Math.round(runData.runDistanceMi * METERS_PER_MILE) : undefined,
+      runDurationSeconds: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.runDurationMin != null
+        ? Math.round(runData.runDurationMin * 60) : undefined,
+      longestRunSeconds: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.longestRunMin != null
+        ? Math.round(runData.longestRunMin * 60) : undefined,
+      avgHeartRate: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.avgHr != null ? runData.avgHr : undefined,
+      maxHeartRate: currentEx.kind === 'EXERCISE_KIND_RUN' && runData.maxHr != null ? runData.maxHr : undefined,
       setIndex: setTot > 1 ? setIdx : undefined,
       setTotal: setTot > 1 ? setTot : undefined,
       difficulty: opts.difficulty,
@@ -300,7 +349,7 @@
   async function endRun() {
     runEnded = true;
     if (cpTimer) { clearTimeout(cpTimer); cpTimer = null; }
-    try { await routines.endRun(runId); } catch {}
+    try { await routines.endRun(runId, overallRpe ?? undefined); } catch {}
     goto('/');
   }
 
@@ -329,6 +378,10 @@
       </span>
       <h1 style="font-size: 2rem;">Routine complete</h1>
       <p class="muted">Nice work.</p>
+      <div class="field" style="text-align: center; margin-top: 1rem;">
+        <div class="field-label">Overall effort (RPE)</div>
+        <RpePicker bind:value={overallRpe} />
+      </div>
     </div>
     <button class="primary big" on:click={endRun}>Finish</button>
   {:else if currentEx && current && currentItemState}
@@ -375,6 +428,11 @@
         {#if currentEx.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds}
           <div class="big-number tabular">{fmt(currentEx.goalDurationSeconds)}</div>
           <p class="muted">Goal duration</p>
+        {:else if currentEx.kind === 'EXERCISE_KIND_RUN' && (currentEx.goalDistanceMeters || currentEx.goalDurationSeconds)}
+          <div class="big-number tabular">
+            {#if currentEx.goalDistanceMeters}{formatMiles(currentEx.goalDistanceMeters)}{/if}
+          </div>
+          <p class="muted">Run/walk goal{currentEx.goalDurationSeconds ? ` · up to ${fmt(currentEx.goalDurationSeconds)}` : ''}</p>
         {:else if currentEx.kind === 'EXERCISE_KIND_COUNTED' && currentEx.goalCount}
           <div class="big-number">{currentEx.goalCount}</div>
           <p class="muted">Goal reps</p>
@@ -429,7 +487,12 @@
 
     {:else if phase === 'awaiting_difficulty'}
       <div class="run-body" style="align-items: stretch; text-align: left;">
-        {#if currentEx.kind === 'EXERCISE_KIND_COUNTED' || currentEx.kind === 'EXERCISE_KIND_WEIGHTED'}
+        {#if currentEx.kind === 'EXERCISE_KIND_RUN'}
+          <div class="field">
+            <div class="field-label">Run data</div>
+            <RunDataForm bind:data={runData} />
+          </div>
+        {:else if currentEx.kind === 'EXERCISE_KIND_COUNTED' || currentEx.kind === 'EXERCISE_KIND_WEIGHTED'}
           <div class="field" style="text-align: center;">
             <label style="text-align: left;">Reps completed</label>
             <RepsStepper bind:value={actualCount} goal={currentEx.goalCount ?? null} />
@@ -446,9 +509,19 @@
             <input type="number" min="0" step="0.5" bind:value={actualWeight} />
           </div>
         {/if}
+        {#if currentEx.kind === 'EXERCISE_KIND_COUNTED' || currentEx.kind === 'EXERCISE_KIND_WEIGHTED'}
+          <div class="field">
+            <label>Reps in reserve (optional)</label>
+            <input type="number" min="0" max="20" bind:value={rir} placeholder="—" />
+          </div>
+        {/if}
         <div class="field">
           <label>Notes (optional)</label>
           <input bind:value={note} placeholder="Felt strong / form check / etc." />
+        </div>
+        <div class="field" style="text-align: center;">
+          <div class="field-label">Effort (RPE)</div>
+          <RpePicker bind:value={rpe} />
         </div>
         <p style="margin: 1rem 0 0.5rem;">How hard was it?</p>
         <DifficultyButtons onChoose={chooseDifficulty} />

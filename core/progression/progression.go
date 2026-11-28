@@ -35,7 +35,8 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*train
 	for _, e := range exs {
 		switch e.Kind {
 		case int32(traininglogv1.ExerciseKind_EXERCISE_KIND_COUNTED),
-			int32(traininglogv1.ExerciseKind_EXERCISE_KIND_TIMED):
+			int32(traininglogv1.ExerciseKind_EXERCISE_KIND_TIMED),
+			int32(traininglogv1.ExerciseKind_EXERCISE_KIND_RUN):
 			// only goal-based kinds get suggestions
 		default:
 			continue
@@ -58,6 +59,12 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*train
 			d := *sn.Difficulty
 			if d != int32(traininglogv1.Difficulty_DIFFICULTY_EASY) &&
 				d != int32(traininglogv1.Difficulty_DIFFICULTY_MODERATE) {
+				ok = false
+				break
+			}
+			// High perceived effort at the same workload means it isn't
+			// getting easier yet — hold the goal.
+			if sn.RPE != nil && *sn.RPE >= 8 {
 				ok = false
 				break
 			}
@@ -95,6 +102,21 @@ func (s *Suggester) ListSuggestions(ctx context.Context, userID int64) ([]*train
 			} else {
 				sug.Recommendation = "Set a goal duration and try bumping it next session"
 			}
+		case traininglogv1.ExerciseKind_EXERCISE_KIND_RUN:
+			// Distance goal first; fall back to duration (run/walk timers).
+			if e.GoalDistanceMeters != nil {
+				cur := *e.GoalDistanceMeters
+				sug.CurrentGoalDistanceMeters = &cur
+				bump := bumpDistance(cur)
+				sug.Recommendation = fmt.Sprintf("+%.1f km (try %.1f km)", float64(bump)/1000, float64(cur+bump)/1000)
+			} else if e.GoalDurationSeconds != nil {
+				cur := *e.GoalDurationSeconds
+				sug.CurrentGoalDurationSeconds = &cur
+				bump := bumpDuration(cur)
+				sug.Recommendation = fmt.Sprintf("+%ds (try %ds)", bump, cur+bump)
+			} else {
+				sug.Recommendation = "Set a distance or duration goal and try bumping it next session"
+			}
 		}
 		out = append(out, sug)
 	}
@@ -113,6 +135,15 @@ func metGoal(e *store.Exercise, sn *store.Session) bool {
 			return false
 		}
 		return *sn.DurationSeconds >= *e.GoalDurationSeconds
+	case traininglogv1.ExerciseKind_EXERCISE_KIND_RUN:
+		// Every goal that's set must be met (duration, distance, or both).
+		if e.GoalDurationSeconds != nil && (sn.DurationSeconds == nil || *sn.DurationSeconds < *e.GoalDurationSeconds) {
+			return false
+		}
+		if e.GoalDistanceMeters != nil && (sn.DistanceMeters == nil || *sn.DistanceMeters < *e.GoalDistanceMeters) {
+			return false
+		}
+		return e.GoalDurationSeconds != nil || e.GoalDistanceMeters != nil
 	}
 	return false
 }
@@ -140,5 +171,17 @@ func bumpDuration(cur int32) int32 {
 		return 30
 	default:
 		return 60
+	}
+}
+
+// bumpDistance returns a sensible distance bump in meters (~0.4-1.6 km).
+func bumpDistance(curMeters int32) int32 {
+	switch {
+	case curMeters < 3000:
+		return 400
+	case curMeters < 10000:
+		return 800
+	default:
+		return 1600
 	}
 }

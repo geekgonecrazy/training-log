@@ -41,9 +41,20 @@ type Session struct {
 	// Planned set total at the time of logging (so reports can recover the plan).
 	SetTotal *int32 `protobuf:"varint,14,opt,name=set_total,json=setTotal,proto3,oneof" json:"set_total,omitempty"`
 	// Actual weight used (pounds) for weighted sessions.
-	WeightLb      *float64 `protobuf:"fixed64,15,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WeightLb *float64 `protobuf:"fixed64,15,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
+	// Perceived effort: 1 (very easy) .. 10 (maximum effort).
+	Rpe *int32 `protobuf:"varint,16,opt,name=rpe,proto3,oneof" json:"rpe,omitempty"`
+	// Reps in reserve — how many more reps the set could have managed.
+	Rir *int32 `protobuf:"varint,17,opt,name=rir,proto3,oneof" json:"rir,omitempty"`
+	// Run/walk data (meters internally; miles in the UI).
+	DistanceMeters     *int32 `protobuf:"varint,18,opt,name=distance_meters,json=distanceMeters,proto3,oneof" json:"distance_meters,omitempty"`               // total distance covered
+	RunDistanceMeters  *int32 `protobuf:"varint,19,opt,name=run_distance_meters,json=runDistanceMeters,proto3,oneof" json:"run_distance_meters,omitempty"`    // of which spent running
+	RunDurationSeconds *int32 `protobuf:"varint,20,opt,name=run_duration_seconds,json=runDurationSeconds,proto3,oneof" json:"run_duration_seconds,omitempty"` // time spent running
+	LongestRunSeconds  *int32 `protobuf:"varint,21,opt,name=longest_run_seconds,json=longestRunSeconds,proto3,oneof" json:"longest_run_seconds,omitempty"`    // longest continuous running interval
+	AvgHeartRate       *int32 `protobuf:"varint,22,opt,name=avg_heart_rate,json=avgHeartRate,proto3,oneof" json:"avg_heart_rate,omitempty"`
+	MaxHeartRate       *int32 `protobuf:"varint,23,opt,name=max_heart_rate,json=maxHeartRate,proto3,oneof" json:"max_heart_rate,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Session) Reset() {
@@ -181,25 +192,89 @@ func (x *Session) GetWeightLb() float64 {
 	return 0
 }
 
+func (x *Session) GetRpe() int32 {
+	if x != nil && x.Rpe != nil {
+		return *x.Rpe
+	}
+	return 0
+}
+
+func (x *Session) GetRir() int32 {
+	if x != nil && x.Rir != nil {
+		return *x.Rir
+	}
+	return 0
+}
+
+func (x *Session) GetDistanceMeters() int32 {
+	if x != nil && x.DistanceMeters != nil {
+		return *x.DistanceMeters
+	}
+	return 0
+}
+
+func (x *Session) GetRunDistanceMeters() int32 {
+	if x != nil && x.RunDistanceMeters != nil {
+		return *x.RunDistanceMeters
+	}
+	return 0
+}
+
+func (x *Session) GetRunDurationSeconds() int32 {
+	if x != nil && x.RunDurationSeconds != nil {
+		return *x.RunDurationSeconds
+	}
+	return 0
+}
+
+func (x *Session) GetLongestRunSeconds() int32 {
+	if x != nil && x.LongestRunSeconds != nil {
+		return *x.LongestRunSeconds
+	}
+	return 0
+}
+
+func (x *Session) GetAvgHeartRate() int32 {
+	if x != nil && x.AvgHeartRate != nil {
+		return *x.AvgHeartRate
+	}
+	return 0
+}
+
+func (x *Session) GetMaxHeartRate() int32 {
+	if x != nil && x.MaxHeartRate != nil {
+		return *x.MaxHeartRate
+	}
+	return 0
+}
+
 type LogSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Idempotency key from frontend. Required.
-	ClientId        string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	ExerciseId      int64                  `protobuf:"varint,2,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
-	RoutineRunId    *int64                 `protobuf:"varint,3,opt,name=routine_run_id,json=routineRunId,proto3,oneof" json:"routine_run_id,omitempty"`
-	StartedAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	EndedAt         *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
-	Status          SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=traininglog.v1.SessionStatus" json:"status,omitempty"`
-	CountCompleted  *int32                 `protobuf:"varint,7,opt,name=count_completed,json=countCompleted,proto3,oneof" json:"count_completed,omitempty"`
-	CountGoal       *int32                 `protobuf:"varint,8,opt,name=count_goal,json=countGoal,proto3,oneof" json:"count_goal,omitempty"`
-	DurationSeconds *int32                 `protobuf:"varint,9,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
-	Difficulty      *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=traininglog.v1.Difficulty,oneof" json:"difficulty,omitempty"`
-	Notes           string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
-	SetIndex        *int32                 `protobuf:"varint,12,opt,name=set_index,json=setIndex,proto3,oneof" json:"set_index,omitempty"`
-	SetTotal        *int32                 `protobuf:"varint,13,opt,name=set_total,json=setTotal,proto3,oneof" json:"set_total,omitempty"`
-	WeightLb        *float64               `protobuf:"fixed64,14,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	ClientId           string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	ExerciseId         int64                  `protobuf:"varint,2,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
+	RoutineRunId       *int64                 `protobuf:"varint,3,opt,name=routine_run_id,json=routineRunId,proto3,oneof" json:"routine_run_id,omitempty"`
+	StartedAt          *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	EndedAt            *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
+	Status             SessionStatus          `protobuf:"varint,6,opt,name=status,proto3,enum=traininglog.v1.SessionStatus" json:"status,omitempty"`
+	CountCompleted     *int32                 `protobuf:"varint,7,opt,name=count_completed,json=countCompleted,proto3,oneof" json:"count_completed,omitempty"`
+	CountGoal          *int32                 `protobuf:"varint,8,opt,name=count_goal,json=countGoal,proto3,oneof" json:"count_goal,omitempty"`
+	DurationSeconds    *int32                 `protobuf:"varint,9,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
+	Difficulty         *Difficulty            `protobuf:"varint,10,opt,name=difficulty,proto3,enum=traininglog.v1.Difficulty,oneof" json:"difficulty,omitempty"`
+	Notes              string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
+	SetIndex           *int32                 `protobuf:"varint,12,opt,name=set_index,json=setIndex,proto3,oneof" json:"set_index,omitempty"`
+	SetTotal           *int32                 `protobuf:"varint,13,opt,name=set_total,json=setTotal,proto3,oneof" json:"set_total,omitempty"`
+	WeightLb           *float64               `protobuf:"fixed64,14,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
+	Rpe                *int32                 `protobuf:"varint,15,opt,name=rpe,proto3,oneof" json:"rpe,omitempty"`
+	Rir                *int32                 `protobuf:"varint,16,opt,name=rir,proto3,oneof" json:"rir,omitempty"`
+	DistanceMeters     *int32                 `protobuf:"varint,17,opt,name=distance_meters,json=distanceMeters,proto3,oneof" json:"distance_meters,omitempty"`
+	RunDistanceMeters  *int32                 `protobuf:"varint,18,opt,name=run_distance_meters,json=runDistanceMeters,proto3,oneof" json:"run_distance_meters,omitempty"`
+	RunDurationSeconds *int32                 `protobuf:"varint,19,opt,name=run_duration_seconds,json=runDurationSeconds,proto3,oneof" json:"run_duration_seconds,omitempty"`
+	LongestRunSeconds  *int32                 `protobuf:"varint,20,opt,name=longest_run_seconds,json=longestRunSeconds,proto3,oneof" json:"longest_run_seconds,omitempty"`
+	AvgHeartRate       *int32                 `protobuf:"varint,21,opt,name=avg_heart_rate,json=avgHeartRate,proto3,oneof" json:"avg_heart_rate,omitempty"`
+	MaxHeartRate       *int32                 `protobuf:"varint,22,opt,name=max_heart_rate,json=maxHeartRate,proto3,oneof" json:"max_heart_rate,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LogSessionRequest) Reset() {
@@ -326,6 +401,62 @@ func (x *LogSessionRequest) GetSetTotal() int32 {
 func (x *LogSessionRequest) GetWeightLb() float64 {
 	if x != nil && x.WeightLb != nil {
 		return *x.WeightLb
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetRpe() int32 {
+	if x != nil && x.Rpe != nil {
+		return *x.Rpe
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetRir() int32 {
+	if x != nil && x.Rir != nil {
+		return *x.Rir
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetDistanceMeters() int32 {
+	if x != nil && x.DistanceMeters != nil {
+		return *x.DistanceMeters
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetRunDistanceMeters() int32 {
+	if x != nil && x.RunDistanceMeters != nil {
+		return *x.RunDistanceMeters
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetRunDurationSeconds() int32 {
+	if x != nil && x.RunDurationSeconds != nil {
+		return *x.RunDurationSeconds
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetLongestRunSeconds() int32 {
+	if x != nil && x.LongestRunSeconds != nil {
+		return *x.LongestRunSeconds
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetAvgHeartRate() int32 {
+	if x != nil && x.AvgHeartRate != nil {
+		return *x.AvgHeartRate
+	}
+	return 0
+}
+
+func (x *LogSessionRequest) GetMaxHeartRate() int32 {
+	if x != nil && x.MaxHeartRate != nil {
+		return *x.MaxHeartRate
 	}
 	return 0
 }
@@ -507,9 +638,17 @@ type UpdateSessionRequest struct {
 	Notes           *string                `protobuf:"bytes,6,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
 	WeightLb        *float64               `protobuf:"fixed64,7,opt,name=weight_lb,json=weightLb,proto3,oneof" json:"weight_lb,omitempty"`
 	// Set when transitioning an in-progress session to a final state.
-	EndedAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ended_at,json=endedAt,proto3,oneof" json:"ended_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EndedAt            *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ended_at,json=endedAt,proto3,oneof" json:"ended_at,omitempty"`
+	Rpe                *int32                 `protobuf:"varint,9,opt,name=rpe,proto3,oneof" json:"rpe,omitempty"`
+	Rir                *int32                 `protobuf:"varint,10,opt,name=rir,proto3,oneof" json:"rir,omitempty"`
+	DistanceMeters     *int32                 `protobuf:"varint,11,opt,name=distance_meters,json=distanceMeters,proto3,oneof" json:"distance_meters,omitempty"`
+	RunDistanceMeters  *int32                 `protobuf:"varint,12,opt,name=run_distance_meters,json=runDistanceMeters,proto3,oneof" json:"run_distance_meters,omitempty"`
+	RunDurationSeconds *int32                 `protobuf:"varint,13,opt,name=run_duration_seconds,json=runDurationSeconds,proto3,oneof" json:"run_duration_seconds,omitempty"`
+	LongestRunSeconds  *int32                 `protobuf:"varint,14,opt,name=longest_run_seconds,json=longestRunSeconds,proto3,oneof" json:"longest_run_seconds,omitempty"`
+	AvgHeartRate       *int32                 `protobuf:"varint,15,opt,name=avg_heart_rate,json=avgHeartRate,proto3,oneof" json:"avg_heart_rate,omitempty"`
+	MaxHeartRate       *int32                 `protobuf:"varint,16,opt,name=max_heart_rate,json=maxHeartRate,proto3,oneof" json:"max_heart_rate,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *UpdateSessionRequest) Reset() {
@@ -596,6 +735,62 @@ func (x *UpdateSessionRequest) GetEndedAt() *timestamppb.Timestamp {
 		return x.EndedAt
 	}
 	return nil
+}
+
+func (x *UpdateSessionRequest) GetRpe() int32 {
+	if x != nil && x.Rpe != nil {
+		return *x.Rpe
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetRir() int32 {
+	if x != nil && x.Rir != nil {
+		return *x.Rir
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetDistanceMeters() int32 {
+	if x != nil && x.DistanceMeters != nil {
+		return *x.DistanceMeters
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetRunDistanceMeters() int32 {
+	if x != nil && x.RunDistanceMeters != nil {
+		return *x.RunDistanceMeters
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetRunDurationSeconds() int32 {
+	if x != nil && x.RunDurationSeconds != nil {
+		return *x.RunDurationSeconds
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetLongestRunSeconds() int32 {
+	if x != nil && x.LongestRunSeconds != nil {
+		return *x.LongestRunSeconds
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetAvgHeartRate() int32 {
+	if x != nil && x.AvgHeartRate != nil {
+		return *x.AvgHeartRate
+	}
+	return 0
+}
+
+func (x *UpdateSessionRequest) GetMaxHeartRate() int32 {
+	if x != nil && x.MaxHeartRate != nil {
+		return *x.MaxHeartRate
+	}
+	return 0
 }
 
 type UpdateSessionResponse struct {
@@ -726,7 +921,7 @@ var File_traininglog_v1_session_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\n" +
-	"\x1ctraininglog/v1/session.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\x80\x06\n" +
+	"\x1ctraininglog/v1/session.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\xe6\t\n" +
 	"\aSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
 	"\vexercise_id\x18\x02 \x01(\x03R\n" +
@@ -748,7 +943,16 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\tclient_id\x18\f \x01(\tR\bclientId\x12 \n" +
 	"\tset_index\x18\r \x01(\x05H\x06R\bsetIndex\x88\x01\x01\x12 \n" +
 	"\tset_total\x18\x0e \x01(\x05H\aR\bsetTotal\x88\x01\x01\x12 \n" +
-	"\tweight_lb\x18\x0f \x01(\x01H\bR\bweightLb\x88\x01\x01B\x11\n" +
+	"\tweight_lb\x18\x0f \x01(\x01H\bR\bweightLb\x88\x01\x01\x12\x15\n" +
+	"\x03rpe\x18\x10 \x01(\x05H\tR\x03rpe\x88\x01\x01\x12\x15\n" +
+	"\x03rir\x18\x11 \x01(\x05H\n" +
+	"R\x03rir\x88\x01\x01\x12,\n" +
+	"\x0fdistance_meters\x18\x12 \x01(\x05H\vR\x0edistanceMeters\x88\x01\x01\x123\n" +
+	"\x13run_distance_meters\x18\x13 \x01(\x05H\fR\x11runDistanceMeters\x88\x01\x01\x125\n" +
+	"\x14run_duration_seconds\x18\x14 \x01(\x05H\rR\x12runDurationSeconds\x88\x01\x01\x123\n" +
+	"\x13longest_run_seconds\x18\x15 \x01(\x05H\x0eR\x11longestRunSeconds\x88\x01\x01\x12)\n" +
+	"\x0eavg_heart_rate\x18\x16 \x01(\x05H\x0fR\favgHeartRate\x88\x01\x01\x12)\n" +
+	"\x0emax_heart_rate\x18\x17 \x01(\x05H\x10R\fmaxHeartRate\x88\x01\x01B\x11\n" +
 	"\x0f_routine_run_idB\v\n" +
 	"\t_ended_atB\x12\n" +
 	"\x10_count_completedB\r\n" +
@@ -760,7 +964,15 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"_set_totalB\f\n" +
 	"\n" +
-	"_weight_lb\"\xe8\x05\n" +
+	"_weight_lbB\x06\n" +
+	"\x04_rpeB\x06\n" +
+	"\x04_rirB\x12\n" +
+	"\x10_distance_metersB\x16\n" +
+	"\x14_run_distance_metersB\x17\n" +
+	"\x15_run_duration_secondsB\x16\n" +
+	"\x14_longest_run_secondsB\x11\n" +
+	"\x0f_avg_heart_rateB\x11\n" +
+	"\x0f_max_heart_rate\"\xce\t\n" +
 	"\x11LogSessionRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1f\n" +
 	"\vexercise_id\x18\x02 \x01(\x03R\n" +
@@ -781,7 +993,16 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12 \n" +
 	"\tset_index\x18\f \x01(\x05H\x05R\bsetIndex\x88\x01\x01\x12 \n" +
 	"\tset_total\x18\r \x01(\x05H\x06R\bsetTotal\x88\x01\x01\x12 \n" +
-	"\tweight_lb\x18\x0e \x01(\x01H\aR\bweightLb\x88\x01\x01B\x11\n" +
+	"\tweight_lb\x18\x0e \x01(\x01H\aR\bweightLb\x88\x01\x01\x12\x15\n" +
+	"\x03rpe\x18\x0f \x01(\x05H\bR\x03rpe\x88\x01\x01\x12\x15\n" +
+	"\x03rir\x18\x10 \x01(\x05H\tR\x03rir\x88\x01\x01\x12,\n" +
+	"\x0fdistance_meters\x18\x11 \x01(\x05H\n" +
+	"R\x0edistanceMeters\x88\x01\x01\x123\n" +
+	"\x13run_distance_meters\x18\x12 \x01(\x05H\vR\x11runDistanceMeters\x88\x01\x01\x125\n" +
+	"\x14run_duration_seconds\x18\x13 \x01(\x05H\fR\x12runDurationSeconds\x88\x01\x01\x123\n" +
+	"\x13longest_run_seconds\x18\x14 \x01(\x05H\rR\x11longestRunSeconds\x88\x01\x01\x12)\n" +
+	"\x0eavg_heart_rate\x18\x15 \x01(\x05H\x0eR\favgHeartRate\x88\x01\x01\x12)\n" +
+	"\x0emax_heart_rate\x18\x16 \x01(\x05H\x0fR\fmaxHeartRate\x88\x01\x01B\x11\n" +
 	"\x0f_routine_run_idB\x12\n" +
 	"\x10_count_completedB\r\n" +
 	"\v_count_goalB\x13\n" +
@@ -792,7 +1013,15 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"_set_totalB\f\n" +
 	"\n" +
-	"_weight_lb\"G\n" +
+	"_weight_lbB\x06\n" +
+	"\x04_rpeB\x06\n" +
+	"\x04_rirB\x12\n" +
+	"\x10_distance_metersB\x16\n" +
+	"\x14_run_distance_metersB\x17\n" +
+	"\x15_run_duration_secondsB\x16\n" +
+	"\x14_longest_run_secondsB\x11\n" +
+	"\x0f_avg_heart_rateB\x11\n" +
+	"\x0f_max_heart_rate\"G\n" +
 	"\x12LogSessionResponse\x121\n" +
 	"\asession\x18\x01 \x01(\v2\x17.traininglog.v1.SessionR\asession\"\x95\x02\n" +
 	"\x13ListSessionsRequest\x123\n" +
@@ -807,7 +1036,7 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\f_exercise_idB\x11\n" +
 	"\x0f_routine_run_id\"K\n" +
 	"\x14ListSessionsResponse\x123\n" +
-	"\bsessions\x18\x01 \x03(\v2\x17.traininglog.v1.SessionR\bsessions\"\xe2\x03\n" +
+	"\bsessions\x18\x01 \x03(\v2\x17.traininglog.v1.SessionR\bsessions\"\xc8\a\n" +
 	"\x14UpdateSessionRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12:\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1d.traininglog.v1.SessionStatusH\x00R\x06status\x88\x01\x01\x12,\n" +
@@ -818,7 +1047,17 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"difficulty\x88\x01\x01\x12\x19\n" +
 	"\x05notes\x18\x06 \x01(\tH\x04R\x05notes\x88\x01\x01\x12 \n" +
 	"\tweight_lb\x18\a \x01(\x01H\x05R\bweightLb\x88\x01\x01\x12:\n" +
-	"\bended_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x06R\aendedAt\x88\x01\x01B\t\n" +
+	"\bended_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x06R\aendedAt\x88\x01\x01\x12\x15\n" +
+	"\x03rpe\x18\t \x01(\x05H\aR\x03rpe\x88\x01\x01\x12\x15\n" +
+	"\x03rir\x18\n" +
+	" \x01(\x05H\bR\x03rir\x88\x01\x01\x12,\n" +
+	"\x0fdistance_meters\x18\v \x01(\x05H\tR\x0edistanceMeters\x88\x01\x01\x123\n" +
+	"\x13run_distance_meters\x18\f \x01(\x05H\n" +
+	"R\x11runDistanceMeters\x88\x01\x01\x125\n" +
+	"\x14run_duration_seconds\x18\r \x01(\x05H\vR\x12runDurationSeconds\x88\x01\x01\x123\n" +
+	"\x13longest_run_seconds\x18\x0e \x01(\x05H\fR\x11longestRunSeconds\x88\x01\x01\x12)\n" +
+	"\x0eavg_heart_rate\x18\x0f \x01(\x05H\rR\favgHeartRate\x88\x01\x01\x12)\n" +
+	"\x0emax_heart_rate\x18\x10 \x01(\x05H\x0eR\fmaxHeartRate\x88\x01\x01B\t\n" +
 	"\a_statusB\x12\n" +
 	"\x10_count_completedB\x13\n" +
 	"\x11_duration_secondsB\r\n" +
@@ -826,7 +1065,15 @@ const file_traininglog_v1_session_proto_rawDesc = "" +
 	"\x06_notesB\f\n" +
 	"\n" +
 	"_weight_lbB\v\n" +
-	"\t_ended_at\"J\n" +
+	"\t_ended_atB\x06\n" +
+	"\x04_rpeB\x06\n" +
+	"\x04_rirB\x12\n" +
+	"\x10_distance_metersB\x16\n" +
+	"\x14_run_distance_metersB\x17\n" +
+	"\x15_run_duration_secondsB\x16\n" +
+	"\x14_longest_run_secondsB\x11\n" +
+	"\x0f_avg_heart_rateB\x11\n" +
+	"\x0f_max_heart_rate\"J\n" +
 	"\x15UpdateSessionResponse\x121\n" +
 	"\asession\x18\x01 \x01(\v2\x17.traininglog.v1.SessionR\asession\"&\n" +
 	"\x14DeleteSessionRequest\x12\x0e\n" +

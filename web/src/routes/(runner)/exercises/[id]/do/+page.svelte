@@ -10,7 +10,11 @@
   import { uuid } from '$lib/util/uuid';
   import DifficultyButtons from '$lib/components/DifficultyButtons.svelte';
   import RepsStepper from '$lib/components/RepsStepper.svelte';
+  import RpePicker from '$lib/components/RpePicker.svelte';
+  import RunDataForm from '$lib/components/RunDataForm.svelte';
+  import type { RunData } from '$lib/api/types';
   import Icon from '$lib/components/Icon.svelte';
+  import { METERS_PER_MILE, formatMiles } from '$lib/util/format';
 
   let ex: Exercise | null = null;
   let machine: Machine | null = null;
@@ -26,6 +30,34 @@
   let setStartedAt = 0;
   let timer: SetTimer | null = null;
   let wakeLock: { release(): Promise<void> } | null = null;
+  // Perceived effort (optional) + reps in reserve (counted/weighted).
+  let rpe: number | null = null;
+  let rir: number | null = null;
+  // Run/walk data (EXERCISE_KIND_RUN).
+  let runData: RunData = {
+    distanceMi: null,
+    durationMin: null,
+    runDistanceMi: null,
+    runDurationMin: null,
+    longestRunMin: null,
+    avgHr: null,
+    maxHr: null
+  };
+
+  function resetDrafts() {
+    rpe = null;
+    rir = null;
+    note = '';
+    runData = {
+      distanceMi: null,
+      durationMin: null,
+      runDistanceMi: null,
+      runDurationMin: null,
+      longestRunMin: null,
+      avgHr: null,
+      maxHr: null
+    };
+  }
 
   onMount(async () => {
     const id = $page.params.id;
@@ -76,6 +108,10 @@
     // Pre-fill with the goal so a misclick on difficulty defaults to "completed
     // all reps" instead of zero. User can step down if they did fewer.
     actualCount = ex?.goalCount ?? 0;
+    // For runs, the timer (phone carried) prefills the editable duration.
+    if (ex?.kind === 'EXERCISE_KIND_RUN') {
+      runData.durationMin = Math.round((elapsedSec / 60) * 10) / 10;
+    }
     phase = 'awaiting_difficulty';
   }
 
@@ -91,14 +127,29 @@
       countCompleted: (ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED')
         ? actualCount : undefined,
       countGoal: (ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED') ? ex.goalCount : undefined,
-      durationSeconds: ex.kind === 'EXERCISE_KIND_TIMED' ? elapsedSec : undefined,
+      durationSeconds: ex.kind === 'EXERCISE_KIND_TIMED' ? elapsedSec
+        : ex.kind === 'EXERCISE_KIND_RUN' && runData.durationMin != null
+          ? Math.round(runData.durationMin * 60) : undefined,
       weightLb: ex.kind === 'EXERCISE_KIND_WEIGHTED' && actualWeight !== null ? actualWeight : undefined,
+      rpe: rpe ?? undefined,
+      rir: (ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED') && rir !== null
+        ? rir : undefined,
+      distanceMeters: ex.kind === 'EXERCISE_KIND_RUN' && runData.distanceMi != null
+        ? Math.round(runData.distanceMi * METERS_PER_MILE) : undefined,
+      runDistanceMeters: ex.kind === 'EXERCISE_KIND_RUN' && runData.runDistanceMi != null
+        ? Math.round(runData.runDistanceMi * METERS_PER_MILE) : undefined,
+      runDurationSeconds: ex.kind === 'EXERCISE_KIND_RUN' && runData.runDurationMin != null
+        ? Math.round(runData.runDurationMin * 60) : undefined,
+      longestRunSeconds: ex.kind === 'EXERCISE_KIND_RUN' && runData.longestRunMin != null
+        ? Math.round(runData.longestRunMin * 60) : undefined,
+      avgHeartRate: ex.kind === 'EXERCISE_KIND_RUN' && runData.avgHr != null ? runData.avgHr : undefined,
+      maxHeartRate: ex.kind === 'EXERCISE_KIND_RUN' && runData.maxHr != null ? runData.maxHr : undefined,
       setIndex: totalSets > 1 ? currentSet : undefined,
       setTotal: totalSets > 1 ? totalSets : undefined,
       difficulty: d,
       notes: note
     });
-    note = '';
+    resetDrafts();
     elapsedSec = 0;
     actualCount = 0;
     if (currentSet < totalSets) {
@@ -176,6 +227,11 @@
       <div class="run-body">
         {#if ex.kind === 'EXERCISE_KIND_TIMED' && ex.goalDurationSeconds}
           <div class="big-number tabular">{fmt(ex.goalDurationSeconds)}</div>
+        {:else if ex.kind === 'EXERCISE_KIND_RUN' && (ex.goalDistanceMeters || ex.goalDurationSeconds)}
+          <div class="big-number tabular">
+            {#if ex.goalDistanceMeters}{formatMiles(ex.goalDistanceMeters)}{/if}
+          </div>
+          <p class="muted">Run/walk goal{ex.goalDurationSeconds ? ` · up to ${fmt(ex.goalDurationSeconds)}` : ''}</p>
         {:else if ex.kind === 'EXERCISE_KIND_COUNTED' && ex.goalCount}
           <div class="big-number">{ex.goalCount}</div>
           <p class="muted">Goal reps</p>
@@ -212,7 +268,12 @@
       <button class="primary big" on:click={finishSet}>Done</button>
     {:else if phase === 'awaiting_difficulty'}
       <div class="run-body" style="align-items: stretch; text-align: left;">
-        {#if ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED'}
+        {#if ex.kind === 'EXERCISE_KIND_RUN'}
+          <div class="field">
+            <div class="field-label">Run data</div>
+            <RunDataForm bind:data={runData} />
+          </div>
+        {:else if ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED'}
           <div class="field" style="text-align: center;">
             <label style="text-align: left;">Reps completed</label>
             <RepsStepper bind:value={actualCount} goal={ex.goalCount ?? null} />
@@ -229,9 +290,19 @@
             <input type="number" min="0" step="0.5" bind:value={actualWeight} />
           </div>
         {/if}
+        {#if ex.kind === 'EXERCISE_KIND_COUNTED' || ex.kind === 'EXERCISE_KIND_WEIGHTED'}
+          <div class="field">
+            <label>Reps in reserve (optional)</label>
+            <input type="number" min="0" max="20" bind:value={rir} placeholder="—" />
+          </div>
+        {/if}
         <div class="field">
           <label>Notes</label>
           <input bind:value={note} />
+        </div>
+        <div class="field" style="text-align: center;">
+          <div class="field-label">Effort (RPE)</div>
+          <RpePicker bind:value={rpe} />
         </div>
         <p style="margin: 1rem 0 0.5rem;">How hard was it?</p>
         <DifficultyButtons onChoose={chooseDifficulty} />

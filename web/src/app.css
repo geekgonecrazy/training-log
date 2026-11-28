@@ -168,6 +168,18 @@ label {
   margin: 0 0 0.5rem 0.125rem;
 }
 
+/* Same look as `label`, for headings that don't label a single control
+   (chip groups, informational sections). */
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 0.5rem 0.125rem;
+}
+
 .field { margin-bottom: 1rem; }
 
 /* ------- Cards / surfaces ------- */

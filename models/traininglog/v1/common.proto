@@ -8,6 +8,7 @@ enum ExerciseKind {
   EXERCISE_KIND_COUNTED = 2;   // push-ups: count up + confirm + difficulty
   EXERCISE_KIND_LOGGED = 3;    // kata: simple done + optional note
   EXERCISE_KIND_WEIGHTED = 4;  // gym: sets/reps/weight + difficulty
+  EXERCISE_KIND_RUN = 5;       // run/walk: distance + duration + intervals
 }
 
 enum SessionStatus {

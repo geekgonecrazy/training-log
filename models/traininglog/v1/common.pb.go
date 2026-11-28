@@ -29,6 +29,7 @@ const (
 	ExerciseKind_EXERCISE_KIND_COUNTED     ExerciseKind = 2 // push-ups: count up + confirm + difficulty
 	ExerciseKind_EXERCISE_KIND_LOGGED      ExerciseKind = 3 // kata: simple done + optional note
 	ExerciseKind_EXERCISE_KIND_WEIGHTED    ExerciseKind = 4 // gym: sets/reps/weight + difficulty
+	ExerciseKind_EXERCISE_KIND_RUN         ExerciseKind = 5 // run/walk: distance + duration + intervals
 )
 
 // Enum value maps for ExerciseKind.
@@ -39,6 +40,7 @@ var (
 		2: "EXERCISE_KIND_COUNTED",
 		3: "EXERCISE_KIND_LOGGED",
 		4: "EXERCISE_KIND_WEIGHTED",
+		5: "EXERCISE_KIND_RUN",
 	}
 	ExerciseKind_value = map[string]int32{
 		"EXERCISE_KIND_UNSPECIFIED": 0,
@@ -46,6 +48,7 @@ var (
 		"EXERCISE_KIND_COUNTED":     2,
 		"EXERCISE_KIND_LOGGED":      3,
 		"EXERCISE_KIND_WEIGHTED":    4,
+		"EXERCISE_KIND_RUN":         5,
 	}
 )
 
@@ -193,13 +196,14 @@ var File_traininglog_v1_common_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_common_proto_rawDesc = "" +
 	"\n" +
-	"\x1btraininglog/v1/common.proto\x12\x0etraininglog.v1*\x97\x01\n" +
+	"\x1btraininglog/v1/common.proto\x12\x0etraininglog.v1*\xae\x01\n" +
 	"\fExerciseKind\x12\x1d\n" +
 	"\x19EXERCISE_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13EXERCISE_KIND_TIMED\x10\x01\x12\x19\n" +
 	"\x15EXERCISE_KIND_COUNTED\x10\x02\x12\x18\n" +
 	"\x14EXERCISE_KIND_LOGGED\x10\x03\x12\x1a\n" +
-	"\x16EXERCISE_KIND_WEIGHTED\x10\x04*\xa4\x01\n" +
+	"\x16EXERCISE_KIND_WEIGHTED\x10\x04\x12\x15\n" +
+	"\x11EXERCISE_KIND_RUN\x10\x05*\xa4\x01\n" +
 	"\rSessionStatus\x12\x1e\n" +
 	"\x1aSESSION_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSESSION_STATUS_IN_PROGRESS\x10\x01\x12\x1c\n" +

@@ -24,6 +24,17 @@ message Session {
   optional int32 set_total = 14;
   // Actual weight used (pounds) for weighted sessions.
   optional double weight_lb = 15;
+  // Perceived effort: 1 (very easy) .. 10 (maximum effort).
+  optional int32 rpe = 16;
+  // Reps in reserve — how many more reps the set could have managed.
+  optional int32 rir = 17;
+  // Run/walk data (meters internally; miles in the UI).
+  optional int32 distance_meters = 18;      // total distance covered
+  optional int32 run_distance_meters = 19;  // of which spent running
+  optional int32 run_duration_seconds = 20; // time spent running
+  optional int32 longest_run_seconds = 21;  // longest continuous running interval
+  optional int32 avg_heart_rate = 22;
+  optional int32 max_heart_rate = 23;
 }
 
 message LogSessionRequest {
@@ -42,6 +53,14 @@ message LogSessionRequest {
   optional int32 set_index = 12;
   optional int32 set_total = 13;
   optional double weight_lb = 14;
+  optional int32 rpe = 15;
+  optional int32 rir = 16;
+  optional int32 distance_meters = 17;
+  optional int32 run_distance_meters = 18;
+  optional int32 run_duration_seconds = 19;
+  optional int32 longest_run_seconds = 20;
+  optional int32 avg_heart_rate = 21;
+  optional int32 max_heart_rate = 22;
 }
 message LogSessionResponse { Session session = 1; }
 
@@ -69,6 +88,14 @@ message UpdateSessionRequest {
   optional double weight_lb = 7;
   // Set when transitioning an in-progress session to a final state.
   optional google.protobuf.Timestamp ended_at = 8;
+  optional int32 rpe = 9;
+  optional int32 rir = 10;
+  optional int32 distance_meters = 11;
+  optional int32 run_distance_meters = 12;
+  optional int32 run_duration_seconds = 13;
+  optional int32 longest_run_seconds = 14;
+  optional int32 avg_heart_rate = 15;
+  optional int32 max_heart_rate = 16;
 }
 message UpdateSessionResponse { Session session = 1; }
 

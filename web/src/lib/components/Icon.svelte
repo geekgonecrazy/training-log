@@ -25,6 +25,7 @@
     | 'shield'
     | 'flame'
     | 'timer'
+    | 'run'
     | 'pencil'
     | 'trash';
   export let size: number = 24;
@@ -151,6 +152,11 @@
     <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6M12 5v3"/>
   </svg>
 
+{:else if name === 'run'}
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="5.5" cy="18.5" r="2.2"/><circle cx="18.5" cy="5.5" r="2.2"/>
+    <path d="M7.7 18.5h6.8a4 4 0 0 0 4-4V7.7"/>
+  </svg>
 {:else if name === 'pencil'}
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/>

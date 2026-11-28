@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Exercise, ExerciseKind, Machine } from '$lib/api/types';
   import type { ExerciseInput } from '$lib/api/endpoints';
+  import { METERS_PER_MILE } from '$lib/util/format';
 
   export let initial: Partial<Exercise> = {};
   export let machines: Machine[] = [];
@@ -20,15 +21,21 @@
     initDurationSecs == null ? null : durationUnit === 'min' ? initDurationSecs / 60 : initDurationSecs;
   let goalSets: number | null = initial.goalSets ?? 1;
   let goalWeightLb: number | null = initial.goalWeightLb ?? null;
+  // Distances are stored in meters, entered in miles.
+  let goalDistanceMi: number | null = initial.goalDistanceMeters != null
+    ? Math.round((initial.goalDistanceMeters / METERS_PER_MILE) * 10) / 10
+    : null;
   let instructions = initial.instructions ?? '';
   let busy = false;
   let error = '';
 
   $: hasReps = kind === 'EXERCISE_KIND_COUNTED' || kind === 'EXERCISE_KIND_WEIGHTED';
-  $: hasDuration = kind === 'EXERCISE_KIND_TIMED';
+  $: hasDuration = kind === 'EXERCISE_KIND_TIMED' || kind === 'EXERCISE_KIND_RUN';
   $: hasWeight = kind === 'EXERCISE_KIND_WEIGHTED';
-  // Logged exercises (kata, etc.) are intrinsically one-shot.
-  $: hasSets = kind !== 'EXERCISE_KIND_LOGGED';
+  $: hasDistance = kind === 'EXERCISE_KIND_RUN';
+  // Logged exercises (kata, etc.) are intrinsically one-shot; a run session
+  // is one outing, not repeatable sets.
+  $: hasSets = kind !== 'EXERCISE_KIND_LOGGED' && kind !== 'EXERCISE_KIND_RUN';
 
   async function submit() {
     busy = true;
@@ -41,6 +48,8 @@
         payload.goalDurationSeconds = Math.round(durationUnit === 'min' ? durationValue * 60 : durationValue);
       if (hasSets && goalSets !== null && goalSets > 0) payload.goalSets = goalSets;
       if (hasWeight && goalWeightLb !== null) payload.goalWeightLb = goalWeightLb;
+      if (hasDistance && goalDistanceMi !== null && goalDistanceMi > 0)
+        payload.goalDistanceMeters = Math.round(goalDistanceMi * METERS_PER_MILE);
       await onSubmit(payload);
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -62,6 +71,7 @@
       <option value="EXERCISE_KIND_TIMED">Timed (e.g. plank)</option>
       <option value="EXERCISE_KIND_COUNTED">Counted (e.g. push-ups)</option>
       <option value="EXERCISE_KIND_WEIGHTED">Weighted (gym)</option>
+      <option value="EXERCISE_KIND_RUN">Run / run-walk</option>
       <option value="EXERCISE_KIND_LOGGED">Logged (yes/no)</option>
     </select>
   </div>
@@ -104,6 +114,13 @@
     <div class="field">
       <label for="goalWeight">Weight (lb)</label>
       <input id="goalWeight" type="number" min="0" step="0.5" bind:value={goalWeightLb} placeholder="135" />
+    </div>
+  {/if}
+
+  {#if hasDistance}
+    <div class="field">
+      <label for="goalDistance">Distance per session (mi)</label>
+      <input id="goalDistance" type="number" min="0" step="0.1" bind:value={goalDistanceMi} placeholder="3" />
     </div>
   {/if}
 

@@ -21,6 +21,8 @@ message Exercise {
   optional int32 goal_sets = 10;
   // For WEIGHTED only: target weight in pounds.
   optional double goal_weight_lb = 11;
+  // For RUN: target distance in meters (miles in the UI).
+  optional int32 goal_distance_meters = 12;
 }
 
 message ListExercisesRequest {
@@ -42,6 +44,7 @@ message CreateExerciseRequest {
   string instructions = 6;
   optional int32 goal_sets = 7;
   optional double goal_weight_lb = 8;
+  optional int32 goal_distance_meters = 9;
 }
 message CreateExerciseResponse { Exercise exercise = 1; }
 
@@ -55,6 +58,7 @@ message UpdateExerciseRequest {
   string instructions = 7;
   optional int32 goal_sets = 8;
   optional double goal_weight_lb = 9;
+  optional int32 goal_distance_meters = 10;
 }
 message UpdateExerciseResponse { Exercise exercise = 1; }
 

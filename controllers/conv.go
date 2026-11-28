@@ -73,6 +73,10 @@ func exerciseToProto(e *store.Exercise) *traininglogv1.Exercise {
 		v := *e.GoalWeightLb
 		out.GoalWeightLb = &v
 	}
+	if e.GoalDistanceMeters != nil {
+		v := *e.GoalDistanceMeters
+		out.GoalDistanceMeters = &v
+	}
 	return out
 }
 
@@ -139,6 +143,10 @@ func routineRunToProto(r *store.RoutineRun) *traininglogv1.RoutineRun {
 	}
 	if r.Checkpoint != nil {
 		out.Checkpoint = runCheckpointToProto(r.Checkpoint)
+	}
+	if r.OverallRPE != nil {
+		v := *r.OverallRPE
+		out.OverallRpe = &v
 	}
 	return out
 }
@@ -233,6 +241,38 @@ func sessionToProto(s *store.Session) *traininglogv1.Session {
 	if s.WeightLb != nil {
 		v := *s.WeightLb
 		out.WeightLb = &v
+	}
+	if s.RPE != nil {
+		v := *s.RPE
+		out.Rpe = &v
+	}
+	if s.RIR != nil {
+		v := *s.RIR
+		out.Rir = &v
+	}
+	if s.DistanceMeters != nil {
+		v := *s.DistanceMeters
+		out.DistanceMeters = &v
+	}
+	if s.RunDistanceMeters != nil {
+		v := *s.RunDistanceMeters
+		out.RunDistanceMeters = &v
+	}
+	if s.RunDurationSeconds != nil {
+		v := *s.RunDurationSeconds
+		out.RunDurationSeconds = &v
+	}
+	if s.LongestRunSeconds != nil {
+		v := *s.LongestRunSeconds
+		out.LongestRunSeconds = &v
+	}
+	if s.AvgHeartRate != nil {
+		v := *s.AvgHeartRate
+		out.AvgHeartRate = &v
+	}
+	if s.MaxHeartRate != nil {
+		v := *s.MaxHeartRate
+		out.MaxHeartRate = &v
 	}
 	return out
 }

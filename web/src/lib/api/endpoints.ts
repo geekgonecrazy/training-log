@@ -61,6 +61,7 @@ export interface ExerciseInput {
   goalDurationSeconds?: number;
   goalSets?: number;
   goalWeightLb?: number;
+  goalDistanceMeters?: number;
   instructions?: string;
 }
 
@@ -105,8 +106,8 @@ export const routines = {
       method: 'POST',
       body: { runId, checkpoint }
     }),
-  endRun: (runId: string) =>
-    api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId } })
+  endRun: (runId: string, overallRpe?: number) =>
+    api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId, overallRpe } })
 };
 
 // --- Sessions ---
@@ -126,6 +127,16 @@ export interface SessionInput {
   setIndex?: number;
   setTotal?: number;
   weightLb?: number;
+  // Perceived effort: 1-10; reps in reserve.
+  rpe?: number;
+  rir?: number;
+  // Run/walk data (meters / seconds).
+  distanceMeters?: number;
+  runDistanceMeters?: number;
+  runDurationSeconds?: number;
+  longestRunSeconds?: number;
+  avgHeartRate?: number;
+  maxHeartRate?: number;
 }
 
 export interface SessionPatch {
@@ -135,6 +146,14 @@ export interface SessionPatch {
   difficulty?: Difficulty;
   notes?: string;
   weightLb?: number;
+  rpe?: number;
+  rir?: number;
+  distanceMeters?: number;
+  runDistanceMeters?: number;
+  runDurationSeconds?: number;
+  longestRunSeconds?: number;
+  avgHeartRate?: number;
+  maxHeartRate?: number;
 }
 
 export const sessions = {

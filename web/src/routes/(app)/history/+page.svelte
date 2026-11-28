@@ -5,13 +5,14 @@
   import type { Series } from '$lib/components/LineChart';
   import { sessions as sessionsApi, exercises as exApi } from '$lib/api/endpoints';
   import type { Session, Exercise, Difficulty, SessionStatus } from '$lib/api/types';
-  import { formatDuration } from '$lib/util/format';
+  import { formatDuration, METERS_PER_MILE, metersToMiles, formatMiles, formatPace } from '$lib/util/format';
 
   let items: Session[] = [];
   let exById: Map<string, Exercise> = new Map();
   let loading = true;
 
-  // Edit state.
+  // Edit state. Run data is edited in display units (miles), converted back
+  // to meters on save.
   let editingId: string | null = null;
   let draft: {
     countCompleted: number | null;
@@ -20,11 +21,19 @@
     difficulty: Difficulty | '';
     status: SessionStatus;
     notes: string;
+    rpe: number | null;
+    rir: number | null;
+    distanceMi: number | null;
+    runDistanceMi: number | null;
+    runDurationSec: number | null;
+    longestRunSec: number | null;
+    avgHr: number | null;
+    maxHr: number | null;
   } | null = null;
   let saving = false;
   let editError = '';
 
-  // Trends range selector.
+  // Trends range + metric selectors.
   type RangeKey = '1w' | '2w' | '1m';
   let range: RangeKey = '1w';
   const RANGE_DAYS: Record<RangeKey, number> = { '1w': 7, '2w': 14, '1m': 30 };
@@ -34,6 +43,16 @@
     '2w': '2 Weeks',
     '1m': '1 Month'
   };
+  // What the chart plots: work done (time), how hard it felt (RPE), or how
+  // far (run/walk distance). RPE is the "same work, easier?" signal.
+  type Metric = 'time' | 'rpe' | 'distance';
+  let metric: Metric = 'time';
+  const METRIC_TITLES: Record<Metric, string> = {
+    time: 'Time per set',
+    rpe: 'Effort (RPE)',
+    distance: 'Distance (daily total)'
+  };
+  const METRICS: Metric[] = ['time', 'rpe', 'distance'];
 
   // Single-series isolation: clicking a legend entry shows just that one;
   // clicking it again (or "Show all") clears.
@@ -101,7 +120,15 @@
       weightLb: s.weightLb ?? null,
       difficulty: s.difficulty ?? '',
       status: s.status,
-      notes: s.notes ?? ''
+      notes: s.notes ?? '',
+      rpe: s.rpe ?? null,
+      rir: s.rir ?? null,
+      distanceMi: s.distanceMeters != null ? Math.round(metersToMiles(s.distanceMeters) * 10) / 10 : null,
+      runDistanceMi: s.runDistanceMeters != null ? Math.round(metersToMiles(s.runDistanceMeters) * 10) / 10 : null,
+      runDurationSec: s.runDurationSeconds ?? null,
+      longestRunSec: s.longestRunSeconds ?? null,
+      avgHr: s.avgHeartRate ?? null,
+      maxHr: s.maxHeartRate ?? null
     };
   }
 
@@ -130,6 +157,24 @@
         patch.weightLb = draft.weightLb;
       }
       if (draft.difficulty) patch.difficulty = draft.difficulty;
+      if (draft.rpe !== null && draft.rpe >= 1 && draft.rpe <= 10) patch.rpe = draft.rpe;
+      if (draft.rir !== null && !Number.isNaN(draft.rir)) patch.rir = draft.rir;
+      if (exById.get(s.exerciseId)?.kind === 'EXERCISE_KIND_RUN') {
+        if (draft.distanceMi !== null && !Number.isNaN(draft.distanceMi)) {
+          patch.distanceMeters = Math.round(draft.distanceMi * METERS_PER_MILE);
+        }
+        if (draft.runDistanceMi !== null && !Number.isNaN(draft.runDistanceMi)) {
+          patch.runDistanceMeters = Math.round(draft.runDistanceMi * METERS_PER_MILE);
+        }
+        if (draft.runDurationSec !== null && !Number.isNaN(draft.runDurationSec)) {
+          patch.runDurationSeconds = draft.runDurationSec;
+        }
+        if (draft.longestRunSec !== null && !Number.isNaN(draft.longestRunSec)) {
+          patch.longestRunSeconds = draft.longestRunSec;
+        }
+        if (draft.avgHr !== null && !Number.isNaN(draft.avgHr)) patch.avgHeartRate = draft.avgHr;
+        if (draft.maxHr !== null && !Number.isNaN(draft.maxHr)) patch.maxHeartRate = draft.maxHr;
+      }
       const { session: updated } = await sessionsApi.update(s.id, patch);
       items = items.map((x) => (x.id === s.id ? updated : x));
       cancelEdit();
@@ -179,7 +224,8 @@
   $: now = Date.now();
   $: from = now - rangeMs;
 
-  // One series per exercise, with daily-average time-to-complete points.
+  // One series per exercise with daily points. Time/RPE average the day's
+  // sessions; distance sums them (miles that day).
   $: trendSeries = (() => {
     type Bucket = { sum: number; count: number };
     const byExercise = new Map<string, Map<string, Bucket>>();
@@ -187,8 +233,11 @@
     for (const s of items) {
       const t = new Date(s.startedAt).getTime();
       if (t < from || t > now) continue;
-      const d = sessionDuration(s);
-      if (d === null) continue;
+      let d: number | null;
+      if (metric === 'time') d = sessionDuration(s);
+      else if (metric === 'rpe') d = s.status === 'SESSION_STATUS_SKIPPED' ? null : (s.rpe ?? null);
+      else d = s.status === 'SESSION_STATUS_SKIPPED' ? null : (s.distanceMeters ? metersToMiles(s.distanceMeters) : null);
+      if (d === null || d === undefined || Number.isNaN(d)) continue;
       const dayKey = localDayKey(s.startedAt);
       let m = byExercise.get(s.exerciseId);
       if (!m) {
@@ -217,8 +266,12 @@
         .map(([key, b]) => {
           const [y, mo, d] = key.split('-').map(Number);
           const x = new Date(y, mo - 1, d, 12, 0, 0).getTime();
-          const avg = b.sum / b.count;
-          return { x, y: avg, label: `${formatDuration(avg)} (n=${b.count})` };
+          const val = metric === 'distance' ? b.sum : b.sum / b.count;
+          const label =
+            metric === 'time' ? `${formatDuration(val)} (n=${b.count})`
+            : metric === 'rpe' ? `RPE ${val.toFixed(1)} (n=${b.count})`
+            : `${val.toFixed(1)} mi (n=${b.count})`;
+          return { x, y: val, label };
         })
         .sort((a, b) => a.x - b.x);
       out.push({
@@ -241,9 +294,19 @@
       <div class="chart-head">
         <div class="row" style="gap: 0.4rem; align-items: center;">
           <Icon name="chart" size={16} />
-          <strong>Time per set</strong>
+          <strong>{METRIC_TITLES[metric]}</strong>
         </div>
         <div class="row range-tabs" role="tablist">
+          {#each METRICS as m}
+            <button
+              type="button"
+              class="range-tab"
+              class:active={metric === m}
+              on:click={() => (metric = m)}
+              role="tab"
+              aria-selected={metric === m}
+            >{m === 'time' ? 'Time' : m === 'rpe' ? 'RPE' : 'Distance'}</button>
+          {/each}
           {#each RANGES as r}
             <button
               type="button"
@@ -259,8 +322,8 @@
       <LineChart
         series={trendSeries}
         xRange={[from, now]}
-        yLabel="seconds"
-        yFormat={formatDuration}
+        yLabel={metric === 'time' ? 'seconds' : metric === 'rpe' ? 'RPE (1-10)' : 'miles'}
+        yFormat={metric === 'time' ? formatDuration : metric === 'rpe' ? (v) => v.toFixed(1) : (v) => `${v.toFixed(1)} mi`}
         isolatedName={isolatedSeries}
         on:legendClick={onLegendClick}
       />
@@ -294,19 +357,60 @@
               </div>
             {/if}
 
-            {#if ex?.kind === 'EXERCISE_KIND_TIMED'}
+            {#if ex?.kind === 'EXERCISE_KIND_RUN'}
               <div class="field">
-                <label>Duration (seconds){ex?.goalDurationSeconds ? ` (goal ${formatDuration(ex.goalDurationSeconds)})` : ''}</label>
-                <input type="number" min="0" bind:value={draft.durationSeconds} placeholder="—" />
+                <label for="ed-total-dist">Total distance (mi)</label>
+                <input id="ed-total-dist" type="number" min="0" step="0.1" bind:value={draft.distanceMi} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-total-dur">Duration (seconds)</label>
+                <input id="ed-total-dur" type="number" min="0" bind:value={draft.durationSeconds} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-run-dist">Running distance (mi)</label>
+                <input id="ed-run-dist" type="number" min="0" step="0.1" bind:value={draft.runDistanceMi} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-run-dur">Running duration (seconds)</label>
+                <input id="ed-run-dur" type="number" min="0" bind:value={draft.runDurationSec} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-run-longest">Longest continuous run (seconds)</label>
+                <input id="ed-run-longest" type="number" min="0" bind:value={draft.longestRunSec} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-avg-hr">Avg heart rate</label>
+                <input id="ed-avg-hr" type="number" min="0" bind:value={draft.avgHr} placeholder="—" />
+              </div>
+              <div class="field">
+                <label for="ed-max-hr">Max heart rate</label>
+                <input id="ed-max-hr" type="number" min="0" bind:value={draft.maxHr} placeholder="—" />
+              </div>
+            {:else if ex?.kind === 'EXERCISE_KIND_TIMED'}
+              <div class="field">
+                <label for="ed-duration">Duration (seconds){ex?.goalDurationSeconds ? ` (goal ${formatDuration(ex.goalDurationSeconds)})` : ''}</label>
+                <input id="ed-duration" type="number" min="0" bind:value={draft.durationSeconds} placeholder="—" />
               </div>
             {/if}
 
             {#if ex?.kind === 'EXERCISE_KIND_WEIGHTED'}
               <div class="field">
-                <label>Weight (lb)</label>
-                <input type="number" min="0" step="0.5" bind:value={draft.weightLb} placeholder="—" />
+                <label for="ed-weight">Weight (lb)</label>
+                <input id="ed-weight" type="number" min="0" step="0.5" bind:value={draft.weightLb} placeholder="—" />
               </div>
             {/if}
+
+            {#if ex?.kind === 'EXERCISE_KIND_COUNTED' || ex?.kind === 'EXERCISE_KIND_WEIGHTED'}
+              <div class="field">
+                <label for="ed-rir">Reps in reserve</label>
+                <input id="ed-rir" type="number" min="0" max="20" bind:value={draft.rir} placeholder="—" />
+              </div>
+            {/if}
+
+            <div class="field">
+              <label for="ed-rpe">Effort (RPE 1-10)</label>
+              <input id="ed-rpe" type="number" min="1" max="10" bind:value={draft.rpe} placeholder="—" />
+            </div>
 
             <div class="field">
               <label>Status</label>
@@ -365,11 +469,23 @@
             </div>
             <div class="tabular" style="font-size: 0.9rem; margin-top: 0.4rem;">
               {#if s.setIndex && s.setTotal}Set {s.setIndex}/{s.setTotal} · {/if}
+              {#if s.distanceMeters !== undefined}{formatMiles(s.distanceMeters)}{/if}
               {#if s.countCompleted !== undefined}{s.countCompleted}{#if s.countGoal} / {s.countGoal}{/if} reps{/if}
-              {#if s.durationSeconds !== undefined}{s.countCompleted !== undefined ? ' · ' : ''}{formatDuration(s.durationSeconds)}{/if}
+              {#if s.durationSeconds !== undefined}{s.countCompleted !== undefined || s.distanceMeters !== undefined ? ' · ' : ''}{formatDuration(s.durationSeconds)}{/if}
               {#if s.weightLb !== undefined} @ {s.weightLb} lb{/if}
               {#if s.difficulty}· {s.difficulty.replace('DIFFICULTY_', '').toLowerCase()}{/if}
+              {#if s.rpe !== undefined}· RPE {s.rpe}{/if}
+              {#if s.rir !== undefined}· {s.rir} RIR{/if}
             </div>
+            {#if ex?.kind === 'EXERCISE_KIND_RUN' && (s.runDistanceMeters !== undefined || s.avgHeartRate !== undefined)}
+              <div class="muted tabular" style="font-size: 0.85rem; margin-top: 0.2rem;">
+                {#if s.runDistanceMeters !== undefined}ran {formatMiles(s.runDistanceMeters)}{/if}
+                {#if s.runDurationSeconds !== undefined}{s.runDistanceMeters !== undefined ? ' · ' : ''}ran {formatDuration(s.runDurationSeconds)}{/if}
+                {#if formatPace(s.durationSeconds, s.distanceMeters)} · {formatPace(s.durationSeconds, s.distanceMeters)}{/if}
+                {#if s.longestRunSeconds} · longest {formatDuration(s.longestRunSeconds)}{/if}
+                {#if s.avgHeartRate !== undefined} · HR {s.avgHeartRate}{#if s.maxHeartRate !== undefined}/{s.maxHeartRate}{/if}{/if}
+              </div>
+            {/if}
             {#if s.notes}
               <p style="margin: 0.4rem 0 0; font-size: 0.92rem; color: var(--text-2);">{s.notes}</p>
             {/if}

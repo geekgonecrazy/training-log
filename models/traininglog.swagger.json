@@ -1218,7 +1218,14 @@
       }
     },
     "TrainingServiceEndRoutineRunBody": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "overallRpe": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Overall perceived effort for the whole routine (1-10); optional."
+        }
+      }
     },
     "TrainingServiceStartRoutineBody": {
       "type": "object"
@@ -1254,6 +1261,10 @@
         "goalWeightLb": {
           "type": "number",
           "format": "double"
+        },
+        "goalDistanceMeters": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },
@@ -1325,6 +1336,38 @@
           "type": "string",
           "format": "date-time",
           "description": "Set when transitioning an in-progress session to a final state."
+        },
+        "rpe": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rir": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "distanceMeters": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "runDistanceMeters": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "runDurationSeconds": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "longestRunSeconds": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "avgHeartRate": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "maxHeartRate": {
+          "type": "integer",
+          "format": "int32"
         }
       },
       "description": "UpdateSessionRequest patches an already-logged session. All fields except\n`id` are optional; only fields explicitly set in the request are written.\nThe exercise_id, routine_run_id and client_id of the row never change."
@@ -1452,6 +1495,10 @@
         "goalWeightLb": {
           "type": "number",
           "format": "double"
+        },
+        "goalDistanceMeters": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },
@@ -1607,6 +1654,11 @@
           "type": "number",
           "format": "double",
           "description": "For WEIGHTED only: target weight in pounds."
+        },
+        "goalDistanceMeters": {
+          "type": "integer",
+          "format": "int32",
+          "description": "For RUN: target distance in meters (miles in the UI)."
         }
       }
     },
@@ -1617,10 +1669,11 @@
         "EXERCISE_KIND_TIMED",
         "EXERCISE_KIND_COUNTED",
         "EXERCISE_KIND_LOGGED",
-        "EXERCISE_KIND_WEIGHTED"
+        "EXERCISE_KIND_WEIGHTED",
+        "EXERCISE_KIND_RUN"
       ],
       "default": "EXERCISE_KIND_UNSPECIFIED",
-      "description": "- EXERCISE_KIND_TIMED: planks: timer + beep + difficulty\n - EXERCISE_KIND_COUNTED: push-ups: count up + confirm + difficulty\n - EXERCISE_KIND_LOGGED: kata: simple done + optional note\n - EXERCISE_KIND_WEIGHTED: gym: sets/reps/weight + difficulty"
+      "description": "- EXERCISE_KIND_TIMED: planks: timer + beep + difficulty\n - EXERCISE_KIND_COUNTED: push-ups: count up + confirm + difficulty\n - EXERCISE_KIND_LOGGED: kata: simple done + optional note\n - EXERCISE_KIND_WEIGHTED: gym: sets/reps/weight + difficulty\n - EXERCISE_KIND_RUN: run/walk: distance + duration + intervals"
     },
     "v1ExerciseRollup": {
       "type": "object",
@@ -1665,6 +1718,16 @@
           "type": "number",
           "format": "double",
           "description": "Mean numeric difficulty (1=Easy..5=Failed) over completed sessions.\n0 if no completed sessions had a difficulty rating."
+        },
+        "totalDistanceMeters": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Sum of distance_meters across completed sessions (run exercises)."
+        },
+        "avgRpe": {
+          "type": "number",
+          "format": "double",
+          "description": "Mean RPE (1-10) over completed sessions that have one; 0 if none."
         }
       }
     },
@@ -1855,6 +1918,38 @@
         "weightLb": {
           "type": "number",
           "format": "double"
+        },
+        "rpe": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rir": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "distanceMeters": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "runDistanceMeters": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "runDurationSeconds": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "longestRunSeconds": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "avgHeartRate": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "maxHeartRate": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },
@@ -1970,6 +2065,11 @@
         "recommendation": {
           "type": "string",
           "description": "Recommendation, e.g. \"+2 reps\" or \"+5s\". Free-text for UI."
+        },
+        "currentGoalDistanceMeters": {
+          "type": "integer",
+          "format": "int32",
+          "description": "For RUN exercises: the current distance goal in meters."
         }
       }
     },
@@ -2111,6 +2211,11 @@
         "checkpointedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "overallRpe": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Overall perceived effort for the whole routine (1-10), rated at the end."
         }
       }
     },
@@ -2220,6 +2325,44 @@
           "type": "number",
           "format": "double",
           "description": "Actual weight used (pounds) for weighted sessions."
+        },
+        "rpe": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Perceived effort: 1 (very easy) .. 10 (maximum effort)."
+        },
+        "rir": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Reps in reserve — how many more reps the set could have managed."
+        },
+        "distanceMeters": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Run/walk data (meters internally; miles in the UI).\n\ntotal distance covered"
+        },
+        "runDistanceMeters": {
+          "type": "integer",
+          "format": "int32",
+          "title": "of which spent running"
+        },
+        "runDurationSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "title": "time spent running"
+        },
+        "longestRunSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "title": "longest continuous running interval"
+        },
+        "avgHeartRate": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "maxHeartRate": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },

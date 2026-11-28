@@ -753,8 +753,10 @@ type RoutineRun struct {
 	// Last runner checkpoint, if any. Cleared when the run ends.
 	Checkpoint     *RoutineRunCheckpoint  `protobuf:"bytes,5,opt,name=checkpoint,proto3,oneof" json:"checkpoint,omitempty"`
 	CheckpointedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=checkpointed_at,json=checkpointedAt,proto3,oneof" json:"checkpointed_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Overall perceived effort for the whole routine (1-10), rated at the end.
+	OverallRpe    *int32 `protobuf:"varint,7,opt,name=overall_rpe,json=overallRpe,proto3,oneof" json:"overall_rpe,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RoutineRun) Reset() {
@@ -827,6 +829,13 @@ func (x *RoutineRun) GetCheckpointedAt() *timestamppb.Timestamp {
 		return x.CheckpointedAt
 	}
 	return nil
+}
+
+func (x *RoutineRun) GetOverallRpe() int32 {
+	if x != nil && x.OverallRpe != nil {
+		return *x.OverallRpe
+	}
+	return 0
 }
 
 // Runner checkpoint: a snapshot of the client's in-memory runner state,
@@ -1274,8 +1283,10 @@ func (x *StartRoutineResponse) GetRun() *RoutineRun {
 }
 
 type EndRoutineRunRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RunId         int64                  `protobuf:"varint,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	RunId int64                  `protobuf:"varint,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// Overall perceived effort for the whole routine (1-10); optional.
+	OverallRpe    *int32 `protobuf:"varint,2,opt,name=overall_rpe,json=overallRpe,proto3,oneof" json:"overall_rpe,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1313,6 +1324,13 @@ func (*EndRoutineRunRequest) Descriptor() ([]byte, []int) {
 func (x *EndRoutineRunRequest) GetRunId() int64 {
 	if x != nil {
 		return x.RunId
+	}
+	return 0
+}
+
+func (x *EndRoutineRunRequest) GetOverallRpe() int32 {
+	if x != nil && x.OverallRpe != nil {
+		return *x.OverallRpe
 	}
 	return 0
 }
@@ -1543,7 +1561,7 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"'\n" +
 	"\x15ArchiveRoutineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x18\n" +
-	"\x16ArchiveRoutineResponse\"\xf7\x02\n" +
+	"\x16ArchiveRoutineResponse\"\xad\x03\n" +
 	"\n" +
 	"RoutineRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
@@ -1555,10 +1573,13 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\n" +
 	"checkpoint\x18\x05 \x01(\v2$.traininglog.v1.RoutineRunCheckpointH\x01R\n" +
 	"checkpoint\x88\x01\x01\x12H\n" +
-	"\x0fcheckpointed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x0echeckpointedAt\x88\x01\x01B\v\n" +
+	"\x0fcheckpointed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x0echeckpointedAt\x88\x01\x01\x12$\n" +
+	"\voverall_rpe\x18\a \x01(\x05H\x03R\n" +
+	"overallRpe\x88\x01\x01B\v\n" +
 	"\t_ended_atB\r\n" +
 	"\v_checkpointB\x12\n" +
-	"\x10_checkpointed_at\"\xfa\x02\n" +
+	"\x10_checkpointed_atB\x0e\n" +
+	"\f_overall_rpe\"\xfa\x02\n" +
 	"\x14RoutineRunCheckpoint\x12\x16\n" +
 	"\x06cursor\x18\x01 \x01(\x05R\x06cursor\x126\n" +
 	"\x05items\x18\x02 \x03(\v2 .traininglog.v1.RoutineItemStateR\x05items\x12\x14\n" +
@@ -1590,9 +1611,12 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\n" +
 	"routine_id\x18\x01 \x01(\x03R\troutineId\"D\n" +
 	"\x14StartRoutineResponse\x12,\n" +
-	"\x03run\x18\x01 \x01(\v2\x1a.traininglog.v1.RoutineRunR\x03run\"-\n" +
+	"\x03run\x18\x01 \x01(\v2\x1a.traininglog.v1.RoutineRunR\x03run\"c\n" +
 	"\x14EndRoutineRunRequest\x12\x15\n" +
-	"\x06run_id\x18\x01 \x01(\x03R\x05runId\"E\n" +
+	"\x06run_id\x18\x01 \x01(\x03R\x05runId\x12$\n" +
+	"\voverall_rpe\x18\x02 \x01(\x05H\x00R\n" +
+	"overallRpe\x88\x01\x01B\x0e\n" +
+	"\f_overall_rpe\"E\n" +
 	"\x15EndRoutineRunResponse\x12,\n" +
 	"\x03run\x18\x01 \x01(\v2\x1a.traininglog.v1.RoutineRunR\x03run\"c\n" +
 	"\x10ActiveRoutineRun\x12,\n" +
@@ -1695,6 +1719,7 @@ func file_traininglog_v1_routine_proto_init() {
 	file_traininglog_v1_routine_proto_msgTypes[1].OneofWrappers = []any{}
 	file_traininglog_v1_routine_proto_msgTypes[12].OneofWrappers = []any{}
 	file_traininglog_v1_routine_proto_msgTypes[13].OneofWrappers = []any{}
+	file_traininglog_v1_routine_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

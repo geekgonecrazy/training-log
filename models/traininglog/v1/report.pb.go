@@ -37,6 +37,10 @@ type ExerciseRollup struct {
 	// Mean numeric difficulty (1=Easy..5=Failed) over completed sessions.
 	// 0 if no completed sessions had a difficulty rating.
 	AvgDifficulty float64 `protobuf:"fixed64,10,opt,name=avg_difficulty,json=avgDifficulty,proto3" json:"avg_difficulty,omitempty"`
+	// Sum of distance_meters across completed sessions (run exercises).
+	TotalDistanceMeters int32 `protobuf:"varint,11,opt,name=total_distance_meters,json=totalDistanceMeters,proto3" json:"total_distance_meters,omitempty"`
+	// Mean RPE (1-10) over completed sessions that have one; 0 if none.
+	AvgRpe        float64 `protobuf:"fixed64,12,opt,name=avg_rpe,json=avgRpe,proto3" json:"avg_rpe,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -137,6 +141,20 @@ func (x *ExerciseRollup) GetTotalDurationSeconds() int32 {
 func (x *ExerciseRollup) GetAvgDifficulty() float64 {
 	if x != nil {
 		return x.AvgDifficulty
+	}
+	return 0
+}
+
+func (x *ExerciseRollup) GetTotalDistanceMeters() int32 {
+	if x != nil {
+		return x.TotalDistanceMeters
+	}
+	return 0
+}
+
+func (x *ExerciseRollup) GetAvgRpe() float64 {
+	if x != nil {
+		return x.AvgRpe
 	}
 	return 0
 }
@@ -386,8 +404,10 @@ type ProgressionSuggestion struct {
 	SupportingSessions int32 `protobuf:"varint,6,opt,name=supporting_sessions,json=supportingSessions,proto3" json:"supporting_sessions,omitempty"`
 	// Recommendation, e.g. "+2 reps" or "+5s". Free-text for UI.
 	Recommendation string `protobuf:"bytes,7,opt,name=recommendation,proto3" json:"recommendation,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// For RUN exercises: the current distance goal in meters.
+	CurrentGoalDistanceMeters *int32 `protobuf:"varint,8,opt,name=current_goal_distance_meters,json=currentGoalDistanceMeters,proto3,oneof" json:"current_goal_distance_meters,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *ProgressionSuggestion) Reset() {
@@ -467,6 +487,13 @@ func (x *ProgressionSuggestion) GetRecommendation() string {
 		return x.Recommendation
 	}
 	return ""
+}
+
+func (x *ProgressionSuggestion) GetCurrentGoalDistanceMeters() int32 {
+	if x != nil && x.CurrentGoalDistanceMeters != nil {
+		return *x.CurrentGoalDistanceMeters
+	}
+	return 0
 }
 
 type ListProgressionSuggestionsRequest struct {
@@ -553,7 +580,7 @@ var File_traininglog_v1_report_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\n" +
-	"\x1btraininglog/v1/report.proto\x12\x0etraininglog.v1\x1a\x1btraininglog/v1/common.proto\"\xb0\x03\n" +
+	"\x1btraininglog/v1/report.proto\x12\x0etraininglog.v1\x1a\x1btraininglog/v1/common.proto\"\xfd\x03\n" +
 	"\x0eExerciseRollup\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\x03R\n" +
 	"exerciseId\x12#\n" +
@@ -567,7 +594,9 @@ const file_traininglog_v1_report_proto_rawDesc = "" +
 	"totalCount\x124\n" +
 	"\x16total_duration_seconds\x18\t \x01(\x05R\x14totalDurationSeconds\x12%\n" +
 	"\x0eavg_difficulty\x18\n" +
-	" \x01(\x01R\ravgDifficulty\"`\n" +
+	" \x01(\x01R\ravgDifficulty\x122\n" +
+	"\x15total_distance_meters\x18\v \x01(\x05R\x13totalDistanceMeters\x12\x17\n" +
+	"\aavg_rpe\x18\f \x01(\x01R\x06avgRpe\"`\n" +
 	"\fPeriodReport\x12\x16\n" +
 	"\x06period\x18\x01 \x01(\tR\x06period\x128\n" +
 	"\arollups\x18\x02 \x03(\v2\x1e.traininglog.v1.ExerciseRollupR\arollups\",\n" +
@@ -578,7 +607,7 @@ const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\x17GetMonthlyReportRequest\x12\x14\n" +
 	"\x05month\x18\x01 \x01(\tR\x05month\"P\n" +
 	"\x18GetMonthlyReportResponse\x124\n" +
-	"\x06report\x18\x01 \x01(\v2\x1c.traininglog.v1.PeriodReportR\x06report\"\x9c\x03\n" +
+	"\x06report\x18\x01 \x01(\v2\x1c.traininglog.v1.PeriodReportR\x06report\"\x83\x04\n" +
 	"\x15ProgressionSuggestion\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\x03R\n" +
 	"exerciseId\x12#\n" +
@@ -587,9 +616,11 @@ const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\x12current_goal_count\x18\x04 \x01(\x05H\x00R\x10currentGoalCount\x88\x01\x01\x12F\n" +
 	"\x1dcurrent_goal_duration_seconds\x18\x05 \x01(\x05H\x01R\x1acurrentGoalDurationSeconds\x88\x01\x01\x12/\n" +
 	"\x13supporting_sessions\x18\x06 \x01(\x05R\x12supportingSessions\x12&\n" +
-	"\x0erecommendation\x18\a \x01(\tR\x0erecommendationB\x15\n" +
+	"\x0erecommendation\x18\a \x01(\tR\x0erecommendation\x12D\n" +
+	"\x1ccurrent_goal_distance_meters\x18\b \x01(\x05H\x02R\x19currentGoalDistanceMeters\x88\x01\x01B\x15\n" +
 	"\x13_current_goal_countB \n" +
-	"\x1e_current_goal_duration_seconds\"#\n" +
+	"\x1e_current_goal_duration_secondsB\x1f\n" +
+	"\x1d_current_goal_distance_meters\"#\n" +
 	"!ListProgressionSuggestionsRequest\"m\n" +
 	"\"ListProgressionSuggestionsResponse\x12G\n" +
 	"\vsuggestions\x18\x01 \x03(\v2%.traininglog.v1.ProgressionSuggestionR\vsuggestionsB\xc5\x01\n" +

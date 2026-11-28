@@ -80,6 +80,8 @@ message RoutineRun {
   // Last runner checkpoint, if any. Cleared when the run ends.
   optional RoutineRunCheckpoint checkpoint = 5;
   optional google.protobuf.Timestamp checkpointed_at = 6;
+  // Overall perceived effort for the whole routine (1-10), rated at the end.
+  optional int32 overall_rpe = 7;
 }
 
 // Runner checkpoint: a snapshot of the client's in-memory runner state,
@@ -123,7 +125,11 @@ message CheckpointRunResponse { RoutineRun run = 1; }
 message StartRoutineRequest { int64 routine_id = 1; }
 message StartRoutineResponse { RoutineRun run = 1; }
 
-message EndRoutineRunRequest { int64 run_id = 1; }
+message EndRoutineRunRequest {
+  int64 run_id = 1;
+  // Overall perceived effort for the whole routine (1-10); optional.
+  optional int32 overall_rpe = 2;
+}
 message EndRoutineRunResponse { RoutineRun run = 1; }
 
 // An in-progress run joined with its routine's name — lets a client (or AI

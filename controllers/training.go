@@ -177,6 +177,10 @@ func (c *TrainingController) CreateExercise(ctx context.Context, req *traininglo
 		v := *req.GoalWeightLb
 		e.GoalWeightLb = &v
 	}
+	if req.GoalDistanceMeters != nil {
+		v := *req.GoalDistanceMeters
+		e.GoalDistanceMeters = &v
+	}
 	if _, err := c.Store.Exercises().Create(ctx, e); err != nil {
 		return nil, status.Errorf(codes.Internal, "create exercise: %v", err)
 	}
@@ -214,6 +218,10 @@ func (c *TrainingController) UpdateExercise(ctx context.Context, req *traininglo
 	if req.GoalWeightLb != nil {
 		v := *req.GoalWeightLb
 		e.GoalWeightLb = &v
+	}
+	if req.GoalDistanceMeters != nil {
+		v := *req.GoalDistanceMeters
+		e.GoalDistanceMeters = &v
 	}
 	if err := c.Store.Exercises().Update(ctx, e); err != nil {
 		return nil, mapStoreErr(err, "exercise")
@@ -333,11 +341,51 @@ func (c *TrainingController) EndRoutineRun(ctx context.Context, req *traininglog
 	if err != nil {
 		return nil, err
 	}
-	run, err := c.Store.Routines().EndRun(ctx, uid, req.GetRunId(), c.Now())
+	if err := validateRPE(req.OverallRpe); err != nil {
+		return nil, err
+	}
+	run, err := c.Store.Routines().EndRun(ctx, uid, req.GetRunId(), c.Now(), req.OverallRpe)
 	if err != nil {
 		return nil, mapStoreErr(err, "routine run")
 	}
 	return &traininglogv1.EndRoutineRunResponse{Run: routineRunToProto(run)}, nil
+}
+
+// validateRPE checks an optional perceived-effort rating (1-10).
+func validateRPE(rpe *int32) error {
+	if rpe != nil && (*rpe < 1 || *rpe > 10) {
+		return status.Error(codes.InvalidArgument, "rpe must be 1-10")
+	}
+	return nil
+}
+
+// validateRunAndEffort sanity-checks the optional run/effort fields on
+// session log/update requests. durationSec is the total session duration,
+// which the running portion must not exceed.
+func validateRunAndEffort(durationSec, rpe, rir, distanceM, runDistanceM, runDurSec, longestRunSec, avgHr, maxHr *int32) error {
+	if err := validateRPE(rpe); err != nil {
+		return err
+	}
+	if rir != nil && (*rir < 0 || *rir > 20) {
+		return status.Error(codes.InvalidArgument, "rir must be 0-20")
+	}
+	for _, p := range []*int32{durationSec, runDurSec, longestRunSec, distanceM, runDistanceM} {
+		if p != nil && *p < 0 {
+			return status.Error(codes.InvalidArgument, "durations and distances must be non-negative")
+		}
+	}
+	for _, p := range []*int32{avgHr, maxHr} {
+		if p != nil && (*p < 40 || *p > 300) {
+			return status.Error(codes.InvalidArgument, "heart rate looks wrong")
+		}
+	}
+	if runDistanceM != nil && distanceM != nil && *runDistanceM > *distanceM {
+		return status.Error(codes.InvalidArgument, "running distance can't exceed total distance")
+	}
+	if runDurSec != nil && durationSec != nil && *runDurSec > *durationSec {
+		return status.Error(codes.InvalidArgument, "running duration can't exceed total duration")
+	}
+	return nil
 }
 
 func (c *TrainingController) GetRoutineRun(ctx context.Context, req *traininglogv1.GetRoutineRunRequest) (*traininglogv1.GetRoutineRunResponse, error) {
@@ -428,14 +476,27 @@ func (c *TrainingController) LogSession(ctx context.Context, req *traininglogv1.
 			return nil, mapStoreErr(err, "routine run")
 		}
 	}
+	if err := validateRunAndEffort(req.DurationSeconds, req.Rpe, req.Rir,
+		req.DistanceMeters, req.RunDistanceMeters, req.RunDurationSeconds,
+		req.LongestRunSeconds, req.AvgHeartRate, req.MaxHeartRate); err != nil {
+		return nil, err
+	}
 
 	sn := &store.Session{
-		UserID:     uid,
-		ExerciseID: req.GetExerciseId(),
-		StartedAt:  req.GetStartedAt().AsTime(),
-		Status:     int32(req.GetStatus()),
-		Notes:      req.GetNotes(),
-		ClientID:   req.GetClientId(),
+		UserID:             uid,
+		ExerciseID:         req.GetExerciseId(),
+		StartedAt:          req.GetStartedAt().AsTime(),
+		Status:             int32(req.GetStatus()),
+		Notes:              req.GetNotes(),
+		ClientID:           req.GetClientId(),
+		RPE:                req.Rpe,
+		RIR:                req.Rir,
+		DistanceMeters:     req.DistanceMeters,
+		RunDistanceMeters:  req.RunDistanceMeters,
+		RunDurationSeconds: req.RunDurationSeconds,
+		LongestRunSeconds:  req.LongestRunSeconds,
+		AvgHeartRate:       req.AvgHeartRate,
+		MaxHeartRate:       req.MaxHeartRate,
 	}
 	if req.RoutineRunId != nil {
 		v := *req.RoutineRunId
@@ -514,6 +575,19 @@ func (c *TrainingController) UpdateSession(ctx context.Context, req *traininglog
 		v := *req.WeightLb
 		p.WeightLb = &v
 	}
+	if err := validateRunAndEffort(req.DurationSeconds, req.Rpe, req.Rir,
+		req.DistanceMeters, req.RunDistanceMeters, req.RunDurationSeconds,
+		req.LongestRunSeconds, req.AvgHeartRate, req.MaxHeartRate); err != nil {
+		return nil, err
+	}
+	p.RPE = req.Rpe
+	p.RIR = req.Rir
+	p.DistanceMeters = req.DistanceMeters
+	p.RunDistanceMeters = req.RunDistanceMeters
+	p.RunDurationSeconds = req.RunDurationSeconds
+	p.LongestRunSeconds = req.LongestRunSeconds
+	p.AvgHeartRate = req.AvgHeartRate
+	p.MaxHeartRate = req.MaxHeartRate
 	if req.EndedAt != nil {
 		t := req.GetEndedAt().AsTime()
 		p.EndedAt = &t

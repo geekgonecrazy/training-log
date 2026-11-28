@@ -172,15 +172,6 @@
 <style>
   /* Same look as the global `label` style, for headings that don't label a
      single control (chip groups, informational sections). */
-  .field-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin: 0 0 0.5rem 0.125rem;
-  }
   .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .day-chip {
     min-width: 44px;

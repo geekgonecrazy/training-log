@@ -64,6 +64,12 @@ export function exerciseGoalSummary(e: Exercise): string {
       const weight = e.goalWeightLb ? ` @ ${e.goalWeightLb} lb` : '';
       return `${setsPrefix}${reps}${weight}`;
     }
+    case 'EXERCISE_KIND_RUN': {
+      const parts: string[] = [];
+      if (e.goalDistanceMeters) parts.push(formatMiles(e.goalDistanceMeters));
+      if (e.goalDurationSeconds) parts.push(formatDuration(e.goalDurationSeconds));
+      return parts.length > 0 ? parts.join(' · ') : 'Run';
+    }
     case 'EXERCISE_KIND_LOGGED':
       return 'Log only';
     default:
@@ -77,6 +83,32 @@ export function kindIcon(k: string) {
     case 'EXERCISE_KIND_COUNTED': return 'dumbbell';
     case 'EXERCISE_KIND_LOGGED': return 'check';
     case 'EXERCISE_KIND_WEIGHTED': return 'dumbbell-fill';
+    case 'EXERCISE_KIND_RUN': return 'run';
     default: return 'dumbbell';
   }
+}
+
+// --- Run/walk helpers ---
+// Distances are stored/transported in meters but the UI works in miles
+// (matching the imperial weight convention).
+
+export const METERS_PER_MILE = 1609.344;
+
+export function metersToMiles(m: number): number {
+  return m / METERS_PER_MILE;
+}
+
+/** "2.4 mi" */
+export function formatMiles(meters: number): string {
+  const mi = metersToMiles(meters);
+  return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi`;
+}
+
+/** Average pace as minutes:miles — "9:41 /mi", or null without both parts. */
+export function formatPace(durationSeconds: number | undefined, meters: number | undefined): string | null {
+  if (!meters || meters <= 0 || !durationSeconds || durationSeconds <= 0) return null;
+  const minPerMile = durationSeconds / 60 / metersToMiles(meters);
+  const m = Math.floor(minPerMile);
+  const s = Math.round((minPerMile - m) * 60);
+  return `${m}:${s.toString().padStart(2, '0')} /mi`;
 }

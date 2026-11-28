@@ -38,9 +38,11 @@ type Exercise struct {
 	// Number of sets to perform per session. NULL or 0 means "1 set".
 	GoalSets *int32 `protobuf:"varint,10,opt,name=goal_sets,json=goalSets,proto3,oneof" json:"goal_sets,omitempty"`
 	// For WEIGHTED only: target weight in pounds.
-	GoalWeightLb  *float64 `protobuf:"fixed64,11,opt,name=goal_weight_lb,json=goalWeightLb,proto3,oneof" json:"goal_weight_lb,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	GoalWeightLb *float64 `protobuf:"fixed64,11,opt,name=goal_weight_lb,json=goalWeightLb,proto3,oneof" json:"goal_weight_lb,omitempty"`
+	// For RUN: target distance in meters (miles in the UI).
+	GoalDistanceMeters *int32 `protobuf:"varint,12,opt,name=goal_distance_meters,json=goalDistanceMeters,proto3,oneof" json:"goal_distance_meters,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Exercise) Reset() {
@@ -146,6 +148,13 @@ func (x *Exercise) GetGoalSets() int32 {
 func (x *Exercise) GetGoalWeightLb() float64 {
 	if x != nil && x.GoalWeightLb != nil {
 		return *x.GoalWeightLb
+	}
+	return 0
+}
+
+func (x *Exercise) GetGoalDistanceMeters() int32 {
+	if x != nil && x.GoalDistanceMeters != nil {
+		return *x.GoalDistanceMeters
 	}
 	return 0
 }
@@ -336,6 +345,7 @@ type CreateExerciseRequest struct {
 	Instructions        string                 `protobuf:"bytes,6,opt,name=instructions,proto3" json:"instructions,omitempty"`
 	GoalSets            *int32                 `protobuf:"varint,7,opt,name=goal_sets,json=goalSets,proto3,oneof" json:"goal_sets,omitempty"`
 	GoalWeightLb        *float64               `protobuf:"fixed64,8,opt,name=goal_weight_lb,json=goalWeightLb,proto3,oneof" json:"goal_weight_lb,omitempty"`
+	GoalDistanceMeters  *int32                 `protobuf:"varint,9,opt,name=goal_distance_meters,json=goalDistanceMeters,proto3,oneof" json:"goal_distance_meters,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -426,6 +436,13 @@ func (x *CreateExerciseRequest) GetGoalWeightLb() float64 {
 	return 0
 }
 
+func (x *CreateExerciseRequest) GetGoalDistanceMeters() int32 {
+	if x != nil && x.GoalDistanceMeters != nil {
+		return *x.GoalDistanceMeters
+	}
+	return 0
+}
+
 type CreateExerciseResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Exercise      *Exercise              `protobuf:"bytes,1,opt,name=exercise,proto3" json:"exercise,omitempty"`
@@ -481,6 +498,7 @@ type UpdateExerciseRequest struct {
 	Instructions        string                 `protobuf:"bytes,7,opt,name=instructions,proto3" json:"instructions,omitempty"`
 	GoalSets            *int32                 `protobuf:"varint,8,opt,name=goal_sets,json=goalSets,proto3,oneof" json:"goal_sets,omitempty"`
 	GoalWeightLb        *float64               `protobuf:"fixed64,9,opt,name=goal_weight_lb,json=goalWeightLb,proto3,oneof" json:"goal_weight_lb,omitempty"`
+	GoalDistanceMeters  *int32                 `protobuf:"varint,10,opt,name=goal_distance_meters,json=goalDistanceMeters,proto3,oneof" json:"goal_distance_meters,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -574,6 +592,13 @@ func (x *UpdateExerciseRequest) GetGoalSets() int32 {
 func (x *UpdateExerciseRequest) GetGoalWeightLb() float64 {
 	if x != nil && x.GoalWeightLb != nil {
 		return *x.GoalWeightLb
+	}
+	return 0
+}
+
+func (x *UpdateExerciseRequest) GetGoalDistanceMeters() int32 {
+	if x != nil && x.GoalDistanceMeters != nil {
+		return *x.GoalDistanceMeters
 	}
 	return 0
 }
@@ -706,7 +731,7 @@ var File_traininglog_v1_exercise_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"\n" +
-	"\x1dtraininglog/v1/exercise.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\xb8\x04\n" +
+	"\x1dtraininglog/v1/exercise.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1btraininglog/v1/common.proto\"\x88\x05\n" +
 	"\bExercise\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
@@ -723,14 +748,16 @@ const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"archivedAt\x88\x01\x01\x12 \n" +
 	"\tgoal_sets\x18\n" +
 	" \x01(\x05H\x04R\bgoalSets\x88\x01\x01\x12)\n" +
-	"\x0egoal_weight_lb\x18\v \x01(\x01H\x05R\fgoalWeightLb\x88\x01\x01B\r\n" +
+	"\x0egoal_weight_lb\x18\v \x01(\x01H\x05R\fgoalWeightLb\x88\x01\x01\x125\n" +
+	"\x14goal_distance_meters\x18\f \x01(\x05H\x06R\x12goalDistanceMeters\x88\x01\x01B\r\n" +
 	"\v_machine_idB\r\n" +
 	"\v_goal_countB\x18\n" +
 	"\x16_goal_duration_secondsB\x0e\n" +
 	"\f_archived_atB\f\n" +
 	"\n" +
 	"_goal_setsB\x11\n" +
-	"\x0f_goal_weight_lb\"A\n" +
+	"\x0f_goal_weight_lbB\x17\n" +
+	"\x15_goal_distance_meters\"A\n" +
 	"\x14ListExercisesRequest\x12)\n" +
 	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"O\n" +
 	"\x15ListExercisesResponse\x126\n" +
@@ -738,7 +765,7 @@ const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"\x12GetExerciseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"K\n" +
 	"\x13GetExerciseResponse\x124\n" +
-	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\xa8\x03\n" +
+	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\xf8\x03\n" +
 	"\x15CreateExerciseRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.traininglog.v1.ExerciseKindR\x04kind\x12\"\n" +
@@ -749,15 +776,17 @@ const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"\x15goal_duration_seconds\x18\x05 \x01(\x05H\x02R\x13goalDurationSeconds\x88\x01\x01\x12\"\n" +
 	"\finstructions\x18\x06 \x01(\tR\finstructions\x12 \n" +
 	"\tgoal_sets\x18\a \x01(\x05H\x03R\bgoalSets\x88\x01\x01\x12)\n" +
-	"\x0egoal_weight_lb\x18\b \x01(\x01H\x04R\fgoalWeightLb\x88\x01\x01B\r\n" +
+	"\x0egoal_weight_lb\x18\b \x01(\x01H\x04R\fgoalWeightLb\x88\x01\x01\x125\n" +
+	"\x14goal_distance_meters\x18\t \x01(\x05H\x05R\x12goalDistanceMeters\x88\x01\x01B\r\n" +
 	"\v_machine_idB\r\n" +
 	"\v_goal_countB\x18\n" +
 	"\x16_goal_duration_secondsB\f\n" +
 	"\n" +
 	"_goal_setsB\x11\n" +
-	"\x0f_goal_weight_lb\"N\n" +
+	"\x0f_goal_weight_lbB\x17\n" +
+	"\x15_goal_distance_meters\"N\n" +
 	"\x16CreateExerciseResponse\x124\n" +
-	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\xb8\x03\n" +
+	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"\x88\x04\n" +
 	"\x15UpdateExerciseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
@@ -769,13 +798,16 @@ const file_traininglog_v1_exercise_proto_rawDesc = "" +
 	"\x15goal_duration_seconds\x18\x06 \x01(\x05H\x02R\x13goalDurationSeconds\x88\x01\x01\x12\"\n" +
 	"\finstructions\x18\a \x01(\tR\finstructions\x12 \n" +
 	"\tgoal_sets\x18\b \x01(\x05H\x03R\bgoalSets\x88\x01\x01\x12)\n" +
-	"\x0egoal_weight_lb\x18\t \x01(\x01H\x04R\fgoalWeightLb\x88\x01\x01B\r\n" +
+	"\x0egoal_weight_lb\x18\t \x01(\x01H\x04R\fgoalWeightLb\x88\x01\x01\x125\n" +
+	"\x14goal_distance_meters\x18\n" +
+	" \x01(\x05H\x05R\x12goalDistanceMeters\x88\x01\x01B\r\n" +
 	"\v_machine_idB\r\n" +
 	"\v_goal_countB\x18\n" +
 	"\x16_goal_duration_secondsB\f\n" +
 	"\n" +
 	"_goal_setsB\x11\n" +
-	"\x0f_goal_weight_lb\"N\n" +
+	"\x0f_goal_weight_lbB\x17\n" +
+	"\x15_goal_distance_meters\"N\n" +
 	"\x16UpdateExerciseResponse\x124\n" +
 	"\bexercise\x18\x01 \x01(\v2\x18.traininglog.v1.ExerciseR\bexercise\"(\n" +
 	"\x16ArchiveExerciseRequest\x12\x0e\n" +

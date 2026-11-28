@@ -22,6 +22,11 @@ message ExerciseRollup {
   // Mean numeric difficulty (1=Easy..5=Failed) over completed sessions.
   // 0 if no completed sessions had a difficulty rating.
   double avg_difficulty = 10;
+
+  // Sum of distance_meters across completed sessions (run exercises).
+  int32 total_distance_meters = 11;
+  // Mean RPE (1-10) over completed sessions that have one; 0 if none.
+  double avg_rpe = 12;
 }
 
 message PeriodReport {
@@ -55,6 +60,8 @@ message ProgressionSuggestion {
   int32 supporting_sessions = 6;
   // Recommendation, e.g. "+2 reps" or "+5s". Free-text for UI.
   string recommendation = 7;
+  // For RUN exercises: the current distance goal in meters.
+  optional int32 current_goal_distance_meters = 8;
 }
 
 message ListProgressionSuggestionsRequest {}

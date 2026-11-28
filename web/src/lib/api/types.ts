@@ -6,7 +6,8 @@ export type ExerciseKind =
   | 'EXERCISE_KIND_TIMED'
   | 'EXERCISE_KIND_COUNTED'
   | 'EXERCISE_KIND_LOGGED'
-  | 'EXERCISE_KIND_WEIGHTED';
+  | 'EXERCISE_KIND_WEIGHTED'
+  | 'EXERCISE_KIND_RUN';
 
 export type SessionStatus =
   | 'SESSION_STATUS_UNSPECIFIED'
@@ -53,9 +54,10 @@ export interface Exercise {
   kind: ExerciseKind;
   machineId?: string;
   goalCount?: number;            // reps per set (COUNTED, WEIGHTED)
-  goalDurationSeconds?: number;  // seconds per set (TIMED)
+  goalDurationSeconds?: number;  // seconds per set (TIMED, RUN)
   goalSets?: number;             // total sets per session (default 1)
   goalWeightLb?: number;         // weight in pounds (WEIGHTED only)
+  goalDistanceMeters?: number;   // meters per session (RUN only; miles in the UI)
   instructions: string;
   createdAt: string;
   archivedAt?: string;
@@ -97,6 +99,8 @@ export interface RoutineRun {
   // worker can synthesize this offline from its queued checkpoint write.
   checkpoint?: RoutineRunCheckpoint;
   checkpointedAt?: string;
+  // Overall perceived effort for the whole routine (1-10), rated at the end.
+  overallRpe?: number;
 }
 
 // Snapshot of the runner's in-memory state, saved server-side so an
@@ -134,6 +138,30 @@ export interface Session {
   setIndex?: number;
   setTotal?: number;
   weightLb?: number;
+  // Perceived effort: 1 (very easy) .. 10 (max effort).
+  rpe?: number;
+  // Reps in reserve (counted/weighted).
+  rir?: number;
+  // Run/walk data (meters internally; miles in the UI). Walking =
+  // total − running; pace = duration / distance.
+  distanceMeters?: number;
+  runDistanceMeters?: number;
+  runDurationSeconds?: number;
+  longestRunSeconds?: number;
+  avgHeartRate?: number;
+  maxHeartRate?: number;
+}
+
+// Run/walk session data entry draft. Durations in minutes, distances in
+// miles — display units; converted to meters/seconds when logged.
+export interface RunData {
+  distanceMi: number | null;
+  durationMin: number | null;
+  runDistanceMi: number | null;
+  runDurationMin: number | null;
+  longestRunMin: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
 }
 
 export interface ExerciseRollup {
@@ -147,6 +175,8 @@ export interface ExerciseRollup {
   totalCount: number;
   totalDurationSeconds: number;
   avgDifficulty: number;
+  totalDistanceMeters: number;
+  avgRpe: number;
 }
 
 export interface PeriodReport {
@@ -160,6 +190,7 @@ export interface ProgressionSuggestion {
   kind: ExerciseKind;
   currentGoalCount?: number;
   currentGoalDurationSeconds?: number;
+  currentGoalDistanceMeters?: number;
   supportingSessions: number;
   recommendation: string;
 }
