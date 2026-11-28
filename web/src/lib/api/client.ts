@@ -49,6 +49,31 @@ interface RequestOptions {
   skipAuthRefresh?: boolean;
 }
 
+// --- Deploy self-heal ---
+// The server stamps responses with its build ID (webfs.BuildID via
+// -ldflags). If it differs from this page's build, a deploy happened under
+// us: re-arm the controllerchange reload (see +layout.svelte) and force a
+// service-worker update check so the page upgrades now instead of lingering
+// on the old shell.
+let buildMismatchHandled = false;
+function checkBuildStamp(res: Response) {
+  if (buildMismatchHandled) return;
+  let serverBuild: string | null = null;
+  try {
+    serverBuild = res.headers.get('X-Build-Id');
+  } catch {
+    return;
+  }
+  if (!serverBuild || serverBuild === __BUILD_ID__) return;
+  buildMismatchHandled = true;
+  try {
+    sessionStorage.removeItem(`sw-reloaded-${__BUILD_ID__}`);
+  } catch {
+    // private mode etc. — the reload guard just won't persist
+  }
+  navigator.serviceWorker?.getRegistration?.().then((r) => r?.update().catch(() => {}));
+}
+
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const init: RequestInit = {
     method: opts.method ?? 'GET',
@@ -82,6 +107,8 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     }
     throw new ApiError(res.status, body.code ?? 'UNKNOWN', body.message ?? res.statusText);
   }
+
+  checkBuildStamp(res);
 
   if (res.status === 204) {
     return undefined as T;

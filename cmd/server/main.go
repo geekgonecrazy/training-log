@@ -62,6 +62,7 @@ func main() {
 		Auth:       authCtrl,
 		Training:   trainingCtrl,
 		StaticRoot: webfs.FS(),
+		BuildID:    webfs.BuildID,
 	})
 	if err != nil {
 		logger.Error("build router", "err", err)

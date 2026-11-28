@@ -43,7 +43,8 @@ type Deps struct {
 	Keys       *auth.KeySet // ES256 signing keys (also published via JWKS)
 	Auth       *controllers.AuthController
 	Training   *controllers.TrainingController
-	StaticRoot fs.FS // expected to point at the built SvelteKit app's root (with index.html at root)
+	StaticRoot fs.FS  // expected to point at the built SvelteKit app's root (with index.html at root)
+	BuildID    string // build stamp, exposed as X-Build-Id (empty = not stamped)
 }
 
 // New builds the http.Handler.
@@ -62,8 +63,8 @@ func New(ctx context.Context, d Deps) (http.Handler, error) {
 	}
 
 	root := http.NewServeMux()
-	root.Handle("/v1/", gwMux)
-	root.Handle("/", spaHandler(d.StaticRoot, d.Logger))
+	root.Handle("/v1/", buildIdHeader(gwMux, d.BuildID))
+	root.Handle("/", spaHandler(d.StaticRoot, d.BuildID, d.Logger))
 
 	// OAuth authorization server + MCP endpoint.
 	oauth := &OAuthServer{
@@ -169,6 +170,19 @@ func userIDFromCtx(ctx context.Context) (int64, bool) {
 	return ctxUserID(ctx)
 }
 
+// buildIdHeader stamps every response with the deploy's build ID. Clients
+// compare it to their own build and self-upgrade when it differs (see
+// web/src/lib/api/client.ts).
+func buildIdHeader(next http.Handler, buildID string) http.Handler {
+	if buildID == "" {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Build-Id", buildID)
+		next.ServeHTTP(w, r)
+	})
+}
+
 // spaHandler serves the SvelteKit static build from staticFS, falling back
 // to index.html for any path not found (so client-side routes work on hard
 // reload). Paths that look like real assets (contain a dot) get a clean 404
@@ -176,7 +190,7 @@ func userIDFromCtx(ctx context.Context) (int64, bool) {
 // matters for stale service-worker registrations: a worker whose script was
 // removed would otherwise be handed index.html as its script (MIME error),
 // and script-update checks would never cleanly fail.
-func spaHandler(staticFS fs.FS, logger *slog.Logger) http.Handler {
+func spaHandler(staticFS fs.FS, buildID string, logger *slog.Logger) http.Handler {
 	if staticFS == nil {
 		return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			http.Error(w, "frontend not built; run: cd web && npm run build", http.StatusServiceUnavailable)
@@ -200,6 +214,9 @@ func spaHandler(staticFS fs.FS, logger *slog.Logger) http.Handler {
 			w.Header().Set("Cache-Control", "no-cache")
 		case strings.HasPrefix(clean, "_app/immutable/"):
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		if buildID != "" {
+			w.Header().Set("X-Build-Id", buildID)
 		}
 		if _, err := fs.Stat(staticFS, clean); err != nil {
 			if strings.Contains(clean, ".") {

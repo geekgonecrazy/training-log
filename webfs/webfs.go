@@ -13,6 +13,12 @@ import (
 //go:embed all:dist
 var rawFS embed.FS
 
+// BuildID is stamped at build time via -ldflags
+// (-X .../webfs.BuildID=<git short hash>) and exposed as the X-Build-Id
+// response header so clients (and humans with curl) can tell which build is
+// actually deployed. Empty when the binary was built without the flag.
+var BuildID string
+
 // FS returns a sub-filesystem rooted at the build output (no "dist/" prefix).
 func FS() fs.FS {
 	sub, err := fs.Sub(rawFS, "dist")
