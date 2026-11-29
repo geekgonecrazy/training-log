@@ -13,7 +13,6 @@
   let allMachines: Machine[] = [];
   let allSupplements: Supplement[] = [];
   let attachId = '';
-  let managing = false;
   let busySup = '';
   let loading = true;
 
@@ -100,19 +99,16 @@
       }}
     />
 
-    {#if linkedSupplements.length > 0 || managing || attachable.length > 0}
-      <div style="margin-top: 2rem;">
-        <div class="row" style="margin: 0 0 0.5rem;">
-          <h3 class="grow" style="margin: 0;">Supplements with this routine</h3>
-          <button class="ghost" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => (managing = !managing)}>
-            {managing ? 'Done' : 'Manage'}
-          </button>
-        </div>
-
-        {#if linkedSupplements.length === 0 && !managing}
-          <p class="muted" style="font-size: 0.85rem;">None — add pre/post-workout supplements so they show up on today's checklist.</p>
+    <div style="margin-top: 2rem;">
+      <h3 style="margin: 0 0 0.5rem;">Supplements</h3>
+      {#if linkedSupplements.length === 0 && attachable.length === 0}
+        <p class="muted" style="font-size: 0.85rem;">
+          No supplements defined yet. <a href="/supplements/new?routine={id}">Add one</a> — pre-workout and post-workout supplements show up when you run this routine.
+        </p>
+      {:else}
+        {#if linkedSupplements.length === 0}
+          <p class="muted" style="font-size: 0.85rem;">None linked yet — attach one below so it's prompted with this routine.</p>
         {/if}
-
         <div class="list" style="margin-bottom: 0.75rem;">
           {#each linkedSupplements as s (s.id)}
             <div class="card row" style="padding: 0.6rem 0.9rem;">
@@ -125,16 +121,14 @@
                   </div>
                 </div>
               </a>
-              {#if managing}
-                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" disabled={busySup === s.id} on:click={() => detachSupplement(s)}>
-                  {busySup === s.id ? '…' : 'Remove'}
-                </button>
-              {/if}
+              <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" disabled={busySup === s.id} on:click={() => detachSupplement(s)}>
+                {busySup === s.id ? '…' : 'Remove'}
+              </button>
             </div>
           {/each}
         </div>
 
-        {#if managing}
+        {#if attachable.length > 0}
           <div class="row" style="gap: 0.5rem;">
             <select bind:value={attachId} class="grow" aria-label="Attach an existing supplement">
               <option value="">— Attach an existing supplement —</option>
@@ -145,9 +139,11 @@
             <button class="primary" style="min-height: 0;" disabled={!attachId || busySup !== ''} on:click={attachSupplement}>Add</button>
             <a class="btn primary" href="/supplements/new?routine={id}">New…</a>
           </div>
+        {:else}
+          <a class="btn primary" href="/supplements/new?routine={id}">New supplement…</a>
         {/if}
-      </div>
-    {/if}
+      {/if}
+    </div>
 
     <div style="margin-top: 2rem;">
       <a class="btn primary" href="/routines/{id}/start">Start routine</a>

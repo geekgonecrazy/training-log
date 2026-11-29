@@ -90,6 +90,13 @@ export interface Routine {
   days: DayOfWeek[];
 }
 
+// An in-progress routine run joined with its routine's name — lets a client
+// discover and resume an interrupted workout.
+export interface ActiveRoutineRun {
+  run: RoutineRun;
+  routineName: string;
+}
+
 export interface RoutineRun {
   id: string;
   routineId: string;

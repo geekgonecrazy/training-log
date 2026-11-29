@@ -395,6 +395,19 @@
     if (prev !== -1) presentCursor(prev);
   }
 
+  // Leave the runner WITHOUT ending the run — the checkpoint on the server
+  // keeps it resumable from the home page's active-run card.
+  function leaveRun() {
+    runEnded = true;
+    if (cpTimer) { clearTimeout(cpTimer); cpTimer = null; }
+    goto('/');
+  }
+
+  async function endRunFromHeader() {
+    if (!confirm('End this routine run? Logged sets stay, but the run can\'t be resumed.')) return;
+    await endRun();
+  }
+
   async function endRun() {
     runEnded = true;
     if (cpTimer) { clearTimeout(cpTimer); cpTimer = null; }
@@ -456,12 +469,15 @@
     <button class="primary big" on:click={endRun}>Finish</button>
   {:else if currentEx && current && currentItemState}
     <div class="run-header">
-      <span class="muted tabular">{cursor + 1} / {routine?.items.length}</span>
+      <button class="ghost icon" on:click={leaveRun} aria-label="Back — run stays active" title="Back — run stays active">
+        <Icon name="chevron-left" size={20} />
+      </button>
+      <span class="muted tabular" style="margin-left: 0.25rem;">{cursor + 1} / {routine?.items.length}</span>
       {#if mode === 'alternating'}
         <span class="badge accent" style="margin-left: 0.5rem;">Circuit</span>
       {/if}
       <div class="grow"></div>
-      <button class="ghost icon" on:click={endRun} aria-label="End routine">
+      <button class="ghost icon" on:click={endRunFromHeader} aria-label="End routine" title="End routine" style="color: var(--bad);">
         <Icon name="logout" size={20} />
       </button>
     </div>

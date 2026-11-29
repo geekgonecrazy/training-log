@@ -17,6 +17,7 @@ import type {
   Supplement,
   SupplementIntake,
   SupplementTiming,
+  ActiveRoutineRun,
   Difficulty,
   User
 } from './types';
@@ -112,7 +113,8 @@ export const routines = {
       body: { runId, checkpoint }
     }),
   endRun: (runId: string, overallRpe?: number) =>
-    api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId, overallRpe } })
+    api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId, overallRpe } }),
+  activeRuns: () => api<{ runs?: ActiveRoutineRun[] }>('/v1/routine-runs/active')
 };
 
 // --- Supplements ---

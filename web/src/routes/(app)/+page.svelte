@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
   import { exercises as exercisesApi, routines as routinesApi, supplements as supplementsApi } from '$lib/api/endpoints';
-  import type { Exercise, Routine, Supplement, SupplementIntake, IntakeStatus } from '$lib/api/types';
+  import type { Exercise, Routine, Supplement, SupplementIntake, IntakeStatus, ActiveRoutineRun } from '$lib/api/types';
   import { setupOfflineFlush, flushOfflineQueue, pendingWrites } from '$lib/api/offline';
   import { authStore } from '$lib/stores/auth';
   import { exerciseGoalSummary, kindIcon, routineDaysSummary, todayDay, dayIndex, timingLabel } from '$lib/util/format';
@@ -10,6 +10,7 @@
   let exs: Exercise[] = [];
   let rts: Routine[] = [];
   let sups: Supplement[] = [];
+  let activeRuns: ActiveRoutineRun[] = [];
   // Today's intake state per supplement id (latest intake wins).
   let intakeState: Map<string, IntakeStatus> = new Map();
   let pending = 0;
@@ -24,16 +25,17 @@
     dayStart.setHours(0, 0, 0, 0);
     const dayEnd = new Date(dayStart);
     dayEnd.setDate(dayStart.getDate() + 1);
-    const [a, b, s, i] = await Promise.all([
+    const [a, b, s, i, ar] = await Promise.all([
       exercisesApi.list(),
       routinesApi.list(),
       supplementsApi.list(),
-      supplementsApi.listIntakes({ from: dayStart.toISOString(), to: dayEnd.toISOString(), limit: 100 })
+      supplementsApi.listIntakes({ from: dayStart.toISOString(), to: dayEnd.toISOString(), limit: 100 }),
+      routinesApi.activeRuns().catch(() => ({ runs: [] }))
     ]);
     exs = a.exercises ?? [];
     rts = b.routines ?? [];
     sups = s.supplements ?? [];
-    sups = s.supplements ?? [];
+    activeRuns = ar.runs ?? [];
     rebuildIntakeState(i.intakes ?? []);
     pending = await pendingWrites();
     if (pending > 0 && navigator.onLine) flushOfflineQueue();
@@ -77,6 +79,29 @@
   }
 
   $: firstName = $authStore.user?.name?.split(' ')[0] ?? '';
+
+  // --- Active routine run (jump back in) ---
+  $: activeRun = activeRuns[0] ?? null;
+  // What's next: the checkpoint's cursor → routine item → exercise; the
+  // checkpoint's per-item counts give the set number.
+  $: activeRunNext = (() => {
+    const ar = activeRun;
+    if (!ar?.run?.checkpoint || !ar.run.routineId) return null;
+    const rt = rts.find((r) => r.id === ar.run.routineId);
+    const cp = ar.run.checkpoint;
+    const item = rt?.items[cp.cursor];
+    const ex = item ? exs.find((e) => e.id === item.exerciseId) : null;
+    const state = cp.items?.[cp.cursor];
+    const setIdx = state ? state.setsDone + 1 : 1;
+    const setTot = state?.totalSets ?? 1;
+    return { name: ex?.name ?? 'Next exercise', setIdx, setTot };
+  })();
+
+  async function endActiveRun(ar: ActiveRoutineRun) {
+    if (!confirm(`End ${ar.routineName} without finishing? Progress so far stays logged.`)) return;
+    await routinesApi.endRun(ar.run.id).catch(() => {});
+    activeRuns = activeRuns.filter((r) => r.run.id !== ar.run.id);
+  }
 
   // --- Today's supplements ---
   // Routine-linked supplements ride their routine's schedule; independent
@@ -126,6 +151,27 @@
         <strong>{pending}</strong> session{pending === 1 ? '' : 's'} waiting to sync
         <div class="muted" style="font-size: 0.85rem;">Will upload when you're back online.</div>
       </div>
+    </div>
+  {/if}
+
+  {#if !loading && activeRun}
+    <div class="card row" style="margin-bottom: 1rem; border-color: rgba(0, 210, 168, 0.35); background: rgba(0, 210, 168, 0.06);">
+      <span class="icon-circle" style="color: var(--accent); background: rgba(0, 210, 168, 0.1); border-color: rgba(0, 210, 168, 0.3);">
+        <Icon name="play" size={18} />
+      </span>
+      <a class="row grow" href="/run/{activeRun.run.id}?routineId={activeRun.run.routineId}" style="text-decoration: none; color: inherit;">
+        <div class="grow">
+          <strong>{activeRun.routineName}</strong>
+          <div class="muted tabular" style="font-size: 0.85rem;">
+            {activeRunNext
+              ? `Up next: ${activeRunNext.name} · set ${activeRunNext.setIdx} of ${activeRunNext.setTot}`
+              : 'In progress — jump back in'}
+          </div>
+        </div>
+      </a>
+      <button class="ghost icon" on:click={() => endActiveRun(activeRun)} aria-label="End run" title="End run">
+        <Icon name="logout" size={18} />
+      </button>
     </div>
   {/if}
 
