@@ -633,28 +633,6 @@
         ]
       }
     },
-    "/v1/progression-suggestions": {
-      "get": {
-        "operationId": "TrainingService_ListProgressionSuggestions",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/v1ListProgressionSuggestionsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "TrainingService"
-        ]
-      }
-    },
     "/v1/reports/monthly": {
       "get": {
         "operationId": "TrainingService_GetMonthlyReport",
@@ -2197,18 +2175,6 @@
         }
       }
     },
-    "v1ListProgressionSuggestionsResponse": {
-      "type": "object",
-      "properties": {
-        "suggestions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v1ProgressionSuggestion"
-          }
-        }
-      }
-    },
     "v1ListRoutinesResponse": {
       "type": "object",
       "properties": {
@@ -2442,44 +2408,6 @@
             "$ref": "#/definitions/v1SupplementRollup"
           },
           "description": "Supplement adherence over the same period."
-        }
-      }
-    },
-    "v1ProgressionSuggestion": {
-      "type": "object",
-      "properties": {
-        "exerciseId": {
-          "type": "string",
-          "format": "int64"
-        },
-        "exerciseName": {
-          "type": "string"
-        },
-        "kind": {
-          "$ref": "#/definitions/v1ExerciseKind"
-        },
-        "currentGoalCount": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The current goal that should be considered for a bump."
-        },
-        "currentGoalDurationSeconds": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "supportingSessions": {
-          "type": "integer",
-          "format": "int32",
-          "description": "The number of recent sessions that met the threshold."
-        },
-        "recommendation": {
-          "type": "string",
-          "description": "Recommendation, e.g. \"+2 reps\" or \"+5s\". Free-text for UI."
-        },
-        "currentGoalDistanceMeters": {
-          "type": "integer",
-          "format": "int32",
-          "description": "For RUN exercises: the current distance goal in meters."
         }
       }
     },

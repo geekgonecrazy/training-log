@@ -87,7 +87,6 @@ func RegisterTrainingServiceMCPTools(server *mcp.Server, svc TrainingServiceServ
 	deleteSessionTool(server, svc, opts, schemas)
 	weeklyReportTool(server, svc, opts, schemas)
 	monthlyReportTool(server, svc, opts, schemas)
-	progressionSuggestionsTool(server, svc, opts, schemas)
 	listSupplementsTool(server, svc, opts, schemas)
 	getSupplementTool(server, svc, opts, schemas)
 	createSupplementTool(server, svc, opts, schemas)
@@ -1425,43 +1424,6 @@ func monthlyReportTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPT
 		InputSchema: monthlyReportSchema,
 	}, handler)
 	schemas["monthly_report"] = monthlyReportSchema
-}
-
-// progressionSuggestionsSchema is the input schema for the progression_suggestions tool, generated from the
-// traininglog.v1.ListProgressionSuggestionsRequest message.
-var progressionSuggestionsSchema = map[string]any{
-	"additionalProperties": false,
-	"properties":           map[string]any{},
-	"type":                 "object",
-}
-
-// progressionSuggestionsTool registers the progression_suggestions tool backed by TrainingService.ListProgressionSuggestions.
-func progressionSuggestionsTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
-	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-		if opts != nil && opts.Scoper != nil {
-			if err := opts.Scoper(ctx, "read"); err != nil {
-				return errorResult(err.Error()), nil
-			}
-		}
-		resp, err := svc.ListProgressionSuggestions(ctx, &ListProgressionSuggestionsRequest{})
-		if err != nil {
-			return errorResult(err.Error()), nil
-		}
-		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
-		if err != nil {
-			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
-		}
-		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
-	}
-	if opts != nil && opts.Interceptor != nil {
-		handler = opts.Interceptor("progression_suggestions", handler)
-	}
-	server.AddTool(&mcp.Tool{
-		Name:        "progression_suggestions",
-		Description: "Exercises whose recent performance suggests a goal bump.",
-		InputSchema: progressionSuggestionsSchema,
-	}, handler)
-	schemas["progression_suggestions"] = progressionSuggestionsSchema
 }
 
 // listSupplementsSchema is the input schema for the list_supplements tool, generated from the

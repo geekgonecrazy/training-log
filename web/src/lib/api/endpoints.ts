@@ -223,13 +223,11 @@ export const sessions = {
   remove: (id: string) => api<{}>(`/v1/sessions/${id}`, { method: 'DELETE' })
 };
 
-// --- Reports + progression ---
+// --- Reports ---
 
 export const reports = {
   weekly: (week?: string) =>
     api<{ report: PeriodReport }>(`/v1/reports/weekly${week ? `?week=${encodeURIComponent(week)}` : ''}`),
   monthly: (month?: string) =>
-    api<{ report: PeriodReport }>(`/v1/reports/monthly${month ? `?month=${encodeURIComponent(month)}` : ''}`),
-  progression: () =>
-    api<{ suggestions?: ProgressionSuggestion[] }>('/v1/progression-suggestions')
+    api<{ report: PeriodReport }>(`/v1/reports/monthly${month ? `?month=${encodeURIComponent(month)}` : ''}`)
 };

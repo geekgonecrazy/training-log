@@ -51,23 +51,3 @@ message GetMonthlyReportRequest {
   string month = 1;
 }
 message GetMonthlyReportResponse { PeriodReport report = 1; }
-
-message ProgressionSuggestion {
-  int64 exercise_id = 1;
-  string exercise_name = 2;
-  ExerciseKind kind = 3;
-  // The current goal that should be considered for a bump.
-  optional int32 current_goal_count = 4;
-  optional int32 current_goal_duration_seconds = 5;
-  // The number of recent sessions that met the threshold.
-  int32 supporting_sessions = 6;
-  // Recommendation, e.g. "+2 reps" or "+5s". Free-text for UI.
-  string recommendation = 7;
-  // For RUN exercises: the current distance goal in meters.
-  optional int32 current_goal_distance_meters = 8;
-}
-
-message ListProgressionSuggestionsRequest {}
-message ListProgressionSuggestionsResponse {
-  repeated ProgressionSuggestion suggestions = 1;
-}

@@ -1,15 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
-  import { exercises as exercisesApi, routines as routinesApi, reports as reportsApi, supplements as supplementsApi } from '$lib/api/endpoints';
-  import type { Exercise, Routine, ProgressionSuggestion, Supplement, SupplementIntake, IntakeStatus } from '$lib/api/types';
+  import { exercises as exercisesApi, routines as routinesApi, supplements as supplementsApi } from '$lib/api/endpoints';
+  import type { Exercise, Routine, Supplement, SupplementIntake, IntakeStatus } from '$lib/api/types';
   import { setupOfflineFlush, flushOfflineQueue, pendingWrites } from '$lib/api/offline';
   import { authStore } from '$lib/stores/auth';
   import { exerciseGoalSummary, kindIcon, routineDaysSummary, todayDay, dayIndex, timingLabel } from '$lib/util/format';
 
   let exs: Exercise[] = [];
   let rts: Routine[] = [];
-  let suggestions: ProgressionSuggestion[] = [];
   let sups: Supplement[] = [];
   // Today's intake state per supplement id (latest intake wins).
   let intakeState: Map<string, IntakeStatus> = new Map();
@@ -25,16 +24,15 @@
     dayStart.setHours(0, 0, 0, 0);
     const dayEnd = new Date(dayStart);
     dayEnd.setDate(dayStart.getDate() + 1);
-    const [a, b, c, s, i] = await Promise.all([
+    const [a, b, s, i] = await Promise.all([
       exercisesApi.list(),
       routinesApi.list(),
-      reportsApi.progression(),
       supplementsApi.list(),
       supplementsApi.listIntakes({ from: dayStart.toISOString(), to: dayEnd.toISOString(), limit: 100 })
     ]);
     exs = a.exercises ?? [];
     rts = b.routines ?? [];
-    suggestions = c.suggestions ?? [];
+    sups = s.supplements ?? [];
     sups = s.supplements ?? [];
     rebuildIntakeState(i.intakes ?? []);
     pending = await pendingWrites();
@@ -166,25 +164,6 @@
           {/each}
         </div>
       {/if}
-    </div>
-  {/if}
-
-  {#if suggestions.length > 0}
-    <div class="card" style="margin-bottom: 1rem;">
-      <div class="row" style="margin-bottom: 0.75rem;">
-        <span class="icon-circle"><Icon name="sparkle" size={20} /></span>
-        <h3 class="grow">Ready to bump it up?</h3>
-      </div>
-      <div class="list">
-        {#each suggestions as s}
-          <div class="row">
-            <div class="grow">
-              <strong>{s.exerciseName}</strong>
-              <div class="muted" style="font-size: 0.85rem;">{s.recommendation}</div>
-            </div>
-          </div>
-        {/each}
-      </div>
     </div>
   {/if}
 

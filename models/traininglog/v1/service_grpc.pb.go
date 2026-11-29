@@ -469,40 +469,39 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	TrainingService_ListMachines_FullMethodName               = "/traininglog.v1.TrainingService/ListMachines"
-	TrainingService_GetMachine_FullMethodName                 = "/traininglog.v1.TrainingService/GetMachine"
-	TrainingService_CreateMachine_FullMethodName              = "/traininglog.v1.TrainingService/CreateMachine"
-	TrainingService_UpdateMachine_FullMethodName              = "/traininglog.v1.TrainingService/UpdateMachine"
-	TrainingService_DeleteMachine_FullMethodName              = "/traininglog.v1.TrainingService/DeleteMachine"
-	TrainingService_ListExercises_FullMethodName              = "/traininglog.v1.TrainingService/ListExercises"
-	TrainingService_GetExercise_FullMethodName                = "/traininglog.v1.TrainingService/GetExercise"
-	TrainingService_CreateExercise_FullMethodName             = "/traininglog.v1.TrainingService/CreateExercise"
-	TrainingService_UpdateExercise_FullMethodName             = "/traininglog.v1.TrainingService/UpdateExercise"
-	TrainingService_ArchiveExercise_FullMethodName            = "/traininglog.v1.TrainingService/ArchiveExercise"
-	TrainingService_ListRoutines_FullMethodName               = "/traininglog.v1.TrainingService/ListRoutines"
-	TrainingService_GetRoutine_FullMethodName                 = "/traininglog.v1.TrainingService/GetRoutine"
-	TrainingService_CreateRoutine_FullMethodName              = "/traininglog.v1.TrainingService/CreateRoutine"
-	TrainingService_UpdateRoutine_FullMethodName              = "/traininglog.v1.TrainingService/UpdateRoutine"
-	TrainingService_ArchiveRoutine_FullMethodName             = "/traininglog.v1.TrainingService/ArchiveRoutine"
-	TrainingService_StartRoutine_FullMethodName               = "/traininglog.v1.TrainingService/StartRoutine"
-	TrainingService_EndRoutineRun_FullMethodName              = "/traininglog.v1.TrainingService/EndRoutineRun"
-	TrainingService_GetRoutineRun_FullMethodName              = "/traininglog.v1.TrainingService/GetRoutineRun"
-	TrainingService_CheckpointRun_FullMethodName              = "/traininglog.v1.TrainingService/CheckpointRun"
-	TrainingService_ListActiveRuns_FullMethodName             = "/traininglog.v1.TrainingService/ListActiveRuns"
-	TrainingService_LogSession_FullMethodName                 = "/traininglog.v1.TrainingService/LogSession"
-	TrainingService_ListSessions_FullMethodName               = "/traininglog.v1.TrainingService/ListSessions"
-	TrainingService_UpdateSession_FullMethodName              = "/traininglog.v1.TrainingService/UpdateSession"
-	TrainingService_DeleteSession_FullMethodName              = "/traininglog.v1.TrainingService/DeleteSession"
-	TrainingService_GetWeeklyReport_FullMethodName            = "/traininglog.v1.TrainingService/GetWeeklyReport"
-	TrainingService_GetMonthlyReport_FullMethodName           = "/traininglog.v1.TrainingService/GetMonthlyReport"
-	TrainingService_ListProgressionSuggestions_FullMethodName = "/traininglog.v1.TrainingService/ListProgressionSuggestions"
-	TrainingService_ListSupplements_FullMethodName            = "/traininglog.v1.TrainingService/ListSupplements"
-	TrainingService_GetSupplement_FullMethodName              = "/traininglog.v1.TrainingService/GetSupplement"
-	TrainingService_CreateSupplement_FullMethodName           = "/traininglog.v1.TrainingService/CreateSupplement"
-	TrainingService_UpdateSupplement_FullMethodName           = "/traininglog.v1.TrainingService/UpdateSupplement"
-	TrainingService_ArchiveSupplement_FullMethodName          = "/traininglog.v1.TrainingService/ArchiveSupplement"
-	TrainingService_LogSupplementIntake_FullMethodName        = "/traininglog.v1.TrainingService/LogSupplementIntake"
-	TrainingService_ListSupplementIntakes_FullMethodName      = "/traininglog.v1.TrainingService/ListSupplementIntakes"
+	TrainingService_ListMachines_FullMethodName          = "/traininglog.v1.TrainingService/ListMachines"
+	TrainingService_GetMachine_FullMethodName            = "/traininglog.v1.TrainingService/GetMachine"
+	TrainingService_CreateMachine_FullMethodName         = "/traininglog.v1.TrainingService/CreateMachine"
+	TrainingService_UpdateMachine_FullMethodName         = "/traininglog.v1.TrainingService/UpdateMachine"
+	TrainingService_DeleteMachine_FullMethodName         = "/traininglog.v1.TrainingService/DeleteMachine"
+	TrainingService_ListExercises_FullMethodName         = "/traininglog.v1.TrainingService/ListExercises"
+	TrainingService_GetExercise_FullMethodName           = "/traininglog.v1.TrainingService/GetExercise"
+	TrainingService_CreateExercise_FullMethodName        = "/traininglog.v1.TrainingService/CreateExercise"
+	TrainingService_UpdateExercise_FullMethodName        = "/traininglog.v1.TrainingService/UpdateExercise"
+	TrainingService_ArchiveExercise_FullMethodName       = "/traininglog.v1.TrainingService/ArchiveExercise"
+	TrainingService_ListRoutines_FullMethodName          = "/traininglog.v1.TrainingService/ListRoutines"
+	TrainingService_GetRoutine_FullMethodName            = "/traininglog.v1.TrainingService/GetRoutine"
+	TrainingService_CreateRoutine_FullMethodName         = "/traininglog.v1.TrainingService/CreateRoutine"
+	TrainingService_UpdateRoutine_FullMethodName         = "/traininglog.v1.TrainingService/UpdateRoutine"
+	TrainingService_ArchiveRoutine_FullMethodName        = "/traininglog.v1.TrainingService/ArchiveRoutine"
+	TrainingService_StartRoutine_FullMethodName          = "/traininglog.v1.TrainingService/StartRoutine"
+	TrainingService_EndRoutineRun_FullMethodName         = "/traininglog.v1.TrainingService/EndRoutineRun"
+	TrainingService_GetRoutineRun_FullMethodName         = "/traininglog.v1.TrainingService/GetRoutineRun"
+	TrainingService_CheckpointRun_FullMethodName         = "/traininglog.v1.TrainingService/CheckpointRun"
+	TrainingService_ListActiveRuns_FullMethodName        = "/traininglog.v1.TrainingService/ListActiveRuns"
+	TrainingService_LogSession_FullMethodName            = "/traininglog.v1.TrainingService/LogSession"
+	TrainingService_ListSessions_FullMethodName          = "/traininglog.v1.TrainingService/ListSessions"
+	TrainingService_UpdateSession_FullMethodName         = "/traininglog.v1.TrainingService/UpdateSession"
+	TrainingService_DeleteSession_FullMethodName         = "/traininglog.v1.TrainingService/DeleteSession"
+	TrainingService_GetWeeklyReport_FullMethodName       = "/traininglog.v1.TrainingService/GetWeeklyReport"
+	TrainingService_GetMonthlyReport_FullMethodName      = "/traininglog.v1.TrainingService/GetMonthlyReport"
+	TrainingService_ListSupplements_FullMethodName       = "/traininglog.v1.TrainingService/ListSupplements"
+	TrainingService_GetSupplement_FullMethodName         = "/traininglog.v1.TrainingService/GetSupplement"
+	TrainingService_CreateSupplement_FullMethodName      = "/traininglog.v1.TrainingService/CreateSupplement"
+	TrainingService_UpdateSupplement_FullMethodName      = "/traininglog.v1.TrainingService/UpdateSupplement"
+	TrainingService_ArchiveSupplement_FullMethodName     = "/traininglog.v1.TrainingService/ArchiveSupplement"
+	TrainingService_LogSupplementIntake_FullMethodName   = "/traininglog.v1.TrainingService/LogSupplementIntake"
+	TrainingService_ListSupplementIntakes_FullMethodName = "/traininglog.v1.TrainingService/ListSupplementIntakes"
 )
 
 // TrainingServiceClient is the client API for TrainingService service.
@@ -544,7 +543,6 @@ type TrainingServiceClient interface {
 	// Reports + progression
 	GetWeeklyReport(ctx context.Context, in *GetWeeklyReportRequest, opts ...grpc.CallOption) (*GetWeeklyReportResponse, error)
 	GetMonthlyReport(ctx context.Context, in *GetMonthlyReportRequest, opts ...grpc.CallOption) (*GetMonthlyReportResponse, error)
-	ListProgressionSuggestions(ctx context.Context, in *ListProgressionSuggestionsRequest, opts ...grpc.CallOption) (*ListProgressionSuggestionsResponse, error)
 	// Supplements
 	ListSupplements(ctx context.Context, in *ListSupplementsRequest, opts ...grpc.CallOption) (*ListSupplementsResponse, error)
 	GetSupplement(ctx context.Context, in *GetSupplementRequest, opts ...grpc.CallOption) (*GetSupplementResponse, error)
@@ -823,16 +821,6 @@ func (c *trainingServiceClient) GetMonthlyReport(ctx context.Context, in *GetMon
 	return out, nil
 }
 
-func (c *trainingServiceClient) ListProgressionSuggestions(ctx context.Context, in *ListProgressionSuggestionsRequest, opts ...grpc.CallOption) (*ListProgressionSuggestionsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListProgressionSuggestionsResponse)
-	err := c.cc.Invoke(ctx, TrainingService_ListProgressionSuggestions_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *trainingServiceClient) ListSupplements(ctx context.Context, in *ListSupplementsRequest, opts ...grpc.CallOption) (*ListSupplementsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListSupplementsResponse)
@@ -942,7 +930,6 @@ type TrainingServiceServer interface {
 	// Reports + progression
 	GetWeeklyReport(context.Context, *GetWeeklyReportRequest) (*GetWeeklyReportResponse, error)
 	GetMonthlyReport(context.Context, *GetMonthlyReportRequest) (*GetMonthlyReportResponse, error)
-	ListProgressionSuggestions(context.Context, *ListProgressionSuggestionsRequest) (*ListProgressionSuggestionsResponse, error)
 	// Supplements
 	ListSupplements(context.Context, *ListSupplementsRequest) (*ListSupplementsResponse, error)
 	GetSupplement(context.Context, *GetSupplementRequest) (*GetSupplementResponse, error)
@@ -1037,9 +1024,6 @@ func (UnimplementedTrainingServiceServer) GetWeeklyReport(context.Context, *GetW
 }
 func (UnimplementedTrainingServiceServer) GetMonthlyReport(context.Context, *GetMonthlyReportRequest) (*GetMonthlyReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMonthlyReport not implemented")
-}
-func (UnimplementedTrainingServiceServer) ListProgressionSuggestions(context.Context, *ListProgressionSuggestionsRequest) (*ListProgressionSuggestionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListProgressionSuggestions not implemented")
 }
 func (UnimplementedTrainingServiceServer) ListSupplements(context.Context, *ListSupplementsRequest) (*ListSupplementsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSupplements not implemented")
@@ -1550,24 +1534,6 @@ func _TrainingService_GetMonthlyReport_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TrainingService_ListProgressionSuggestions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListProgressionSuggestionsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TrainingServiceServer).ListProgressionSuggestions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TrainingService_ListProgressionSuggestions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TrainingServiceServer).ListProgressionSuggestions(ctx, req.(*ListProgressionSuggestionsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _TrainingService_ListSupplements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListSupplementsRequest)
 	if err := dec(in); err != nil {
@@ -1804,10 +1770,6 @@ var TrainingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetMonthlyReport",
 			Handler:    _TrainingService_GetMonthlyReport_Handler,
-		},
-		{
-			MethodName: "ListProgressionSuggestions",
-			Handler:    _TrainingService_ListProgressionSuggestions_Handler,
 		},
 		{
 			MethodName: "ListSupplements",

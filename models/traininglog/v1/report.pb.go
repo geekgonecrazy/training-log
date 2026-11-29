@@ -401,190 +401,6 @@ func (x *GetMonthlyReportResponse) GetReport() *PeriodReport {
 	return nil
 }
 
-type ProgressionSuggestion struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	ExerciseId   int64                  `protobuf:"varint,1,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
-	ExerciseName string                 `protobuf:"bytes,2,opt,name=exercise_name,json=exerciseName,proto3" json:"exercise_name,omitempty"`
-	Kind         ExerciseKind           `protobuf:"varint,3,opt,name=kind,proto3,enum=traininglog.v1.ExerciseKind" json:"kind,omitempty"`
-	// The current goal that should be considered for a bump.
-	CurrentGoalCount           *int32 `protobuf:"varint,4,opt,name=current_goal_count,json=currentGoalCount,proto3,oneof" json:"current_goal_count,omitempty"`
-	CurrentGoalDurationSeconds *int32 `protobuf:"varint,5,opt,name=current_goal_duration_seconds,json=currentGoalDurationSeconds,proto3,oneof" json:"current_goal_duration_seconds,omitempty"`
-	// The number of recent sessions that met the threshold.
-	SupportingSessions int32 `protobuf:"varint,6,opt,name=supporting_sessions,json=supportingSessions,proto3" json:"supporting_sessions,omitempty"`
-	// Recommendation, e.g. "+2 reps" or "+5s". Free-text for UI.
-	Recommendation string `protobuf:"bytes,7,opt,name=recommendation,proto3" json:"recommendation,omitempty"`
-	// For RUN exercises: the current distance goal in meters.
-	CurrentGoalDistanceMeters *int32 `protobuf:"varint,8,opt,name=current_goal_distance_meters,json=currentGoalDistanceMeters,proto3,oneof" json:"current_goal_distance_meters,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
-}
-
-func (x *ProgressionSuggestion) Reset() {
-	*x = ProgressionSuggestion{}
-	mi := &file_traininglog_v1_report_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ProgressionSuggestion) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ProgressionSuggestion) ProtoMessage() {}
-
-func (x *ProgressionSuggestion) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_report_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ProgressionSuggestion.ProtoReflect.Descriptor instead.
-func (*ProgressionSuggestion) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_report_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *ProgressionSuggestion) GetExerciseId() int64 {
-	if x != nil {
-		return x.ExerciseId
-	}
-	return 0
-}
-
-func (x *ProgressionSuggestion) GetExerciseName() string {
-	if x != nil {
-		return x.ExerciseName
-	}
-	return ""
-}
-
-func (x *ProgressionSuggestion) GetKind() ExerciseKind {
-	if x != nil {
-		return x.Kind
-	}
-	return ExerciseKind_EXERCISE_KIND_UNSPECIFIED
-}
-
-func (x *ProgressionSuggestion) GetCurrentGoalCount() int32 {
-	if x != nil && x.CurrentGoalCount != nil {
-		return *x.CurrentGoalCount
-	}
-	return 0
-}
-
-func (x *ProgressionSuggestion) GetCurrentGoalDurationSeconds() int32 {
-	if x != nil && x.CurrentGoalDurationSeconds != nil {
-		return *x.CurrentGoalDurationSeconds
-	}
-	return 0
-}
-
-func (x *ProgressionSuggestion) GetSupportingSessions() int32 {
-	if x != nil {
-		return x.SupportingSessions
-	}
-	return 0
-}
-
-func (x *ProgressionSuggestion) GetRecommendation() string {
-	if x != nil {
-		return x.Recommendation
-	}
-	return ""
-}
-
-func (x *ProgressionSuggestion) GetCurrentGoalDistanceMeters() int32 {
-	if x != nil && x.CurrentGoalDistanceMeters != nil {
-		return *x.CurrentGoalDistanceMeters
-	}
-	return 0
-}
-
-type ListProgressionSuggestionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListProgressionSuggestionsRequest) Reset() {
-	*x = ListProgressionSuggestionsRequest{}
-	mi := &file_traininglog_v1_report_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListProgressionSuggestionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListProgressionSuggestionsRequest) ProtoMessage() {}
-
-func (x *ListProgressionSuggestionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_report_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListProgressionSuggestionsRequest.ProtoReflect.Descriptor instead.
-func (*ListProgressionSuggestionsRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_report_proto_rawDescGZIP(), []int{7}
-}
-
-type ListProgressionSuggestionsResponse struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Suggestions   []*ProgressionSuggestion `protobuf:"bytes,1,rep,name=suggestions,proto3" json:"suggestions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListProgressionSuggestionsResponse) Reset() {
-	*x = ListProgressionSuggestionsResponse{}
-	mi := &file_traininglog_v1_report_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListProgressionSuggestionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListProgressionSuggestionsResponse) ProtoMessage() {}
-
-func (x *ListProgressionSuggestionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_report_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListProgressionSuggestionsResponse.ProtoReflect.Descriptor instead.
-func (*ListProgressionSuggestionsResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_report_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *ListProgressionSuggestionsResponse) GetSuggestions() []*ProgressionSuggestion {
-	if x != nil {
-		return x.Suggestions
-	}
-	return nil
-}
-
 var File_traininglog_v1_report_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_report_proto_rawDesc = "" +
@@ -617,23 +433,7 @@ const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\x17GetMonthlyReportRequest\x12\x14\n" +
 	"\x05month\x18\x01 \x01(\tR\x05month\"P\n" +
 	"\x18GetMonthlyReportResponse\x124\n" +
-	"\x06report\x18\x01 \x01(\v2\x1c.traininglog.v1.PeriodReportR\x06report\"\x83\x04\n" +
-	"\x15ProgressionSuggestion\x12\x1f\n" +
-	"\vexercise_id\x18\x01 \x01(\x03R\n" +
-	"exerciseId\x12#\n" +
-	"\rexercise_name\x18\x02 \x01(\tR\fexerciseName\x120\n" +
-	"\x04kind\x18\x03 \x01(\x0e2\x1c.traininglog.v1.ExerciseKindR\x04kind\x121\n" +
-	"\x12current_goal_count\x18\x04 \x01(\x05H\x00R\x10currentGoalCount\x88\x01\x01\x12F\n" +
-	"\x1dcurrent_goal_duration_seconds\x18\x05 \x01(\x05H\x01R\x1acurrentGoalDurationSeconds\x88\x01\x01\x12/\n" +
-	"\x13supporting_sessions\x18\x06 \x01(\x05R\x12supportingSessions\x12&\n" +
-	"\x0erecommendation\x18\a \x01(\tR\x0erecommendation\x12D\n" +
-	"\x1ccurrent_goal_distance_meters\x18\b \x01(\x05H\x02R\x19currentGoalDistanceMeters\x88\x01\x01B\x15\n" +
-	"\x13_current_goal_countB \n" +
-	"\x1e_current_goal_duration_secondsB\x1f\n" +
-	"\x1d_current_goal_distance_meters\"#\n" +
-	"!ListProgressionSuggestionsRequest\"m\n" +
-	"\"ListProgressionSuggestionsResponse\x12G\n" +
-	"\vsuggestions\x18\x01 \x03(\v2%.traininglog.v1.ProgressionSuggestionR\vsuggestionsB\xc5\x01\n" +
+	"\x06report\x18\x01 \x01(\v2\x1c.traininglog.v1.PeriodReportR\x06reportB\xc5\x01\n" +
 	"\x12com.traininglog.v1B\vReportProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var (
@@ -648,33 +448,28 @@ func file_traininglog_v1_report_proto_rawDescGZIP() []byte {
 	return file_traininglog_v1_report_proto_rawDescData
 }
 
-var file_traininglog_v1_report_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_traininglog_v1_report_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_traininglog_v1_report_proto_goTypes = []any{
-	(*ExerciseRollup)(nil),                     // 0: traininglog.v1.ExerciseRollup
-	(*PeriodReport)(nil),                       // 1: traininglog.v1.PeriodReport
-	(*GetWeeklyReportRequest)(nil),             // 2: traininglog.v1.GetWeeklyReportRequest
-	(*GetWeeklyReportResponse)(nil),            // 3: traininglog.v1.GetWeeklyReportResponse
-	(*GetMonthlyReportRequest)(nil),            // 4: traininglog.v1.GetMonthlyReportRequest
-	(*GetMonthlyReportResponse)(nil),           // 5: traininglog.v1.GetMonthlyReportResponse
-	(*ProgressionSuggestion)(nil),              // 6: traininglog.v1.ProgressionSuggestion
-	(*ListProgressionSuggestionsRequest)(nil),  // 7: traininglog.v1.ListProgressionSuggestionsRequest
-	(*ListProgressionSuggestionsResponse)(nil), // 8: traininglog.v1.ListProgressionSuggestionsResponse
-	(ExerciseKind)(0),                          // 9: traininglog.v1.ExerciseKind
-	(*SupplementRollup)(nil),                   // 10: traininglog.v1.SupplementRollup
+	(*ExerciseRollup)(nil),           // 0: traininglog.v1.ExerciseRollup
+	(*PeriodReport)(nil),             // 1: traininglog.v1.PeriodReport
+	(*GetWeeklyReportRequest)(nil),   // 2: traininglog.v1.GetWeeklyReportRequest
+	(*GetWeeklyReportResponse)(nil),  // 3: traininglog.v1.GetWeeklyReportResponse
+	(*GetMonthlyReportRequest)(nil),  // 4: traininglog.v1.GetMonthlyReportRequest
+	(*GetMonthlyReportResponse)(nil), // 5: traininglog.v1.GetMonthlyReportResponse
+	(ExerciseKind)(0),                // 6: traininglog.v1.ExerciseKind
+	(*SupplementRollup)(nil),         // 7: traininglog.v1.SupplementRollup
 }
 var file_traininglog_v1_report_proto_depIdxs = []int32{
-	9,  // 0: traininglog.v1.ExerciseRollup.kind:type_name -> traininglog.v1.ExerciseKind
-	0,  // 1: traininglog.v1.PeriodReport.rollups:type_name -> traininglog.v1.ExerciseRollup
-	10, // 2: traininglog.v1.PeriodReport.supplement_rollups:type_name -> traininglog.v1.SupplementRollup
-	1,  // 3: traininglog.v1.GetWeeklyReportResponse.report:type_name -> traininglog.v1.PeriodReport
-	1,  // 4: traininglog.v1.GetMonthlyReportResponse.report:type_name -> traininglog.v1.PeriodReport
-	9,  // 5: traininglog.v1.ProgressionSuggestion.kind:type_name -> traininglog.v1.ExerciseKind
-	6,  // 6: traininglog.v1.ListProgressionSuggestionsResponse.suggestions:type_name -> traininglog.v1.ProgressionSuggestion
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	6, // 0: traininglog.v1.ExerciseRollup.kind:type_name -> traininglog.v1.ExerciseKind
+	0, // 1: traininglog.v1.PeriodReport.rollups:type_name -> traininglog.v1.ExerciseRollup
+	7, // 2: traininglog.v1.PeriodReport.supplement_rollups:type_name -> traininglog.v1.SupplementRollup
+	1, // 3: traininglog.v1.GetWeeklyReportResponse.report:type_name -> traininglog.v1.PeriodReport
+	1, // 4: traininglog.v1.GetMonthlyReportResponse.report:type_name -> traininglog.v1.PeriodReport
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_traininglog_v1_report_proto_init() }
@@ -684,14 +479,13 @@ func file_traininglog_v1_report_proto_init() {
 	}
 	file_traininglog_v1_common_proto_init()
 	file_traininglog_v1_supplement_proto_init()
-	file_traininglog_v1_report_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_report_proto_rawDesc), len(file_traininglog_v1_report_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/geekgonecrazy/training-log/core/auth"
-	"github.com/geekgonecrazy/training-log/core/progression"
 	traininglogv1 "github.com/geekgonecrazy/training-log/models/traininglog/v1"
 	"github.com/geekgonecrazy/training-log/store"
 	"google.golang.org/grpc/codes"
@@ -20,13 +19,12 @@ import (
 // TrainingController implements traininglogv1.TrainingServiceServer.
 type TrainingController struct {
 	traininglogv1.UnimplementedTrainingServiceServer
-	Store     store.Store
-	Suggester *progression.Suggester
-	Now       func() time.Time
+	Store store.Store
+	Now   func() time.Time
 }
 
 func NewTrainingController(s store.Store) *TrainingController {
-	return &TrainingController{Store: s, Suggester: progression.New(s), Now: time.Now}
+	return &TrainingController{Store: s, Now: time.Now}
 }
 
 // --- Machines ---
@@ -707,18 +705,6 @@ func (c *TrainingController) GetMonthlyReport(ctx context.Context, req *training
 		Rollups:           rollupsToProto(rollups),
 		SupplementRollups: supplementRollupsToProto(supplementRollups),
 	}}, nil
-}
-
-func (c *TrainingController) ListProgressionSuggestions(ctx context.Context, _ *traininglogv1.ListProgressionSuggestionsRequest) (*traininglogv1.ListProgressionSuggestionsResponse, error) {
-	uid, err := userID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	sugs, err := c.Suggester.ListSuggestions(ctx, uid)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "suggestions: %v", err)
-	}
-	return &traininglogv1.ListProgressionSuggestionsResponse{Suggestions: sugs}, nil
 }
 
 // --- helpers ---

@@ -269,15 +269,6 @@ service TrainingService {
       description: "Per-exercise rollup for a month (e.g. \"2026-11\"). Empty = current month."
     };
   }
-  rpc ListProgressionSuggestions(ListProgressionSuggestionsRequest) returns (ListProgressionSuggestionsResponse) {
-    option (google.api.http) = { get: "/v1/progression-suggestions" };
-    option (mcp.tools.v1.method) = {
-      tool_name: "progression_suggestions"
-      scope: "read"
-      description: "Exercises whose recent performance suggests a goal bump."
-    };
-  }
-
   // Supplements
   rpc ListSupplements(ListSupplementsRequest) returns (ListSupplementsResponse) {
     option (google.api.http) = { get: "/v1/supplements" };
