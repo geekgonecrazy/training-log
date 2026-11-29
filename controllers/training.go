@@ -824,19 +824,15 @@ func (c *TrainingController) GetSupplement(ctx context.Context, req *traininglog
 	return &traininglogv1.GetSupplementResponse{Supplement: supplementToProto(s)}, nil
 }
 
-// checkSupplementRoutine validates the routine link (if set) and normalizes
-// "detach" (routine_id present but 0) to nil.
-func (c *TrainingController) checkSupplementRoutine(ctx context.Context, uid int64, routineID *int64) (*int64, error) {
-	if routineID == nil {
-		return nil, nil
+// checkSupplementRoutines validates that every linked routine belongs to the
+// user.
+func (c *TrainingController) checkSupplementRoutines(ctx context.Context, uid int64, routineIDs []int64) error {
+	for _, rid := range routineIDs {
+		if _, err := c.Store.Routines().Get(ctx, uid, rid); err != nil {
+			return mapStoreErr(err, "routine")
+		}
 	}
-	if *routineID == 0 {
-		return nil, nil // detach
-	}
-	if _, err := c.Store.Routines().Get(ctx, uid, *routineID); err != nil {
-		return nil, mapStoreErr(err, "routine")
-	}
-	return routineID, nil
+	return nil
 }
 
 func (c *TrainingController) CreateSupplement(ctx context.Context, req *traininglogv1.CreateSupplementRequest) (*traininglogv1.CreateSupplementResponse, error) {
@@ -850,8 +846,7 @@ func (c *TrainingController) CreateSupplement(ctx context.Context, req *training
 	if req.GetDosage() < 0 {
 		return nil, status.Error(codes.InvalidArgument, "dosage must be non-negative")
 	}
-	routineID, err := c.checkSupplementRoutine(ctx, uid, req.RoutineId)
-	if err != nil {
+	if err := c.checkSupplementRoutines(ctx, uid, req.GetRoutineIds()); err != nil {
 		return nil, err
 	}
 	days, err := daysFromProto(req.GetDays())
@@ -867,7 +862,7 @@ func (c *TrainingController) CreateSupplement(ctx context.Context, req *training
 		DaysOfWeek:        days,
 		Timing:            int32(req.GetTiming()),
 		CustomTimingLabel: req.GetCustomTimingLabel(),
-		RoutineID:         routineID,
+		RoutineIDs:        req.GetRoutineIds(),
 	}
 	if _, err := c.Store.Supplements().Create(ctx, s); err != nil {
 		return nil, status.Errorf(codes.Internal, "create supplement: %v", err)
@@ -886,8 +881,7 @@ func (c *TrainingController) UpdateSupplement(ctx context.Context, req *training
 	if req.GetDosage() < 0 {
 		return nil, status.Error(codes.InvalidArgument, "dosage must be non-negative")
 	}
-	routineID, err := c.checkSupplementRoutine(ctx, uid, req.RoutineId)
-	if err != nil {
+	if err := c.checkSupplementRoutines(ctx, uid, req.GetRoutineIds()); err != nil {
 		return nil, err
 	}
 	days, err := daysFromProto(req.GetDays())
@@ -904,7 +898,7 @@ func (c *TrainingController) UpdateSupplement(ctx context.Context, req *training
 		DaysOfWeek:        days,
 		Timing:            int32(req.GetTiming()),
 		CustomTimingLabel: req.GetCustomTimingLabel(),
-		RoutineID:         routineID,
+		RoutineIDs:        req.GetRoutineIds(),
 	}
 	if err := c.Store.Supplements().Update(ctx, s); err != nil {
 		return nil, mapStoreErr(err, "supplement")

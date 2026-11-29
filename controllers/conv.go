@@ -213,9 +213,8 @@ func supplementToProto(s *store.Supplement) *traininglogv1.Supplement {
 		CreatedAt:         tsFrom(s.CreatedAt),
 		ArchivedAt:        tsFromPtr(s.ArchivedAt),
 	}
-	if s.RoutineID != nil {
-		v := *s.RoutineID
-		out.RoutineId = &v
+	for _, rid := range s.RoutineIDs {
+		out.RoutineIds = append(out.RoutineIds, rid)
 	}
 	return out
 }

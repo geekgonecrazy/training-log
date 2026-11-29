@@ -64,12 +64,14 @@
               <div class="muted tabular" style="font-size: 0.85rem;">
                 {s.dosage}{s.unit ? ` ${s.unit}` : ''}
                 {#if timingLabel(s.timing, s.customTimingLabel)} · {timingLabel(s.timing, s.customTimingLabel)}{/if}
-                {#if s.routineId && routinesById.get(s.routineId)}
-                  · with {routinesById.get(s.routineId)?.name}{routineDaysSummary(routinesById.get(s.routineId)?.days)}
-                {:else}
-                  {routineDaysSummary(s.days)}
-                {/if}
               </div>
+              {#if s.routineIds?.length > 0}
+                <div class="muted" style="font-size: 0.8rem;">
+                  with {s.routineIds.map((rid) => routinesById.get(rid)?.name ?? '?').join(', ')}
+                </div>
+              {:else}
+                <div class="muted" style="font-size: 0.8rem;">{routineDaysSummary(s.days) || 'independent'}</div>
+              {/if}
             </div>
           </a>
           <div class="row" style="gap: 0.4rem; align-items: center;">

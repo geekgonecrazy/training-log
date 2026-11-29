@@ -359,9 +359,11 @@ type Supplement struct {
 	DaysOfWeek        []time.Weekday
 	Timing            int32 // mirrors traininglogv1.SupplementTiming
 	CustomTimingLabel string
-	RoutineID         *int64
-	CreatedAt         time.Time
-	ArchivedAt        *time.Time
+	// Routines this supplement is scheduled with (many-to-many); empty =
+	// independent — the supplement rides its own DaysOfWeek.
+	RoutineIDs []int64
+	CreatedAt  time.Time
+	ArchivedAt *time.Time
 }
 
 type SupplementIntake struct {

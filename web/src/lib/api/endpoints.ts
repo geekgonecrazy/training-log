@@ -125,7 +125,8 @@ export interface SupplementInput {
   days?: DayOfWeek[];
   timing?: SupplementTiming;
   customTimingLabel?: string;
-  routineId?: string;
+  // Replaces the routine links; empty/omitted = independent.
+  routineIds?: string[];
 }
 
 export const supplements = {

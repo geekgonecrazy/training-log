@@ -83,8 +83,11 @@
   // ones use their own days. Grouped by timing for the daily checklist.
   $: today = todayDay();
   $: routinesById = new Map(rts.map((r) => [r.id, r]));
+  // Scheduled today = own days hit, or any linked routine is scheduled today.
   $: scheduledToday = sups.filter((s) => {
-    if (s.routineId) return routinesById.get(s.routineId)?.days?.includes(today) ?? false;
+    if (s.routineIds?.length) {
+      return s.routineIds.some((rid) => routinesById.get(rid)?.days?.includes(today)) ?? false;
+    }
     return s.days?.includes(today) ?? false;
   });
   const TIMING_ORDER = [

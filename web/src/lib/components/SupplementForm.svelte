@@ -15,14 +15,20 @@
   let days: DayOfWeek[] = initial.days ?? [];
   let timing = initial.timing ?? 'SUPPLEMENT_TIMING_MORNING';
   let customTimingLabel = initial.customTimingLabel ?? '';
-  // '' = independent (no routine link); the API treats 0 as detach.
-  let routineId = initial.routineId ?? '';
+  // Routines this supplement is scheduled with; empty = independent.
+  let routineIds: string[] = initial.routineIds ?? [];
 
   let busy = false;
   let error = '';
 
   function toggleDay(d: DayOfWeek) {
     days = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];
+  }
+
+  function toggleRoutine(rid: string) {
+    routineIds = routineIds.includes(rid)
+      ? routineIds.filter((x) => x !== rid)
+      : [...routineIds, rid];
   }
 
   async function submit() {
@@ -34,11 +40,11 @@
         dosage: Number(dosage) || 0,
         unit,
         instructions,
-        days,
+        days: routineIds.length > 0 ? [] : days, // linked = rides routines' days
         timing,
-        customTimingLabel: timing === 'SUPPLEMENT_TIMING_CUSTOM' ? customTimingLabel : ''
+        customTimingLabel: timing === 'SUPPLEMENT_TIMING_CUSTOM' ? customTimingLabel : '',
+        routineIds
       };
-      if (routineId) input.routineId = routineId;
       await onSubmit(input);
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -113,13 +119,46 @@
   </div>
 
   <div class="field">
-    <label for="sup-routine">Routine (optional)</label>
-    <select id="sup-routine" bind:value={routineId}>
-      <option value="">— Independent (own schedule) —</option>
-      {#each routines as r}
-        <option value={r.id}>{r.name}</option>
+    <div class="field-label" id="sup-days-label">Days (when independent)</div>
+    <div class="day-chips" role="group" aria-labelledby="sup-days-label">
+      {#each DAY_ORDER as d}
+        <button
+          type="button"
+          class="day-chip"
+          class:on={days.includes(d)}
+          class:muted-chip={routineIds.length > 0}
+          aria-pressed={days.includes(d)}
+          on:click={() => toggleDay(d)}
+        >{DAY_LABEL[d]}</button>
       {/each}
-    </select>
+    </div>
+    <div class="muted" style="font-size: 0.85rem; margin-top: 0.3rem;">
+      {routineIds.length > 0
+        ? 'Linked to a routine below — it rides that routine\'s days instead.'
+        : 'Optional — pick the days to take it. Empty = not scheduled.'}
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label" id="sup-routines-label">Routines (optional)</div>
+    {#if routines.length === 0}
+      <p class="muted" style="font-size: 0.85rem; margin: 0;">No routines yet — this supplement will be independent.</p>
+    {:else}
+      <div class="day-chips" role="group" aria-labelledby="sup-routines-label">
+        {#each routines as r (r.id)}
+          <button
+            type="button"
+            class="day-chip"
+            class:on={routineIds.includes(r.id)}
+            aria-pressed={routineIds.includes(r.id)}
+            on:click={() => toggleRoutine(r.id)}
+          >{r.name}</button>
+        {/each}
+      </div>
+      <div class="muted" style="font-size: 0.85rem; margin-top: 0.3rem;">
+        Link to multiple routines — its schedule follows them.
+      </div>
+    {/if}
   </div>
 
   <div class="field">
@@ -133,6 +172,7 @@
 
 <style>
   .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-chip.muted-chip { opacity: 0.5; }
   .day-chip {
     min-width: 44px;
     padding: 0.45rem 0.6rem;

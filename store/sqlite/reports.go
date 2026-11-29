@@ -75,19 +75,18 @@ func (s *reportStore) Rollup(ctx context.Context, userID int64, from, to time.Ti
 // SupplementRollup returns per-supplement adherence for intakes in [from, to).
 //
 // Scheduled = the number of days in the range matching the supplement's
-// weekday schedule — or its routine's, when the supplement is linked to a
-// routine (the supplement then rides the routine's schedule). Adherence =
-// taken / scheduled * 100. Includes archived supplements only when they have
-// intakes inside the range.
+// effective schedule: the UNION of its linked routines' weekday schedules,
+// or its own days_of_week when it's independent. Adherence = taken /
+// scheduled * 100. Includes archived supplements only when they have intakes
+// inside the range.
 func (s *reportStore) SupplementRollup(ctx context.Context, userID int64, from, to time.Time) ([]*store.SupplementRollup, error) {
 	defer trackDBOp("select", "supplements", "SupplementRollup")()
 
-	// Supplements + (when linked) their routine's weekday schedule. Archived
-	// supplements stay in if they were active during (or after) the period.
+	// Active-during-the-period supplements. Archived ones stay in if they
+	// were archived during (or after) the range.
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT sp.id, sp.name, sp.dosage, sp.unit, sp.days_of_week, sp.routine_id, ro.days_of_week
+		SELECT sp.id, sp.name, sp.dosage, sp.unit
 		FROM supplements sp
-		LEFT JOIN routines ro ON ro.id = sp.routine_id
 		WHERE sp.user_id = ? AND (sp.archived_at IS NULL OR sp.archived_at >= ?)`,
 		userID, from.Unix())
 	if err != nil {
@@ -95,40 +94,70 @@ func (s *reportStore) SupplementRollup(ctx context.Context, userID int64, from, 
 	}
 	defer rows.Close()
 
-	type sched struct {
-		sup  store.SupplementRollup
-		mask int64
-	}
 	var out []*store.SupplementRollup
 	byID := map[int64]*store.SupplementRollup{}
 	for rows.Next() {
-		var (
-			r         store.SupplementRollup
-			spMask    int64
-			roMask    sql.NullInt64
-			routineID sql.NullInt64
-		)
-		if err := rows.Scan(&r.SupplementID, &r.SupplementName, &r.Dosage, &r.Unit, &spMask, &routineID, &roMask); err != nil {
+		var r store.SupplementRollup
+		if err := rows.Scan(&r.SupplementID, &r.SupplementName, &r.Dosage, &r.Unit); err != nil {
 			return nil, err
 		}
-		mask := spMask
-		if routineID.Valid && roMask.Valid {
-			// Routine-linked: the supplement rides the routine's schedule.
-			mask = roMask.Int64
-		}
-		scheduled := int32(0)
-		for d := from; d.Before(to); d = d.AddDate(0, 0, 1) {
-			iso := ((int(d.Weekday()) + 6) % 7) // Monday=0..Sunday=6
-			if mask&(1<<iso) != 0 {
-				scheduled++
-			}
-		}
-		r.Scheduled = scheduled
 		byID[r.SupplementID] = &r
 		out = append(out, &r)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+
+	// Effective schedule per supplement: OR of linked routines' weekday
+	// bitmasks; own days_of_week only when there are no links.
+	maskBySup := map[int64]int64{}
+	lrows, err := s.db.QueryContext(ctx, `
+		SELECT rs.supplement_id, COALESCE(ro.days_of_week, 0)
+		FROM routine_supplements rs
+		JOIN routines ro ON ro.id = rs.routine_id
+		WHERE ro.user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer lrows.Close()
+	for lrows.Next() {
+		var supID, mask int64
+		if err := lrows.Scan(&supID, &mask); err != nil {
+			return nil, err
+		}
+		maskBySup[supID] |= mask
+	}
+	if err := lrows.Err(); err != nil {
+		return nil, err
+	}
+	ownRows, err := s.db.QueryContext(ctx,
+		`SELECT id, days_of_week FROM supplements WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer ownRows.Close()
+	for ownRows.Next() {
+		var supID, ownMask int64
+		if err := ownRows.Scan(&supID, &ownMask); err != nil {
+			return nil, err
+		}
+		if _, linked := maskBySup[supID]; !linked {
+			maskBySup[supID] = ownMask
+		}
+	}
+	if err := ownRows.Err(); err != nil {
+		return nil, err
+	}
+
+	for _, r := range out {
+		scheduled := int32(0)
+		for d := from; d.Before(to); d = d.AddDate(0, 0, 1) {
+			iso := ((int(d.Weekday()) + 6) % 7) // Monday=0..Sunday=6
+			if maskBySup[r.SupplementID]&(1<<iso) != 0 {
+				scheduled++
+			}
+		}
+		r.Scheduled = scheduled
 	}
 
 	// Intake counts inside the period.

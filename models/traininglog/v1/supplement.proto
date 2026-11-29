@@ -22,15 +22,15 @@ message Supplement {
   double dosage = 3;
   string unit = 4;
   string instructions = 5;
-  // Days of the week to take it (ISO order, Monday first). Ignored when
-  // routine_id is set — a routine-linked supplement is scheduled on the days
-  // its routine is scheduled.
+  // Days of the week to take it (ISO order, Monday first). Used only when
+  // the supplement is independent (no routine links); routine-linked
+  // supplements are scheduled on the union of their routines' days.
   repeated DayOfWeek days = 6;
   SupplementTiming timing = 7;
   // Free-text label when timing is CUSTOM ("with lunch").
   string custom_timing_label = 8;
-  // Optional routine this supplement is scheduled with; NULL = independent.
-  optional int64 routine_id = 9;
+  // Routines this supplement is scheduled with; empty = independent.
+  repeated int64 routine_ids = 9;
   google.protobuf.Timestamp created_at = 10;
   optional google.protobuf.Timestamp archived_at = 11;
 }
@@ -53,7 +53,8 @@ message CreateSupplementRequest {
   repeated DayOfWeek days = 5;
   SupplementTiming timing = 6;
   string custom_timing_label = 7;
-  optional int64 routine_id = 8;
+  // Routines to link; empty = independent.
+  repeated int64 routine_ids = 8;
 }
 message CreateSupplementResponse { Supplement supplement = 1; }
 
@@ -66,8 +67,8 @@ message UpdateSupplementRequest {
   repeated DayOfWeek days = 6;
   SupplementTiming timing = 7;
   string custom_timing_label = 8;
-  // Set routine_id to 0 to detach from a routine.
-  optional int64 routine_id = 9;
+  // Replaces the routine links; empty = independent (unlink all).
+  repeated int64 routine_ids = 9;
 }
 message UpdateSupplementResponse { Supplement supplement = 1; }
 

@@ -33,12 +33,12 @@
     loading = false;
   });
 
-  $: linkedSupplements = allSupplements.filter((sup) => sup.routineId === id);
-  // Supplements that could be attached here: independent ones (or ones
-  // linked elsewhere — attaching moves them).
-  $: attachable = allSupplements.filter((sup) => sup.routineId !== id);
+  $: linkedSupplements = allSupplements.filter((sup) => sup.routineIds?.includes(id as string));
+  // Supplements that could be attached here (attaching doesn't remove links
+  // to other routines — many-to-many).
+  $: attachable = allSupplements.filter((sup) => !sup.routineIds?.includes(id as string));
 
-  function toInput(s: Supplement, routineId: string) {
+  function toInput(s: Supplement, routineIds: string[]) {
     return {
       name: s.name,
       dosage: s.dosage,
@@ -47,7 +47,7 @@
       days: s.days,
       timing: s.timing,
       customTimingLabel: s.customTimingLabel,
-      routineId // "0" detaches
+      routineIds
     };
   }
 
@@ -57,8 +57,9 @@
     if (!s) return;
     busySup = s.id;
     try {
-      await supplementsApi.update(s.id, toInput(s, id as string));
-      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineId: id } : x));
+      const ids = [...(s.routineIds ?? []), id as string];
+      await supplementsApi.update(s.id, toInput(s, ids));
+      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineIds: ids } : x));
       attachId = '';
     } finally {
       busySup = '';
@@ -68,8 +69,9 @@
   async function detachSupplement(s: Supplement) {
     busySup = s.id;
     try {
-      await supplementsApi.update(s.id, toInput(s, '0'));
-      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineId: undefined } : x));
+      const ids = (s.routineIds ?? []).filter((rid) => rid !== id);
+      await supplementsApi.update(s.id, toInput(s, ids));
+      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineIds: ids } : x));
     } finally {
       busySup = '';
     }
@@ -137,7 +139,7 @@
             <select bind:value={attachId} class="grow" aria-label="Attach an existing supplement">
               <option value="">— Attach an existing supplement —</option>
               {#each attachable as s (s.id)}
-                <option value={s.id}>{s.name}{s.routineId ? ' (currently linked elsewhere)' : ''}</option>
+                <option value={s.id}>{s.name}{s.routineIds?.length ? ' (also with other routines)' : ''}</option>
               {/each}
             </select>
             <button class="primary" style="min-height: 0;" disabled={!attachId || busySup !== ''} on:click={attachSupplement}>Add</button>

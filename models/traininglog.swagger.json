@@ -1651,10 +1651,13 @@
         "customTimingLabel": {
           "type": "string"
         },
-        "routineId": {
-          "type": "string",
-          "format": "int64",
-          "description": "Set routine_id to 0 to detach from a routine."
+        "routineIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Replaces the routine links; empty = independent (unlink all)."
         }
       }
     },
@@ -1883,9 +1886,13 @@
         "customTimingLabel": {
           "type": "string"
         },
-        "routineId": {
-          "type": "string",
-          "format": "int64"
+        "routineIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Routines to link; empty = independent."
         }
       }
     },
@@ -2749,7 +2756,7 @@
           "items": {
             "$ref": "#/definitions/v1DayOfWeek"
           },
-          "description": "Days of the week to take it (ISO order, Monday first). Ignored when\nroutine_id is set — a routine-linked supplement is scheduled on the days\nits routine is scheduled."
+          "description": "Days of the week to take it (ISO order, Monday first). Used only when\nthe supplement is independent (no routine links); routine-linked\nsupplements are scheduled on the union of their routines' days."
         },
         "timing": {
           "$ref": "#/definitions/v1SupplementTiming"
@@ -2758,10 +2765,13 @@
           "type": "string",
           "description": "Free-text label when timing is CUSTOM (\"with lunch\")."
         },
-        "routineId": {
-          "type": "string",
-          "format": "int64",
-          "description": "Optional routine this supplement is scheduled with; NULL = independent."
+        "routineIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Routines this supplement is scheduled with; empty = independent."
         },
         "createdAt": {
           "type": "string",

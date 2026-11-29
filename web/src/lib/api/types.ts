@@ -184,12 +184,13 @@ export interface Supplement {
   dosage: number;
   unit: string;
   instructions: string;
-  // Days of the week to take it (ISO order); ignored when routine-linked.
+  // Days of the week to take it (ISO order); only used when independent
+  // (no routine links — linked supplements ride their routines' days).
   days: DayOfWeek[];
   timing: SupplementTiming;
   customTimingLabel: string;
-  // Routine this supplement is scheduled with; undefined = independent.
-  routineId?: string;
+  // Routines this supplement is scheduled with; empty = independent.
+  routineIds: string[];
   createdAt: string;
   archivedAt?: string;
 }

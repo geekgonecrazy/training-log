@@ -19,7 +19,7 @@
 
 <div class="app-shell">
   <SupplementForm
-    initial={{ routineId: preselect }}
+    initial={{ routineIds: preselect ? [preselect] : [] }}
     {routines}
     submitLabel="Create"
     onSubmit={async (input) => {

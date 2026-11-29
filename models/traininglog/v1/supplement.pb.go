@@ -138,15 +138,15 @@ type Supplement struct {
 	Dosage       float64 `protobuf:"fixed64,3,opt,name=dosage,proto3" json:"dosage,omitempty"`
 	Unit         string  `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
 	Instructions string  `protobuf:"bytes,5,opt,name=instructions,proto3" json:"instructions,omitempty"`
-	// Days of the week to take it (ISO order, Monday first). Ignored when
-	// routine_id is set — a routine-linked supplement is scheduled on the days
-	// its routine is scheduled.
+	// Days of the week to take it (ISO order, Monday first). Used only when
+	// the supplement is independent (no routine links); routine-linked
+	// supplements are scheduled on the union of their routines' days.
 	Days   []DayOfWeek      `protobuf:"varint,6,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	Timing SupplementTiming `protobuf:"varint,7,opt,name=timing,proto3,enum=traininglog.v1.SupplementTiming" json:"timing,omitempty"`
 	// Free-text label when timing is CUSTOM ("with lunch").
 	CustomTimingLabel string `protobuf:"bytes,8,opt,name=custom_timing_label,json=customTimingLabel,proto3" json:"custom_timing_label,omitempty"`
-	// Optional routine this supplement is scheduled with; NULL = independent.
-	RoutineId     *int64                 `protobuf:"varint,9,opt,name=routine_id,json=routineId,proto3,oneof" json:"routine_id,omitempty"`
+	// Routines this supplement is scheduled with; empty = independent.
+	RoutineIds    []int64                `protobuf:"varint,9,rep,packed,name=routine_ids,json=routineIds,proto3" json:"routine_ids,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=archived_at,json=archivedAt,proto3,oneof" json:"archived_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -239,11 +239,11 @@ func (x *Supplement) GetCustomTimingLabel() string {
 	return ""
 }
 
-func (x *Supplement) GetRoutineId() int64 {
-	if x != nil && x.RoutineId != nil {
-		return *x.RoutineId
+func (x *Supplement) GetRoutineIds() []int64 {
+	if x != nil {
+		return x.RoutineIds
 	}
-	return 0
+	return nil
 }
 
 func (x *Supplement) GetCreatedAt() *timestamppb.Timestamp {
@@ -445,9 +445,10 @@ type CreateSupplementRequest struct {
 	Days              []DayOfWeek            `protobuf:"varint,5,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	Timing            SupplementTiming       `protobuf:"varint,6,opt,name=timing,proto3,enum=traininglog.v1.SupplementTiming" json:"timing,omitempty"`
 	CustomTimingLabel string                 `protobuf:"bytes,7,opt,name=custom_timing_label,json=customTimingLabel,proto3" json:"custom_timing_label,omitempty"`
-	RoutineId         *int64                 `protobuf:"varint,8,opt,name=routine_id,json=routineId,proto3,oneof" json:"routine_id,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Routines to link; empty = independent.
+	RoutineIds    []int64 `protobuf:"varint,8,rep,packed,name=routine_ids,json=routineIds,proto3" json:"routine_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateSupplementRequest) Reset() {
@@ -529,11 +530,11 @@ func (x *CreateSupplementRequest) GetCustomTimingLabel() string {
 	return ""
 }
 
-func (x *CreateSupplementRequest) GetRoutineId() int64 {
-	if x != nil && x.RoutineId != nil {
-		return *x.RoutineId
+func (x *CreateSupplementRequest) GetRoutineIds() []int64 {
+	if x != nil {
+		return x.RoutineIds
 	}
-	return 0
+	return nil
 }
 
 type CreateSupplementResponse struct {
@@ -590,8 +591,8 @@ type UpdateSupplementRequest struct {
 	Days              []DayOfWeek            `protobuf:"varint,6,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	Timing            SupplementTiming       `protobuf:"varint,7,opt,name=timing,proto3,enum=traininglog.v1.SupplementTiming" json:"timing,omitempty"`
 	CustomTimingLabel string                 `protobuf:"bytes,8,opt,name=custom_timing_label,json=customTimingLabel,proto3" json:"custom_timing_label,omitempty"`
-	// Set routine_id to 0 to detach from a routine.
-	RoutineId     *int64 `protobuf:"varint,9,opt,name=routine_id,json=routineId,proto3,oneof" json:"routine_id,omitempty"`
+	// Replaces the routine links; empty = independent (unlink all).
+	RoutineIds    []int64 `protobuf:"varint,9,rep,packed,name=routine_ids,json=routineIds,proto3" json:"routine_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -682,11 +683,11 @@ func (x *UpdateSupplementRequest) GetCustomTimingLabel() string {
 	return ""
 }
 
-func (x *UpdateSupplementRequest) GetRoutineId() int64 {
-	if x != nil && x.RoutineId != nil {
-		return *x.RoutineId
+func (x *UpdateSupplementRequest) GetRoutineIds() []int64 {
+	if x != nil {
+		return x.RoutineIds
 	}
-	return 0
+	return nil
 }
 
 type UpdateSupplementResponse struct {
@@ -1242,7 +1243,7 @@ var File_traininglog_v1_supplement_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_supplement_proto_rawDesc = "" +
 	"\n" +
-	"\x1ftraininglog/v1/supplement.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1ctraininglog/v1/routine.proto\"\xd9\x03\n" +
+	"\x1ftraininglog/v1/supplement.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1ctraininglog/v1/routine.proto\"\xc7\x03\n" +
 	"\n" +
 	"Supplement\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
@@ -1252,15 +1253,14 @@ const file_traininglog_v1_supplement_proto_rawDesc = "" +
 	"\finstructions\x18\x05 \x01(\tR\finstructions\x12-\n" +
 	"\x04days\x18\x06 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\x128\n" +
 	"\x06timing\x18\a \x01(\x0e2 .traininglog.v1.SupplementTimingR\x06timing\x12.\n" +
-	"\x13custom_timing_label\x18\b \x01(\tR\x11customTimingLabel\x12\"\n" +
-	"\n" +
-	"routine_id\x18\t \x01(\x03H\x00R\troutineId\x88\x01\x01\x129\n" +
+	"\x13custom_timing_label\x18\b \x01(\tR\x11customTimingLabel\x12\x1f\n" +
+	"\vroutine_ids\x18\t \x03(\x03R\n" +
+	"routineIds\x129\n" +
 	"\n" +
 	"created_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12@\n" +
-	"\varchived_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampH\x01R\n" +
-	"archivedAt\x88\x01\x01B\r\n" +
-	"\v_routine_idB\x0e\n" +
+	"\varchived_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampH\x00R\n" +
+	"archivedAt\x88\x01\x01B\x0e\n" +
 	"\f_archived_at\"C\n" +
 	"\x16ListSupplementsRequest\x12)\n" +
 	"\x10include_archived\x18\x01 \x01(\bR\x0fincludeArchived\"W\n" +
@@ -1271,7 +1271,7 @@ const file_traininglog_v1_supplement_proto_rawDesc = "" +
 	"\x15GetSupplementResponse\x12:\n" +
 	"\n" +
 	"supplement\x18\x01 \x01(\v2\x1a.traininglog.v1.SupplementR\n" +
-	"supplement\"\xc9\x02\n" +
+	"supplement\"\xb7\x02\n" +
 	"\x17CreateSupplementRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06dosage\x18\x02 \x01(\x01R\x06dosage\x12\x12\n" +
@@ -1279,14 +1279,13 @@ const file_traininglog_v1_supplement_proto_rawDesc = "" +
 	"\finstructions\x18\x04 \x01(\tR\finstructions\x12-\n" +
 	"\x04days\x18\x05 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\x128\n" +
 	"\x06timing\x18\x06 \x01(\x0e2 .traininglog.v1.SupplementTimingR\x06timing\x12.\n" +
-	"\x13custom_timing_label\x18\a \x01(\tR\x11customTimingLabel\x12\"\n" +
-	"\n" +
-	"routine_id\x18\b \x01(\x03H\x00R\troutineId\x88\x01\x01B\r\n" +
-	"\v_routine_id\"V\n" +
+	"\x13custom_timing_label\x18\a \x01(\tR\x11customTimingLabel\x12\x1f\n" +
+	"\vroutine_ids\x18\b \x03(\x03R\n" +
+	"routineIds\"V\n" +
 	"\x18CreateSupplementResponse\x12:\n" +
 	"\n" +
 	"supplement\x18\x01 \x01(\v2\x1a.traininglog.v1.SupplementR\n" +
-	"supplement\"\xd9\x02\n" +
+	"supplement\"\xc7\x02\n" +
 	"\x17UpdateSupplementRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -1295,10 +1294,9 @@ const file_traininglog_v1_supplement_proto_rawDesc = "" +
 	"\finstructions\x18\x05 \x01(\tR\finstructions\x12-\n" +
 	"\x04days\x18\x06 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\x128\n" +
 	"\x06timing\x18\a \x01(\x0e2 .traininglog.v1.SupplementTimingR\x06timing\x12.\n" +
-	"\x13custom_timing_label\x18\b \x01(\tR\x11customTimingLabel\x12\"\n" +
-	"\n" +
-	"routine_id\x18\t \x01(\x03H\x00R\troutineId\x88\x01\x01B\r\n" +
-	"\v_routine_id\"V\n" +
+	"\x13custom_timing_label\x18\b \x01(\tR\x11customTimingLabel\x12\x1f\n" +
+	"\vroutine_ids\x18\t \x03(\x03R\n" +
+	"routineIds\"V\n" +
 	"\x18UpdateSupplementResponse\x12:\n" +
 	"\n" +
 	"supplement\x18\x01 \x01(\v2\x1a.traininglog.v1.SupplementR\n" +
@@ -1426,8 +1424,6 @@ func file_traininglog_v1_supplement_proto_init() {
 	}
 	file_traininglog_v1_routine_proto_init()
 	file_traininglog_v1_supplement_proto_msgTypes[0].OneofWrappers = []any{}
-	file_traininglog_v1_supplement_proto_msgTypes[5].OneofWrappers = []any{}
-	file_traininglog_v1_supplement_proto_msgTypes[7].OneofWrappers = []any{}
 	file_traininglog_v1_supplement_proto_msgTypes[12].OneofWrappers = []any{}
 	file_traininglog_v1_supplement_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
