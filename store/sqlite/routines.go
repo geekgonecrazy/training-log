@@ -71,7 +71,7 @@ func (s *routineStore) Get(ctx context.Context, userID, id int64) (*store.Routin
 	return r, nil
 }
 
-func (s *routineStore) Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
+func (s *routineStore) Create(ctx context.Context, userID int64, name string, items []store.RoutineItemInput, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
 	defer trackDBOp("insert", "routines", "Create")()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -90,7 +90,7 @@ func (s *routineStore) Create(ctx context.Context, userID int64, name string, ex
 	if err != nil {
 		return nil, err
 	}
-	if err := replaceItemsTx(ctx, tx, userID, id, exerciseIDs); err != nil {
+	if err := replaceItemsTx(ctx, tx, userID, id, items); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -99,7 +99,7 @@ func (s *routineStore) Create(ctx context.Context, userID int64, name string, ex
 	return s.Get(ctx, userID, id)
 }
 
-func (s *routineStore) Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
+func (s *routineStore) Update(ctx context.Context, userID, id int64, name string, items []store.RoutineItemInput, alternateSets bool, days []time.Weekday) (*store.Routine, error) {
 	defer trackDBOp("update", "routines", "Update")()
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -120,8 +120,8 @@ func (s *routineStore) Update(ctx context.Context, userID, id int64, name string
 	if n == 0 {
 		return nil, store.ErrNotFound
 	}
-	if exerciseIDs != nil {
-		if err := replaceItemsTx(ctx, tx, userID, id, exerciseIDs); err != nil {
+	if items != nil {
+		if err := replaceItemsTx(ctx, tx, userID, id, items); err != nil {
 			return nil, err
 		}
 	}
@@ -344,7 +344,7 @@ func (s *routineStore) GetRun(ctx context.Context, userID, runID int64) (*store.
 func (s *routineStore) loadItems(ctx context.Context, routineID int64) ([]*store.RoutineItem, error) {
 	defer trackDBOp("select", "routine_items", "loadItems")()
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, routine_id, exercise_id, position FROM routine_items WHERE routine_id = ? ORDER BY position`,
+		`SELECT id, routine_id, exercise_id, supplement_id, position FROM routine_items WHERE routine_id = ? ORDER BY position`,
 		routineID)
 	if err != nil {
 		return nil, err
@@ -354,33 +354,63 @@ func (s *routineStore) loadItems(ctx context.Context, routineID int64) ([]*store
 	var out []*store.RoutineItem
 	for rows.Next() {
 		var i store.RoutineItem
-		if err := rows.Scan(&i.ID, &i.RoutineID, &i.ExerciseID, &i.Position); err != nil {
+		var exerciseID, supplementID sql.NullInt64
+		if err := rows.Scan(&i.ID, &i.RoutineID, &exerciseID, &supplementID, &i.Position); err != nil {
 			return nil, err
+		}
+		if exerciseID.Valid {
+			i.ExerciseID = exerciseID.Int64
+		}
+		if supplementID.Valid {
+			i.SupplementID = supplementID.Int64
 		}
 		out = append(out, &i)
 	}
 	return out, rows.Err()
 }
 
-func replaceItemsTx(ctx context.Context, tx *sql.Tx, userID, routineID int64, exerciseIDs []int64) error {
+func replaceItemsTx(ctx context.Context, tx *sql.Tx, userID, routineID int64, items []store.RoutineItemInput) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM routine_items WHERE routine_id = ?`, routineID); err != nil {
 		return fmt.Errorf("clear routine_items: %w", err)
 	}
-	for pos, exID := range exerciseIDs {
-		// Verify the exercise belongs to the user.
-		var ok int64
-		err := tx.QueryRowContext(ctx,
-			`SELECT id FROM exercises WHERE id = ? AND user_id = ?`, exID, userID).Scan(&ok)
-		if errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("exercise %d: %w", exID, store.ErrNotFound)
+	for pos, item := range items {
+		var insertErr error
+		switch {
+		case item.ExerciseID != 0 && item.SupplementID != 0:
+			return fmt.Errorf("item %d: exercise and supplement are mutually exclusive", pos)
+		case item.ExerciseID != 0:
+			// Verify the exercise belongs to the user.
+			var ok int64
+			err := tx.QueryRowContext(ctx,
+				`SELECT id FROM exercises WHERE id = ? AND user_id = ?`, item.ExerciseID, userID).Scan(&ok)
+			if errors.Is(err, sql.ErrNoRows) {
+				return fmt.Errorf("exercise %d: %w", item.ExerciseID, store.ErrNotFound)
+			}
+			if err != nil {
+				return err
+			}
+			_, insertErr = tx.ExecContext(ctx,
+				`INSERT INTO routine_items(routine_id, exercise_id, position) VALUES(?, ?, ?)`,
+				routineID, item.ExerciseID, pos)
+		case item.SupplementID != 0:
+			// Verify the supplement belongs to the user.
+			var ok int64
+			err := tx.QueryRowContext(ctx,
+				`SELECT id FROM supplements WHERE id = ? AND user_id = ?`, item.SupplementID, userID).Scan(&ok)
+			if errors.Is(err, sql.ErrNoRows) {
+				return fmt.Errorf("supplement %d: %w", item.SupplementID, store.ErrNotFound)
+			}
+			if err != nil {
+				return err
+			}
+			_, insertErr = tx.ExecContext(ctx,
+				`INSERT INTO routine_items(routine_id, supplement_id, position) VALUES(?, ?, ?)`,
+				routineID, item.SupplementID, pos)
+		default:
+			return fmt.Errorf("item %d: must reference an exercise or a supplement", pos)
 		}
-		if err != nil {
-			return err
-		}
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO routine_items(routine_id, exercise_id, position) VALUES(?, ?, ?)`,
-			routineID, exID, pos); err != nil {
-			return fmt.Errorf("insert routine_item: %w", err)
+		if insertErr != nil {
+			return fmt.Errorf("insert routine_item: %w", insertErr)
 		}
 	}
 	return nil

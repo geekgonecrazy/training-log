@@ -8,8 +8,8 @@ import type {
   IntakeStatus,
   Machine,
   PeriodReport,
-  ProgressionSuggestion,
   Routine,
+  RoutineItemInput,
   RoutineRun,
   RoutineRunCheckpoint,
   Session,
@@ -92,7 +92,8 @@ export const exercises = {
 
 export interface RoutineInput {
   name: string;
-  exerciseIds: string[];
+  // Ordered steps: exercises and/or supplements.
+  items: RoutineItemInput[];
   alternateSets: boolean;
   days?: DayOfWeek[];
 }

@@ -693,13 +693,20 @@ var createRoutineSchema = map[string]any{
 			"items": map[string]any{"enum": []string{"DAY_OF_WEEK_UNSPECIFIED", "DAY_OF_WEEK_MONDAY", "DAY_OF_WEEK_TUESDAY", "DAY_OF_WEEK_WEDNESDAY", "DAY_OF_WEEK_THURSDAY", "DAY_OF_WEEK_FRIDAY", "DAY_OF_WEEK_SATURDAY", "DAY_OF_WEEK_SUNDAY"}, "type": "string"},
 			"type":  "array",
 		},
-		"exerciseIds": map[string]any{
-			"items": map[string]any{"type": "integer"},
-			"type":  "array",
+		"items": map[string]any{
+			"items": map[string]any{
+				"additionalProperties": false,
+				"properties": map[string]any{
+					"exerciseId":   map[string]any{"type": "integer"},
+					"supplementId": map[string]any{"type": "integer"},
+				},
+				"type": "object",
+			},
+			"type": "array",
 		},
 		"name": map[string]any{"type": "string"},
 	},
-	"required": []string{"exerciseIds", "name"},
+	"required": []string{"items", "name"},
 	"type":     "object",
 }
 
@@ -734,7 +741,7 @@ func createRoutineTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPT
 	}
 	server.AddTool(&mcp.Tool{
 		Name:        "create_routine",
-		Description: "Create a routine from an ordered list of exercise IDs, optionally scheduled on days of the week.",
+		Description: "Create a routine from ordered items (each item: exercise_id XOR supplement_id), optionally scheduled on days of the week.",
 		InputSchema: createRoutineSchema,
 	}, handler)
 	schemas["create_routine"] = createRoutineSchema
@@ -750,11 +757,18 @@ var updateRoutineSchema = map[string]any{
 			"items": map[string]any{"enum": []string{"DAY_OF_WEEK_UNSPECIFIED", "DAY_OF_WEEK_MONDAY", "DAY_OF_WEEK_TUESDAY", "DAY_OF_WEEK_WEDNESDAY", "DAY_OF_WEEK_THURSDAY", "DAY_OF_WEEK_FRIDAY", "DAY_OF_WEEK_SATURDAY", "DAY_OF_WEEK_SUNDAY"}, "type": "string"},
 			"type":  "array",
 		},
-		"exerciseIds": map[string]any{
-			"items": map[string]any{"type": "integer"},
-			"type":  "array",
+		"id": map[string]any{"type": "integer"},
+		"items": map[string]any{
+			"items": map[string]any{
+				"additionalProperties": false,
+				"properties": map[string]any{
+					"exerciseId":   map[string]any{"type": "integer"},
+					"supplementId": map[string]any{"type": "integer"},
+				},
+				"type": "object",
+			},
+			"type": "array",
 		},
-		"id":   map[string]any{"type": "integer"},
 		"name": map[string]any{"type": "string"},
 	},
 	"required": []string{"id", "name"},
@@ -792,7 +806,7 @@ func updateRoutineTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPT
 	}
 	server.AddTool(&mcp.Tool{
 		Name:        "update_routine",
-		Description: "Rename a routine, reorder/replace its exercises, toggle alternate-sets, or set its scheduled days.",
+		Description: "Rename a routine, replace its ordered items (exercise_id XOR supplement_id), toggle alternate-sets, or set its scheduled days.",
 		InputSchema: updateRoutineSchema,
 	}, handler)
 	schemas["update_routine"] = updateRoutineSchema

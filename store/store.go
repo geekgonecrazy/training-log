@@ -199,10 +199,18 @@ type Routine struct {
 }
 
 type RoutineItem struct {
-	ID         int64
-	RoutineID  int64
-	ExerciseID int64
-	Position   int32
+	ID           int64
+	RoutineID    int64
+	ExerciseID   int64 // 0 = supplement item
+	SupplementID int64 // 0 = exercise item; exactly one of the two is set
+	Position     int32
+}
+
+// RoutineItemInput is one ordered step when creating/updating a routine:
+// exactly one of ExerciseID / SupplementID is non-zero.
+type RoutineItemInput struct {
+	ExerciseID   int64
+	SupplementID int64
 }
 
 type RoutineRun struct {
@@ -245,10 +253,12 @@ type RoutineStore interface {
 	List(ctx context.Context, userID int64, includeArchived bool) ([]*Routine, error)
 	Get(ctx context.Context, userID, id int64) (*Routine, error)
 	// Create inserts a routine and replaces its items with exerciseIDs in order.
-	Create(ctx context.Context, userID int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*Routine, error)
-	// Update changes name + alternateSets + the day schedule, and (if
-	// exerciseIDs non-nil) replaces the item set.
-	Update(ctx context.Context, userID, id int64, name string, exerciseIDs []int64, alternateSets bool, days []time.Weekday) (*Routine, error)
+	// Create inserts a routine and replaces its items with the given ordered
+	// steps (exercises and/or supplements).
+	Create(ctx context.Context, userID int64, name string, items []RoutineItemInput, alternateSets bool, days []time.Weekday) (*Routine, error)
+	// Update changes name + alternateSets + the day schedule, and (if items
+	// non-nil) replaces the item set.
+	Update(ctx context.Context, userID, id int64, name string, items []RoutineItemInput, alternateSets bool, days []time.Weekday) (*Routine, error)
 	Archive(ctx context.Context, userID, id int64, at time.Time) error
 
 	StartRun(ctx context.Context, userID, routineID int64, startedAt time.Time) (*RoutineRun, error)

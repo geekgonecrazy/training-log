@@ -66,8 +66,17 @@ export interface Exercise {
 export interface RoutineItem {
   id: string;
   routineId: string;
-  exerciseId: string;
+  // Exactly one of exerciseId / supplementId is set — routine items are
+  // ordered steps of either kind.
+  exerciseId?: string;
+  supplementId?: string;
   position: number;
+}
+
+// One ordered entry when creating/updating a routine.
+export interface RoutineItemInput {
+  exerciseId?: string;
+  supplementId?: string;
 }
 
 export type DayOfWeek =

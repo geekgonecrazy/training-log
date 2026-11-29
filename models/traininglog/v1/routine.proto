@@ -20,8 +20,18 @@ enum DayOfWeek {
 message RoutineItem {
   int64 id = 1;
   int64 routine_id = 2;
-  int64 exercise_id = 3;
+  // Exactly one of exercise_id / supplement_id is set: routine items are
+  // ordered steps that are either an exercise (sets) or a supplement
+  // (take/skip when the runner reaches it).
+  optional int64 exercise_id = 3;
   int32 position = 4;
+  optional int64 supplement_id = 5;
+}
+
+// One ordered entry when creating/updating a routine.
+message RoutineItemInput {
+  int64 exercise_id = 1;
+  int64 supplement_id = 2;
 }
 
 message Routine {
@@ -50,8 +60,8 @@ message GetRoutineResponse { Routine routine = 1; }
 
 message CreateRoutineRequest {
   string name = 1;
-  // Ordered list of exercise IDs that compose the routine.
-  repeated int64 exercise_ids = 2;
+  // Ordered steps: exercises and/or supplements, executed in this order.
+  repeated RoutineItemInput items = 2;
   bool alternate_sets = 3;
   // Days of the week the routine is scheduled for; empty = unscheduled.
   repeated DayOfWeek days = 4;
@@ -62,7 +72,7 @@ message UpdateRoutineRequest {
   int64 id = 1;
   string name = 2;
   // If non-empty, replaces the routine items in the given order.
-  repeated int64 exercise_ids = 3;
+  repeated RoutineItemInput items = 3;
   bool alternate_sets = 4;
   // Replaces the scheduled days; empty = unscheduled.
   repeated DayOfWeek days = 5;

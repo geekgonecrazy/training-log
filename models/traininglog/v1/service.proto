@@ -153,8 +153,8 @@ service TrainingService {
     option (google.api.http) = { post: "/v1/routines" body: "*" };
     option (mcp.tools.v1.method) = {
       scope: "write"
-      required: ["name", "exerciseIds"]
-      description: "Create a routine from an ordered list of exercise IDs, optionally scheduled on days of the week."
+      required: ["name", "items"]
+      description: "Create a routine from ordered items (each item: exercise_id XOR supplement_id), optionally scheduled on days of the week."
     };
   }
   rpc UpdateRoutine(UpdateRoutineRequest) returns (UpdateRoutineResponse) {
@@ -162,7 +162,7 @@ service TrainingService {
     option (mcp.tools.v1.method) = {
       scope: "write"
       required: ["id", "name"]
-      description: "Rename a routine, reorder/replace its exercises, toggle alternate-sets, or set its scheduled days."
+      description: "Rename a routine, replace its ordered items (exercise_id XOR supplement_id), toggle alternate-sets, or set its scheduled days."
     };
   }
   rpc ArchiveRoutine(ArchiveRoutineRequest) returns (ArchiveRoutineResponse) {

@@ -89,11 +89,15 @@ func (DayOfWeek) EnumDescriptor() ([]byte, []int) {
 }
 
 type RoutineItem struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	RoutineId     int64                  `protobuf:"varint,2,opt,name=routine_id,json=routineId,proto3" json:"routine_id,omitempty"`
-	ExerciseId    int64                  `protobuf:"varint,3,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
-	Position      int32                  `protobuf:"varint,4,opt,name=position,proto3" json:"position,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	RoutineId int64                  `protobuf:"varint,2,opt,name=routine_id,json=routineId,proto3" json:"routine_id,omitempty"`
+	// Exactly one of exercise_id / supplement_id is set: routine items are
+	// ordered steps that are either an exercise (sets) or a supplement
+	// (take/skip when the runner reaches it).
+	ExerciseId    *int64 `protobuf:"varint,3,opt,name=exercise_id,json=exerciseId,proto3,oneof" json:"exercise_id,omitempty"`
+	Position      int32  `protobuf:"varint,4,opt,name=position,proto3" json:"position,omitempty"`
+	SupplementId  *int64 `protobuf:"varint,5,opt,name=supplement_id,json=supplementId,proto3,oneof" json:"supplement_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -143,8 +147,8 @@ func (x *RoutineItem) GetRoutineId() int64 {
 }
 
 func (x *RoutineItem) GetExerciseId() int64 {
-	if x != nil {
-		return x.ExerciseId
+	if x != nil && x.ExerciseId != nil {
+		return *x.ExerciseId
 	}
 	return 0
 }
@@ -152,6 +156,66 @@ func (x *RoutineItem) GetExerciseId() int64 {
 func (x *RoutineItem) GetPosition() int32 {
 	if x != nil {
 		return x.Position
+	}
+	return 0
+}
+
+func (x *RoutineItem) GetSupplementId() int64 {
+	if x != nil && x.SupplementId != nil {
+		return *x.SupplementId
+	}
+	return 0
+}
+
+// One ordered entry when creating/updating a routine.
+type RoutineItemInput struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExerciseId    int64                  `protobuf:"varint,1,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
+	SupplementId  int64                  `protobuf:"varint,2,opt,name=supplement_id,json=supplementId,proto3" json:"supplement_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RoutineItemInput) Reset() {
+	*x = RoutineItemInput{}
+	mi := &file_traininglog_v1_routine_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoutineItemInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoutineItemInput) ProtoMessage() {}
+
+func (x *RoutineItemInput) ProtoReflect() protoreflect.Message {
+	mi := &file_traininglog_v1_routine_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoutineItemInput.ProtoReflect.Descriptor instead.
+func (*RoutineItemInput) Descriptor() ([]byte, []int) {
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RoutineItemInput) GetExerciseId() int64 {
+	if x != nil {
+		return x.ExerciseId
+	}
+	return 0
+}
+
+func (x *RoutineItemInput) GetSupplementId() int64 {
+	if x != nil {
+		return x.SupplementId
 	}
 	return 0
 }
@@ -175,7 +239,7 @@ type Routine struct {
 
 func (x *Routine) Reset() {
 	*x = Routine{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[1]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -187,7 +251,7 @@ func (x *Routine) String() string {
 func (*Routine) ProtoMessage() {}
 
 func (x *Routine) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[1]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -200,7 +264,7 @@ func (x *Routine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Routine.ProtoReflect.Descriptor instead.
 func (*Routine) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{1}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Routine) GetId() int64 {
@@ -261,7 +325,7 @@ type ListRoutinesRequest struct {
 
 func (x *ListRoutinesRequest) Reset() {
 	*x = ListRoutinesRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[2]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -273,7 +337,7 @@ func (x *ListRoutinesRequest) String() string {
 func (*ListRoutinesRequest) ProtoMessage() {}
 
 func (x *ListRoutinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[2]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -286,7 +350,7 @@ func (x *ListRoutinesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoutinesRequest.ProtoReflect.Descriptor instead.
 func (*ListRoutinesRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{2}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListRoutinesRequest) GetIncludeArchived() bool {
@@ -305,7 +369,7 @@ type ListRoutinesResponse struct {
 
 func (x *ListRoutinesResponse) Reset() {
 	*x = ListRoutinesResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[3]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -317,7 +381,7 @@ func (x *ListRoutinesResponse) String() string {
 func (*ListRoutinesResponse) ProtoMessage() {}
 
 func (x *ListRoutinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[3]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -330,7 +394,7 @@ func (x *ListRoutinesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoutinesResponse.ProtoReflect.Descriptor instead.
 func (*ListRoutinesResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{3}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListRoutinesResponse) GetRoutines() []*Routine {
@@ -349,7 +413,7 @@ type GetRoutineRequest struct {
 
 func (x *GetRoutineRequest) Reset() {
 	*x = GetRoutineRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[4]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -361,7 +425,7 @@ func (x *GetRoutineRequest) String() string {
 func (*GetRoutineRequest) ProtoMessage() {}
 
 func (x *GetRoutineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[4]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -374,7 +438,7 @@ func (x *GetRoutineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoutineRequest.ProtoReflect.Descriptor instead.
 func (*GetRoutineRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{4}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetRoutineRequest) GetId() int64 {
@@ -393,7 +457,7 @@ type GetRoutineResponse struct {
 
 func (x *GetRoutineResponse) Reset() {
 	*x = GetRoutineResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[5]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -405,7 +469,7 @@ func (x *GetRoutineResponse) String() string {
 func (*GetRoutineResponse) ProtoMessage() {}
 
 func (x *GetRoutineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[5]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -418,7 +482,7 @@ func (x *GetRoutineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoutineResponse.ProtoReflect.Descriptor instead.
 func (*GetRoutineResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{5}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetRoutineResponse) GetRoutine() *Routine {
@@ -431,9 +495,9 @@ func (x *GetRoutineResponse) GetRoutine() *Routine {
 type CreateRoutineRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Ordered list of exercise IDs that compose the routine.
-	ExerciseIds   []int64 `protobuf:"varint,2,rep,packed,name=exercise_ids,json=exerciseIds,proto3" json:"exercise_ids,omitempty"`
-	AlternateSets bool    `protobuf:"varint,3,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
+	// Ordered steps: exercises and/or supplements, executed in this order.
+	Items         []*RoutineItemInput `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
+	AlternateSets bool                `protobuf:"varint,3,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
 	// Days of the week the routine is scheduled for; empty = unscheduled.
 	Days          []DayOfWeek `protobuf:"varint,4,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -442,7 +506,7 @@ type CreateRoutineRequest struct {
 
 func (x *CreateRoutineRequest) Reset() {
 	*x = CreateRoutineRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[6]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -454,7 +518,7 @@ func (x *CreateRoutineRequest) String() string {
 func (*CreateRoutineRequest) ProtoMessage() {}
 
 func (x *CreateRoutineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[6]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -467,7 +531,7 @@ func (x *CreateRoutineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoutineRequest.ProtoReflect.Descriptor instead.
 func (*CreateRoutineRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{6}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateRoutineRequest) GetName() string {
@@ -477,9 +541,9 @@ func (x *CreateRoutineRequest) GetName() string {
 	return ""
 }
 
-func (x *CreateRoutineRequest) GetExerciseIds() []int64 {
+func (x *CreateRoutineRequest) GetItems() []*RoutineItemInput {
 	if x != nil {
-		return x.ExerciseIds
+		return x.Items
 	}
 	return nil
 }
@@ -507,7 +571,7 @@ type CreateRoutineResponse struct {
 
 func (x *CreateRoutineResponse) Reset() {
 	*x = CreateRoutineResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[7]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -519,7 +583,7 @@ func (x *CreateRoutineResponse) String() string {
 func (*CreateRoutineResponse) ProtoMessage() {}
 
 func (x *CreateRoutineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[7]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -532,7 +596,7 @@ func (x *CreateRoutineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoutineResponse.ProtoReflect.Descriptor instead.
 func (*CreateRoutineResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{7}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateRoutineResponse) GetRoutine() *Routine {
@@ -547,8 +611,8 @@ type UpdateRoutineRequest struct {
 	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// If non-empty, replaces the routine items in the given order.
-	ExerciseIds   []int64 `protobuf:"varint,3,rep,packed,name=exercise_ids,json=exerciseIds,proto3" json:"exercise_ids,omitempty"`
-	AlternateSets bool    `protobuf:"varint,4,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
+	Items         []*RoutineItemInput `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	AlternateSets bool                `protobuf:"varint,4,opt,name=alternate_sets,json=alternateSets,proto3" json:"alternate_sets,omitempty"`
 	// Replaces the scheduled days; empty = unscheduled.
 	Days          []DayOfWeek `protobuf:"varint,5,rep,packed,name=days,proto3,enum=traininglog.v1.DayOfWeek" json:"days,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -557,7 +621,7 @@ type UpdateRoutineRequest struct {
 
 func (x *UpdateRoutineRequest) Reset() {
 	*x = UpdateRoutineRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[8]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -569,7 +633,7 @@ func (x *UpdateRoutineRequest) String() string {
 func (*UpdateRoutineRequest) ProtoMessage() {}
 
 func (x *UpdateRoutineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[8]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -582,7 +646,7 @@ func (x *UpdateRoutineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoutineRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRoutineRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{8}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateRoutineRequest) GetId() int64 {
@@ -599,9 +663,9 @@ func (x *UpdateRoutineRequest) GetName() string {
 	return ""
 }
 
-func (x *UpdateRoutineRequest) GetExerciseIds() []int64 {
+func (x *UpdateRoutineRequest) GetItems() []*RoutineItemInput {
 	if x != nil {
-		return x.ExerciseIds
+		return x.Items
 	}
 	return nil
 }
@@ -629,7 +693,7 @@ type UpdateRoutineResponse struct {
 
 func (x *UpdateRoutineResponse) Reset() {
 	*x = UpdateRoutineResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[9]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +705,7 @@ func (x *UpdateRoutineResponse) String() string {
 func (*UpdateRoutineResponse) ProtoMessage() {}
 
 func (x *UpdateRoutineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[9]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -654,7 +718,7 @@ func (x *UpdateRoutineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoutineResponse.ProtoReflect.Descriptor instead.
 func (*UpdateRoutineResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{9}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateRoutineResponse) GetRoutine() *Routine {
@@ -673,7 +737,7 @@ type ArchiveRoutineRequest struct {
 
 func (x *ArchiveRoutineRequest) Reset() {
 	*x = ArchiveRoutineRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[10]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -685,7 +749,7 @@ func (x *ArchiveRoutineRequest) String() string {
 func (*ArchiveRoutineRequest) ProtoMessage() {}
 
 func (x *ArchiveRoutineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[10]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -698,7 +762,7 @@ func (x *ArchiveRoutineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveRoutineRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveRoutineRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{10}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ArchiveRoutineRequest) GetId() int64 {
@@ -716,7 +780,7 @@ type ArchiveRoutineResponse struct {
 
 func (x *ArchiveRoutineResponse) Reset() {
 	*x = ArchiveRoutineResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[11]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -728,7 +792,7 @@ func (x *ArchiveRoutineResponse) String() string {
 func (*ArchiveRoutineResponse) ProtoMessage() {}
 
 func (x *ArchiveRoutineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[11]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -741,7 +805,7 @@ func (x *ArchiveRoutineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveRoutineResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveRoutineResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{11}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{12}
 }
 
 type RoutineRun struct {
@@ -761,7 +825,7 @@ type RoutineRun struct {
 
 func (x *RoutineRun) Reset() {
 	*x = RoutineRun{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[12]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +837,7 @@ func (x *RoutineRun) String() string {
 func (*RoutineRun) ProtoMessage() {}
 
 func (x *RoutineRun) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[12]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +850,7 @@ func (x *RoutineRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoutineRun.ProtoReflect.Descriptor instead.
 func (*RoutineRun) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{12}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RoutineRun) GetId() int64 {
@@ -866,7 +930,7 @@ type RoutineRunCheckpoint struct {
 
 func (x *RoutineRunCheckpoint) Reset() {
 	*x = RoutineRunCheckpoint{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[13]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -878,7 +942,7 @@ func (x *RoutineRunCheckpoint) String() string {
 func (*RoutineRunCheckpoint) ProtoMessage() {}
 
 func (x *RoutineRunCheckpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[13]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -891,7 +955,7 @@ func (x *RoutineRunCheckpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoutineRunCheckpoint.ProtoReflect.Descriptor instead.
 func (*RoutineRunCheckpoint) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{13}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RoutineRunCheckpoint) GetCursor() int32 {
@@ -961,7 +1025,7 @@ type RoutineItemState struct {
 
 func (x *RoutineItemState) Reset() {
 	*x = RoutineItemState{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[14]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -973,7 +1037,7 @@ func (x *RoutineItemState) String() string {
 func (*RoutineItemState) ProtoMessage() {}
 
 func (x *RoutineItemState) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[14]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -986,7 +1050,7 @@ func (x *RoutineItemState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoutineItemState.ProtoReflect.Descriptor instead.
 func (*RoutineItemState) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{14}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RoutineItemState) GetSetsDone() int32 {
@@ -1019,7 +1083,7 @@ type GetRoutineRunRequest struct {
 
 func (x *GetRoutineRunRequest) Reset() {
 	*x = GetRoutineRunRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[15]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1031,7 +1095,7 @@ func (x *GetRoutineRunRequest) String() string {
 func (*GetRoutineRunRequest) ProtoMessage() {}
 
 func (x *GetRoutineRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[15]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1044,7 +1108,7 @@ func (x *GetRoutineRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoutineRunRequest.ProtoReflect.Descriptor instead.
 func (*GetRoutineRunRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{15}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetRoutineRunRequest) GetId() int64 {
@@ -1063,7 +1127,7 @@ type GetRoutineRunResponse struct {
 
 func (x *GetRoutineRunResponse) Reset() {
 	*x = GetRoutineRunResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[16]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1075,7 +1139,7 @@ func (x *GetRoutineRunResponse) String() string {
 func (*GetRoutineRunResponse) ProtoMessage() {}
 
 func (x *GetRoutineRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[16]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1088,7 +1152,7 @@ func (x *GetRoutineRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoutineRunResponse.ProtoReflect.Descriptor instead.
 func (*GetRoutineRunResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{16}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetRoutineRunResponse) GetRun() *RoutineRun {
@@ -1108,7 +1172,7 @@ type CheckpointRunRequest struct {
 
 func (x *CheckpointRunRequest) Reset() {
 	*x = CheckpointRunRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[17]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1120,7 +1184,7 @@ func (x *CheckpointRunRequest) String() string {
 func (*CheckpointRunRequest) ProtoMessage() {}
 
 func (x *CheckpointRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[17]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1133,7 +1197,7 @@ func (x *CheckpointRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckpointRunRequest.ProtoReflect.Descriptor instead.
 func (*CheckpointRunRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{17}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CheckpointRunRequest) GetRunId() int64 {
@@ -1159,7 +1223,7 @@ type CheckpointRunResponse struct {
 
 func (x *CheckpointRunResponse) Reset() {
 	*x = CheckpointRunResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[18]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1171,7 +1235,7 @@ func (x *CheckpointRunResponse) String() string {
 func (*CheckpointRunResponse) ProtoMessage() {}
 
 func (x *CheckpointRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[18]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1184,7 +1248,7 @@ func (x *CheckpointRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckpointRunResponse.ProtoReflect.Descriptor instead.
 func (*CheckpointRunResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{18}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CheckpointRunResponse) GetRun() *RoutineRun {
@@ -1203,7 +1267,7 @@ type StartRoutineRequest struct {
 
 func (x *StartRoutineRequest) Reset() {
 	*x = StartRoutineRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[19]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1215,7 +1279,7 @@ func (x *StartRoutineRequest) String() string {
 func (*StartRoutineRequest) ProtoMessage() {}
 
 func (x *StartRoutineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[19]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1228,7 +1292,7 @@ func (x *StartRoutineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRoutineRequest.ProtoReflect.Descriptor instead.
 func (*StartRoutineRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{19}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StartRoutineRequest) GetRoutineId() int64 {
@@ -1247,7 +1311,7 @@ type StartRoutineResponse struct {
 
 func (x *StartRoutineResponse) Reset() {
 	*x = StartRoutineResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[20]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1259,7 +1323,7 @@ func (x *StartRoutineResponse) String() string {
 func (*StartRoutineResponse) ProtoMessage() {}
 
 func (x *StartRoutineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[20]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1272,7 +1336,7 @@ func (x *StartRoutineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRoutineResponse.ProtoReflect.Descriptor instead.
 func (*StartRoutineResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{20}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *StartRoutineResponse) GetRun() *RoutineRun {
@@ -1293,7 +1357,7 @@ type EndRoutineRunRequest struct {
 
 func (x *EndRoutineRunRequest) Reset() {
 	*x = EndRoutineRunRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[21]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1305,7 +1369,7 @@ func (x *EndRoutineRunRequest) String() string {
 func (*EndRoutineRunRequest) ProtoMessage() {}
 
 func (x *EndRoutineRunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[21]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1318,7 +1382,7 @@ func (x *EndRoutineRunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndRoutineRunRequest.ProtoReflect.Descriptor instead.
 func (*EndRoutineRunRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{21}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *EndRoutineRunRequest) GetRunId() int64 {
@@ -1344,7 +1408,7 @@ type EndRoutineRunResponse struct {
 
 func (x *EndRoutineRunResponse) Reset() {
 	*x = EndRoutineRunResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[22]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1356,7 +1420,7 @@ func (x *EndRoutineRunResponse) String() string {
 func (*EndRoutineRunResponse) ProtoMessage() {}
 
 func (x *EndRoutineRunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[22]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1369,7 +1433,7 @@ func (x *EndRoutineRunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndRoutineRunResponse.ProtoReflect.Descriptor instead.
 func (*EndRoutineRunResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{22}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *EndRoutineRunResponse) GetRun() *RoutineRun {
@@ -1391,7 +1455,7 @@ type ActiveRoutineRun struct {
 
 func (x *ActiveRoutineRun) Reset() {
 	*x = ActiveRoutineRun{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[23]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +1467,7 @@ func (x *ActiveRoutineRun) String() string {
 func (*ActiveRoutineRun) ProtoMessage() {}
 
 func (x *ActiveRoutineRun) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[23]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1416,7 +1480,7 @@ func (x *ActiveRoutineRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActiveRoutineRun.ProtoReflect.Descriptor instead.
 func (*ActiveRoutineRun) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{23}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ActiveRoutineRun) GetRun() *RoutineRun {
@@ -1441,7 +1505,7 @@ type ListActiveRunsRequest struct {
 
 func (x *ListActiveRunsRequest) Reset() {
 	*x = ListActiveRunsRequest{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[24]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1517,7 @@ func (x *ListActiveRunsRequest) String() string {
 func (*ListActiveRunsRequest) ProtoMessage() {}
 
 func (x *ListActiveRunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[24]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1530,7 @@ func (x *ListActiveRunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActiveRunsRequest.ProtoReflect.Descriptor instead.
 func (*ListActiveRunsRequest) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{24}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{25}
 }
 
 type ListActiveRunsResponse struct {
@@ -1478,7 +1542,7 @@ type ListActiveRunsResponse struct {
 
 func (x *ListActiveRunsResponse) Reset() {
 	*x = ListActiveRunsResponse{}
-	mi := &file_traininglog_v1_routine_proto_msgTypes[25]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1490,7 +1554,7 @@ func (x *ListActiveRunsResponse) String() string {
 func (*ListActiveRunsResponse) ProtoMessage() {}
 
 func (x *ListActiveRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_traininglog_v1_routine_proto_msgTypes[25]
+	mi := &file_traininglog_v1_routine_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1503,7 +1567,7 @@ func (x *ListActiveRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListActiveRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListActiveRunsResponse) Descriptor() ([]byte, []int) {
-	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{25}
+	return file_traininglog_v1_routine_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListActiveRunsResponse) GetRuns() []*ActiveRoutineRun {
@@ -1517,14 +1581,21 @@ var File_traininglog_v1_routine_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\n" +
-	"\x1ctraininglog/v1/routine.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"y\n" +
+	"\x1ctraininglog/v1/routine.proto\x12\x0etraininglog.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xca\x01\n" +
 	"\vRoutineItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
-	"routine_id\x18\x02 \x01(\x03R\troutineId\x12\x1f\n" +
-	"\vexercise_id\x18\x03 \x01(\x03R\n" +
-	"exerciseId\x12\x1a\n" +
-	"\bposition\x18\x04 \x01(\x05R\bposition\"\xc3\x02\n" +
+	"routine_id\x18\x02 \x01(\x03R\troutineId\x12$\n" +
+	"\vexercise_id\x18\x03 \x01(\x03H\x00R\n" +
+	"exerciseId\x88\x01\x01\x12\x1a\n" +
+	"\bposition\x18\x04 \x01(\x05R\bposition\x12(\n" +
+	"\rsupplement_id\x18\x05 \x01(\x03H\x01R\fsupplementId\x88\x01\x01B\x0e\n" +
+	"\f_exercise_idB\x10\n" +
+	"\x0e_supplement_id\"X\n" +
+	"\x10RoutineItemInput\x12\x1f\n" +
+	"\vexercise_id\x18\x01 \x01(\x03R\n" +
+	"exerciseId\x12#\n" +
+	"\rsupplement_id\x18\x02 \x01(\x03R\fsupplementId\"\xc3\x02\n" +
 	"\aRoutine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
@@ -1543,18 +1614,18 @@ const file_traininglog_v1_routine_proto_rawDesc = "" +
 	"\x11GetRoutineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"G\n" +
 	"\x12GetRoutineResponse\x121\n" +
-	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xa3\x01\n" +
+	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xb8\x01\n" +
 	"\x14CreateRoutineRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
-	"\fexercise_ids\x18\x02 \x03(\x03R\vexerciseIds\x12%\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x126\n" +
+	"\x05items\x18\x02 \x03(\v2 .traininglog.v1.RoutineItemInputR\x05items\x12%\n" +
 	"\x0ealternate_sets\x18\x03 \x01(\bR\ralternateSets\x12-\n" +
 	"\x04days\x18\x04 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\"J\n" +
 	"\x15CreateRoutineResponse\x121\n" +
-	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xb3\x01\n" +
+	"\aroutine\x18\x01 \x01(\v2\x17.traininglog.v1.RoutineR\aroutine\"\xc8\x01\n" +
 	"\x14UpdateRoutineRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12!\n" +
-	"\fexercise_ids\x18\x03 \x03(\x03R\vexerciseIds\x12%\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x126\n" +
+	"\x05items\x18\x03 \x03(\v2 .traininglog.v1.RoutineItemInputR\x05items\x12%\n" +
 	"\x0ealternate_sets\x18\x04 \x01(\bR\ralternateSets\x12-\n" +
 	"\x04days\x18\x05 \x03(\x0e2\x19.traininglog.v1.DayOfWeekR\x04days\"J\n" +
 	"\x15UpdateRoutineResponse\x121\n" +
@@ -1649,66 +1720,69 @@ func file_traininglog_v1_routine_proto_rawDescGZIP() []byte {
 }
 
 var file_traininglog_v1_routine_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_traininglog_v1_routine_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_traininglog_v1_routine_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_traininglog_v1_routine_proto_goTypes = []any{
 	(DayOfWeek)(0),                 // 0: traininglog.v1.DayOfWeek
 	(*RoutineItem)(nil),            // 1: traininglog.v1.RoutineItem
-	(*Routine)(nil),                // 2: traininglog.v1.Routine
-	(*ListRoutinesRequest)(nil),    // 3: traininglog.v1.ListRoutinesRequest
-	(*ListRoutinesResponse)(nil),   // 4: traininglog.v1.ListRoutinesResponse
-	(*GetRoutineRequest)(nil),      // 5: traininglog.v1.GetRoutineRequest
-	(*GetRoutineResponse)(nil),     // 6: traininglog.v1.GetRoutineResponse
-	(*CreateRoutineRequest)(nil),   // 7: traininglog.v1.CreateRoutineRequest
-	(*CreateRoutineResponse)(nil),  // 8: traininglog.v1.CreateRoutineResponse
-	(*UpdateRoutineRequest)(nil),   // 9: traininglog.v1.UpdateRoutineRequest
-	(*UpdateRoutineResponse)(nil),  // 10: traininglog.v1.UpdateRoutineResponse
-	(*ArchiveRoutineRequest)(nil),  // 11: traininglog.v1.ArchiveRoutineRequest
-	(*ArchiveRoutineResponse)(nil), // 12: traininglog.v1.ArchiveRoutineResponse
-	(*RoutineRun)(nil),             // 13: traininglog.v1.RoutineRun
-	(*RoutineRunCheckpoint)(nil),   // 14: traininglog.v1.RoutineRunCheckpoint
-	(*RoutineItemState)(nil),       // 15: traininglog.v1.RoutineItemState
-	(*GetRoutineRunRequest)(nil),   // 16: traininglog.v1.GetRoutineRunRequest
-	(*GetRoutineRunResponse)(nil),  // 17: traininglog.v1.GetRoutineRunResponse
-	(*CheckpointRunRequest)(nil),   // 18: traininglog.v1.CheckpointRunRequest
-	(*CheckpointRunResponse)(nil),  // 19: traininglog.v1.CheckpointRunResponse
-	(*StartRoutineRequest)(nil),    // 20: traininglog.v1.StartRoutineRequest
-	(*StartRoutineResponse)(nil),   // 21: traininglog.v1.StartRoutineResponse
-	(*EndRoutineRunRequest)(nil),   // 22: traininglog.v1.EndRoutineRunRequest
-	(*EndRoutineRunResponse)(nil),  // 23: traininglog.v1.EndRoutineRunResponse
-	(*ActiveRoutineRun)(nil),       // 24: traininglog.v1.ActiveRoutineRun
-	(*ListActiveRunsRequest)(nil),  // 25: traininglog.v1.ListActiveRunsRequest
-	(*ListActiveRunsResponse)(nil), // 26: traininglog.v1.ListActiveRunsResponse
-	(*timestamppb.Timestamp)(nil),  // 27: google.protobuf.Timestamp
+	(*RoutineItemInput)(nil),       // 2: traininglog.v1.RoutineItemInput
+	(*Routine)(nil),                // 3: traininglog.v1.Routine
+	(*ListRoutinesRequest)(nil),    // 4: traininglog.v1.ListRoutinesRequest
+	(*ListRoutinesResponse)(nil),   // 5: traininglog.v1.ListRoutinesResponse
+	(*GetRoutineRequest)(nil),      // 6: traininglog.v1.GetRoutineRequest
+	(*GetRoutineResponse)(nil),     // 7: traininglog.v1.GetRoutineResponse
+	(*CreateRoutineRequest)(nil),   // 8: traininglog.v1.CreateRoutineRequest
+	(*CreateRoutineResponse)(nil),  // 9: traininglog.v1.CreateRoutineResponse
+	(*UpdateRoutineRequest)(nil),   // 10: traininglog.v1.UpdateRoutineRequest
+	(*UpdateRoutineResponse)(nil),  // 11: traininglog.v1.UpdateRoutineResponse
+	(*ArchiveRoutineRequest)(nil),  // 12: traininglog.v1.ArchiveRoutineRequest
+	(*ArchiveRoutineResponse)(nil), // 13: traininglog.v1.ArchiveRoutineResponse
+	(*RoutineRun)(nil),             // 14: traininglog.v1.RoutineRun
+	(*RoutineRunCheckpoint)(nil),   // 15: traininglog.v1.RoutineRunCheckpoint
+	(*RoutineItemState)(nil),       // 16: traininglog.v1.RoutineItemState
+	(*GetRoutineRunRequest)(nil),   // 17: traininglog.v1.GetRoutineRunRequest
+	(*GetRoutineRunResponse)(nil),  // 18: traininglog.v1.GetRoutineRunResponse
+	(*CheckpointRunRequest)(nil),   // 19: traininglog.v1.CheckpointRunRequest
+	(*CheckpointRunResponse)(nil),  // 20: traininglog.v1.CheckpointRunResponse
+	(*StartRoutineRequest)(nil),    // 21: traininglog.v1.StartRoutineRequest
+	(*StartRoutineResponse)(nil),   // 22: traininglog.v1.StartRoutineResponse
+	(*EndRoutineRunRequest)(nil),   // 23: traininglog.v1.EndRoutineRunRequest
+	(*EndRoutineRunResponse)(nil),  // 24: traininglog.v1.EndRoutineRunResponse
+	(*ActiveRoutineRun)(nil),       // 25: traininglog.v1.ActiveRoutineRun
+	(*ListActiveRunsRequest)(nil),  // 26: traininglog.v1.ListActiveRunsRequest
+	(*ListActiveRunsResponse)(nil), // 27: traininglog.v1.ListActiveRunsResponse
+	(*timestamppb.Timestamp)(nil),  // 28: google.protobuf.Timestamp
 }
 var file_traininglog_v1_routine_proto_depIdxs = []int32{
-	27, // 0: traininglog.v1.Routine.created_at:type_name -> google.protobuf.Timestamp
-	27, // 1: traininglog.v1.Routine.archived_at:type_name -> google.protobuf.Timestamp
+	28, // 0: traininglog.v1.Routine.created_at:type_name -> google.protobuf.Timestamp
+	28, // 1: traininglog.v1.Routine.archived_at:type_name -> google.protobuf.Timestamp
 	1,  // 2: traininglog.v1.Routine.items:type_name -> traininglog.v1.RoutineItem
 	0,  // 3: traininglog.v1.Routine.days:type_name -> traininglog.v1.DayOfWeek
-	2,  // 4: traininglog.v1.ListRoutinesResponse.routines:type_name -> traininglog.v1.Routine
-	2,  // 5: traininglog.v1.GetRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	0,  // 6: traininglog.v1.CreateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
-	2,  // 7: traininglog.v1.CreateRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	0,  // 8: traininglog.v1.UpdateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
-	2,  // 9: traininglog.v1.UpdateRoutineResponse.routine:type_name -> traininglog.v1.Routine
-	27, // 10: traininglog.v1.RoutineRun.started_at:type_name -> google.protobuf.Timestamp
-	27, // 11: traininglog.v1.RoutineRun.ended_at:type_name -> google.protobuf.Timestamp
-	14, // 12: traininglog.v1.RoutineRun.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
-	27, // 13: traininglog.v1.RoutineRun.checkpointed_at:type_name -> google.protobuf.Timestamp
-	15, // 14: traininglog.v1.RoutineRunCheckpoint.items:type_name -> traininglog.v1.RoutineItemState
-	27, // 15: traininglog.v1.RoutineRunCheckpoint.set_started_at:type_name -> google.protobuf.Timestamp
-	13, // 16: traininglog.v1.GetRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	14, // 17: traininglog.v1.CheckpointRunRequest.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
-	13, // 18: traininglog.v1.CheckpointRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	13, // 19: traininglog.v1.StartRoutineResponse.run:type_name -> traininglog.v1.RoutineRun
-	13, // 20: traininglog.v1.EndRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
-	13, // 21: traininglog.v1.ActiveRoutineRun.run:type_name -> traininglog.v1.RoutineRun
-	24, // 22: traininglog.v1.ListActiveRunsResponse.runs:type_name -> traininglog.v1.ActiveRoutineRun
-	23, // [23:23] is the sub-list for method output_type
-	23, // [23:23] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	3,  // 4: traininglog.v1.ListRoutinesResponse.routines:type_name -> traininglog.v1.Routine
+	3,  // 5: traininglog.v1.GetRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	2,  // 6: traininglog.v1.CreateRoutineRequest.items:type_name -> traininglog.v1.RoutineItemInput
+	0,  // 7: traininglog.v1.CreateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
+	3,  // 8: traininglog.v1.CreateRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	2,  // 9: traininglog.v1.UpdateRoutineRequest.items:type_name -> traininglog.v1.RoutineItemInput
+	0,  // 10: traininglog.v1.UpdateRoutineRequest.days:type_name -> traininglog.v1.DayOfWeek
+	3,  // 11: traininglog.v1.UpdateRoutineResponse.routine:type_name -> traininglog.v1.Routine
+	28, // 12: traininglog.v1.RoutineRun.started_at:type_name -> google.protobuf.Timestamp
+	28, // 13: traininglog.v1.RoutineRun.ended_at:type_name -> google.protobuf.Timestamp
+	15, // 14: traininglog.v1.RoutineRun.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
+	28, // 15: traininglog.v1.RoutineRun.checkpointed_at:type_name -> google.protobuf.Timestamp
+	16, // 16: traininglog.v1.RoutineRunCheckpoint.items:type_name -> traininglog.v1.RoutineItemState
+	28, // 17: traininglog.v1.RoutineRunCheckpoint.set_started_at:type_name -> google.protobuf.Timestamp
+	14, // 18: traininglog.v1.GetRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	15, // 19: traininglog.v1.CheckpointRunRequest.checkpoint:type_name -> traininglog.v1.RoutineRunCheckpoint
+	14, // 20: traininglog.v1.CheckpointRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	14, // 21: traininglog.v1.StartRoutineResponse.run:type_name -> traininglog.v1.RoutineRun
+	14, // 22: traininglog.v1.EndRoutineRunResponse.run:type_name -> traininglog.v1.RoutineRun
+	14, // 23: traininglog.v1.ActiveRoutineRun.run:type_name -> traininglog.v1.RoutineRun
+	25, // 24: traininglog.v1.ListActiveRunsResponse.runs:type_name -> traininglog.v1.ActiveRoutineRun
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_traininglog_v1_routine_proto_init() }
@@ -1716,17 +1790,18 @@ func file_traininglog_v1_routine_proto_init() {
 	if File_traininglog_v1_routine_proto != nil {
 		return
 	}
-	file_traininglog_v1_routine_proto_msgTypes[1].OneofWrappers = []any{}
-	file_traininglog_v1_routine_proto_msgTypes[12].OneofWrappers = []any{}
+	file_traininglog_v1_routine_proto_msgTypes[0].OneofWrappers = []any{}
+	file_traininglog_v1_routine_proto_msgTypes[2].OneofWrappers = []any{}
 	file_traininglog_v1_routine_proto_msgTypes[13].OneofWrappers = []any{}
-	file_traininglog_v1_routine_proto_msgTypes[21].OneofWrappers = []any{}
+	file_traininglog_v1_routine_proto_msgTypes[14].OneofWrappers = []any{}
+	file_traininglog_v1_routine_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_traininglog_v1_routine_proto_rawDesc), len(file_traininglog_v1_routine_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   26,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

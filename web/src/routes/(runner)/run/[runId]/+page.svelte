@@ -57,11 +57,10 @@
   // Overall routine effort, rated on the done screen.
   let overallRpe: number | null = null;
 
-  // Routine supplements for the run flow: pre-workout on the first ready
-  // screen, post-workout on the done screen. Intake state (per supplement)
-  // comes from today's intakes, so marking here also marks the dashboard —
-  // one prompt per supplement per day.
-  let routineSupps: Supplement[] = [];
+  // Routine supplements appear as ordered steps in the run (Take/Skip when
+  // the runner reaches them). Intake state (per supplement, today) keeps
+  // prompts deduped with the dashboard — one mark per supplement per day.
+  let suppsById: Map<string, Supplement> = new Map();
   let intakeState: Map<string, IntakeStatus> = new Map();
 
   function rebuildIntakeState(intakes: SupplementIntake[]) {
@@ -94,34 +93,42 @@
     return { from: dayStart.toISOString(), to: dayEnd.toISOString(), limit: 100 };
   }
 
-  // Pre/post-workout picks: this routine's linked supplements by timing.
-  $: preWorkoutSupps = routineSupps.filter(
-    (s) => s.timing === 'SUPPLEMENT_TIMING_PRE_WORKOUT' && s.routineIds?.includes(routineId)
-  );
-  // Done screen: EVERYTHING linked to this routine that isn't already taken
-  // today — post-workout first, then the rest (evening/lunch doses get their
-  // prompt here too). Already-taken ones drop off; skipped keep their badge.
-  const TIMING_RANK: Record<string, number> = {
-    SUPPLEMENT_TIMING_POST_WORKOUT: 0,
-    SUPPLEMENT_TIMING_MORNING: 1,
-    SUPPLEMENT_TIMING_EVENING: 2,
-    SUPPLEMENT_TIMING_CUSTOM: 3,
-    SUPPLEMENT_TIMING_UNSPECIFIED: 4
-  };
-  $: doneSupps = routineSupps
-    .filter(
-      (s) =>
-        s.routineIds?.includes(routineId) &&
-        intakeState.get(s.id) !== 'INTAKE_STATUS_TAKEN'
-    )
-    .sort(
-      (a, b) =>
-        (TIMING_RANK[a.timing] ?? 5) - (TIMING_RANK[b.timing] ?? 5) ||
-        a.name.localeCompare(b.name)
-    );
+  // Supplement steps: Take/Skip logs the intake (deduped per day) and
+  // advances the run.
+  async function takeSupplementStep() {
+    const sup = currentItemSupplement;
+    if (!sup || !currentItemState) return;
+    await markIntake(sup, 'INTAKE_STATUS_TAKEN');
+    itemStates[cursor].setsDone += 1;
+    itemStates[cursor].skipped = false;
+    itemStates = [...itemStates];
+    advance(cursor);
+  }
+
+  async function skipSupplementStep() {
+    const sup = currentItemSupplement;
+    if (!sup || !currentItemState) return;
+    if (intakeState.get(sup.id) === undefined) {
+      await markIntake(sup, 'INTAKE_STATUS_SKIPPED');
+    }
+    itemStates[cursor].skipped = true;
+    itemStates = [...itemStates];
+    advance(cursor);
+  }
+
+  // For a supplement already marked today — just move on.
+  function advanceSupplementStep() {
+    if (!currentItemState) return;
+    itemStates[cursor].setsDone += 1;
+    itemStates[cursor].skipped = false;
+    itemStates = [...itemStates];
+    advance(cursor);
+  }
 
   $: current = cursor >= 0 ? routine?.items[cursor] : null;
-  $: currentEx = current ? exercisesById.get(current.exerciseId) : null;
+  $: currentEx = current?.exerciseId ? exercisesById.get(current.exerciseId) : null;
+  // Supplement items are Take/Skip steps in the run, not exercises.
+  $: currentItemSupplement = current?.supplementId ? suppsById.get(current.supplementId) : null;
   $: currentMachine = currentEx?.machineId ? machinesById.get(currentEx.machineId) : null;
   $: currentItemState = cursor >= 0 ? itemStates[cursor] : null;
   // The set we're about to do = (sets already done) + 1.
@@ -143,12 +150,12 @@
     routine = r.routine;
     exercisesById = new Map((ex.exercises ?? []).map((e) => [e.id, e]));
     machinesById = new Map((m.machines ?? []).map((x) => [x.id, x]));
-    routineSupps = s.supplements ?? [];
+    suppsById = new Map((s.supplements ?? []).map((sup) => [sup.id, sup]));
     rebuildIntakeState(i.intakes ?? []);
     mode = routine.alternateSets ? 'alternating' : 'sequential';
 
     itemStates = routine.items.map((it) => {
-      const eItem = exercisesById.get(it.exerciseId);
+      const eItem = it.exerciseId ? exercisesById.get(it.exerciseId) : undefined;
       return {
         setsDone: 0,
         totalSets: eItem?.goalSets && eItem.goalSets > 0 ? eItem.goalSets : 1,
@@ -275,7 +282,7 @@
 
     // Read the exercise directly — reactive `currentEx` is stale until the
     // next update cycle.
-    const ex = exercisesById.get(routine.items[cp.cursor].exerciseId) ?? null;
+    const ex = exercisesById.get(routine.items[cp.cursor].exerciseId ?? '') ?? null;
 
     switch (cp.phase) {
       case 'running': {
@@ -361,7 +368,7 @@
     // The service worker queues this offline and replays it on reconnect.
     await sessions.log({
       clientId: uuid(),
-      exerciseId: current.exerciseId,
+      exerciseId: currentEx.id,
       routineRunId: runId,
       startedAt: new Date(setStartedAt || Date.now()).toISOString(),
       endedAt: new Date().toISOString(),
@@ -458,27 +465,6 @@
       </span>
       <h1 style="font-size: 2rem;">Routine complete</h1>
       <p class="muted">Nice work.</p>
-      {#if doneSupps.length > 0}
-        <div class="card" style="width: 100%; margin: 1rem 0; padding: 0.75rem 0.9rem; max-width: 26rem;">
-          <div class="muted" style="font-size: 0.8rem; margin-bottom: 0.4rem;">Supplements</div>
-          {#each doneSupps as s (s.id)}
-            <div class="row" style="padding: 0.35rem 0;">
-              <div class="grow">
-                <strong>{s.name}</strong>
-                <span class="muted tabular" style="font-size: 0.85rem;">
-                  {s.dosage}{s.unit ? ` ${s.unit}` : ''}{timingLabel(s.timing, s.customTimingLabel) ? ` · ${timingLabel(s.timing, s.customTimingLabel)}` : ''}
-                </span>
-              </div>
-              {#if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
-                <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
-              {:else}
-                <button class="primary" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
-                <button class="ghost" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_SKIPPED')}>Skip</button>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      {/if}
       <div class="field" style="text-align: center; margin-top: 1rem;">
         <div class="field-label">Overall effort (RPE)</div>
         <RpePicker bind:value={overallRpe} />
@@ -527,29 +513,50 @@
       {/if}
     </div>
 
-    {#if phase === 'ready'}
+    {#if phase === 'ready' && currentItemSupplement}
       <div class="run-body">
-        {#if cursor === 0 && preWorkoutSupps.length > 0}
-          <div class="card" style="width: 100%; margin-bottom: 1rem; padding: 0.75rem 0.9rem;">
-            <div class="muted" style="font-size: 0.8rem; margin-bottom: 0.4rem;">Pre-workout supplements</div>
-            {#each preWorkoutSupps as s (s.id)}
-              <div class="row" style="padding: 0.35rem 0;">
-                <div class="grow">
-                  <strong>{s.name}</strong>
-                  <span class="muted tabular" style="font-size: 0.85rem;">{s.dosage}{s.unit ? ` ${s.unit}` : ''}</span>
-                </div>
-                {#if intakeState.get(s.id) === 'INTAKE_STATUS_TAKEN'}
-                  <span class="badge accent">Taken</span>
-                {:else if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
-                  <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
-                {:else}
-                  <button class="primary" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
-                  <button class="ghost" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_SKIPPED')}>Skip</button>
-                {/if}
-              </div>
-            {/each}
-          </div>
+        <span class="icon-circle big" style="color: var(--accent); background: rgba(0, 210, 168, 0.08); border-color: rgba(0, 210, 168, 0.25);">
+          <Icon name="pill" size={28} />
+        </span>
+        <div class="big-number tabular">
+          {currentItemSupplement.dosage}<span class="muted" style="font-size: 0.4em;">{currentItemSupplement.unit ? ` ${currentItemSupplement.unit}` : ''}</span>
+        </div>
+        <p class="muted">
+          Supplement{timingLabel(currentItemSupplement.timing, currentItemSupplement.customTimingLabel) ? ` · ${timingLabel(currentItemSupplement.timing, currentItemSupplement.customTimingLabel)}` : ''}
+        </p>
+        {#if currentItemSupplement.instructions}
+          <p class="muted" style="font-size: 0.9rem;">{currentItemSupplement.instructions}</p>
         {/if}
+        {#if intakeState.get(currentItemSupplement.id) === 'INTAKE_STATUS_TAKEN'}
+          <span class="badge accent">Already taken today</span>
+        {:else if intakeState.get(currentItemSupplement.id) === 'INTAKE_STATUS_SKIPPED'}
+          <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped earlier today</span>
+        {/if}
+      </div>
+      <div class="run-actions">
+        {#if intakeState.get(currentItemSupplement.id) === 'INTAKE_STATUS_TAKEN'}
+          <button class="primary big" on:click={advanceSupplementStep}>
+            <Icon name="check" size={20} /> Next
+          </button>
+        {:else if intakeState.get(currentItemSupplement.id) === 'INTAKE_STATUS_SKIPPED'}
+          <button class="primary big" on:click={takeSupplementStep}>
+            <Icon name="pill" size={20} /> Took it after all
+          </button>
+        {:else}
+          <button class="primary big" on:click={takeSupplementStep}>
+            <Icon name="check" size={20} /> Take
+          </button>
+          <button class="ghost big" on:click={skipSupplementStep}>Skip</button>
+        {/if}
+        <div class="row">
+          <button class="ghost" on:click={previous} disabled={previousItem(itemStates, cursor) === -1}>
+            <Icon name="chevron-left" size={18} /> Previous
+          </button>
+        </div>
+      </div>
+
+    {:else if phase === 'ready'}
+      <div class="run-body">
         {#if currentEx.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds}
           <div class="big-number tabular">{fmt(currentEx.goalDurationSeconds)}</div>
           <p class="muted">Goal duration</p>
@@ -590,7 +597,7 @@
         </div>
       </div>
 
-    {:else if phase === 'running'}
+    {:else if phase === 'running' && !currentItemSupplement}
       <div class="run-body">
         <div class="big-number tabular">{fmt(elapsedSec)}</div>
         {#if currentEx.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds}
@@ -610,7 +617,7 @@
         <button class="primary big" on:click={finishSet}>Done</button>
       </div>
 
-    {:else if phase === 'awaiting_difficulty'}
+    {:else if phase === 'awaiting_difficulty' && !currentItemSupplement}
       <div class="run-body" style="align-items: stretch; text-align: left;">
         {#if currentEx.kind === 'EXERCISE_KIND_RUN'}
           <div class="field">

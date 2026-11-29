@@ -286,7 +286,11 @@ func (c *TrainingController) CreateRoutine(ctx context.Context, req *traininglog
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-	r, err := c.Store.Routines().Create(ctx, uid, req.GetName(), req.GetExerciseIds(), req.GetAlternateSets(), days)
+	items, err := c.itemsFromProto(ctx, uid, req.GetItems())
+	if err != nil {
+		return nil, err
+	}
+	r, err := c.Store.Routines().Create(ctx, uid, req.GetName(), items, req.GetAlternateSets(), days)
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
@@ -298,19 +302,47 @@ func (c *TrainingController) UpdateRoutine(ctx context.Context, req *traininglog
 	if err != nil {
 		return nil, err
 	}
-	var ids []int64
-	if len(req.GetExerciseIds()) > 0 {
-		ids = req.GetExerciseIds()
+	var items []store.RoutineItemInput
+	if len(req.GetItems()) > 0 {
+		items, err = c.itemsFromProto(ctx, uid, req.GetItems())
+		if err != nil {
+			return nil, err
+		}
 	}
 	days, err := daysFromProto(req.GetDays())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-	r, err := c.Store.Routines().Update(ctx, uid, req.GetId(), req.GetName(), ids, req.GetAlternateSets(), days)
+	r, err := c.Store.Routines().Update(ctx, uid, req.GetId(), req.GetName(), items, req.GetAlternateSets(), days)
 	if err != nil {
 		return nil, mapStoreErr(err, "routine")
 	}
 	return &traininglogv1.UpdateRoutineResponse{Routine: routineToProto(r)}, nil
+}
+
+// itemsFromProto validates ordered routine items: each must reference
+// exactly one of an exercise or a supplement, and both must belong to the
+// user.
+func (c *TrainingController) itemsFromProto(ctx context.Context, uid int64, items []*traininglogv1.RoutineItemInput) ([]store.RoutineItemInput, error) {
+	out := make([]store.RoutineItemInput, 0, len(items))
+	for i, it := range items {
+		ex, sup := it.GetExerciseId(), it.GetSupplementId()
+		if (ex == 0) == (sup == 0) {
+			return nil, status.Errorf(codes.InvalidArgument, "item %d: exactly one of exercise_id or supplement_id is required", i+1)
+		}
+		if ex != 0 {
+			if _, err := c.Store.Exercises().Get(ctx, uid, ex); err != nil {
+				return nil, mapStoreErr(err, "exercise")
+			}
+		}
+		if sup != 0 {
+			if _, err := c.Store.Supplements().Get(ctx, uid, sup); err != nil {
+				return nil, mapStoreErr(err, "supplement")
+			}
+		}
+		out = append(out, store.RoutineItemInput{ExerciseID: ex, SupplementID: sup})
+	}
+	return out, nil
 }
 
 func (c *TrainingController) ArchiveRoutine(ctx context.Context, req *traininglogv1.ArchiveRoutineRequest) (*traininglogv1.ArchiveRoutineResponse, error) {

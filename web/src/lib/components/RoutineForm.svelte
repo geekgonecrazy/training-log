@@ -1,17 +1,24 @@
 <script lang="ts">
-  import type { Routine, Exercise, Machine, DayOfWeek } from '$lib/api/types';
+  import type { Routine, Exercise, Machine, Supplement, DayOfWeek, RoutineItemInput } from '$lib/api/types';
   import type { RoutineInput } from '$lib/api/endpoints';
-  import { DAY_ORDER, DAY_LABEL, exerciseGoalSummary } from '$lib/util/format';
+  import { DAY_ORDER, DAY_LABEL, exerciseGoalSummary, timingLabel } from '$lib/util/format';
   import Icon from '$lib/components/Icon.svelte';
 
   export let initial: Partial<Routine> = {};
   export let allExercises: Exercise[] = [];
   export let machines: Machine[] = [];
+  export let supplements: Supplement[] = [];
   export let onSubmit: (input: RoutineInput) => Promise<void>;
   export let submitLabel = 'Save';
 
   let name = initial.name ?? '';
-  let selectedIds: string[] = (initial.items ?? []).map((it) => it.exerciseId);
+  // Ordered steps: exercises and/or supplements.
+  type Step = { type: 'exercise' | 'supplement'; id: string };
+  let steps: Step[] = (initial.items ?? []).map((it) =>
+    it.supplementId
+      ? { type: 'supplement' as const, id: it.supplementId }
+      : { type: 'exercise' as const, id: it.exerciseId ?? '' }
+  ).filter((s) => s.id);
   let alternateSets: boolean = initial.alternateSets ?? false;
   let days: DayOfWeek[] = initial.days ?? [];
   let busy = false;
@@ -19,12 +26,14 @@
 
   $: exById = new Map(allExercises.map((e) => [e.id, e]));
   $: machineById = new Map(machines.map((m) => [m.id, m]));
+  $: supById = new Map(supplements.map((s) => [s.id, s]));
 
   // Unique machines across the selected exercises — what you need to grab.
   $: machineIds = [
     ...new Set(
-      selectedIds
-        .map((id) => exById.get(id)?.machineId)
+      steps
+        .filter((s) => s.type === 'exercise')
+        .map((s) => exById.get(s.id)?.machineId)
         .filter((mid): mid is string => !!mid)
     )
   ];
@@ -38,26 +47,36 @@
 
   function addExercise(id: string) {
     if (!id) return;
-    selectedIds = [...selectedIds, id];
+    steps = [...steps, { type: 'exercise', id }];
+  }
+
+  function addSupplement(id: string) {
+    if (!id) return;
+    steps = [...steps, { type: 'supplement', id }];
   }
 
   function remove(idx: number) {
-    selectedIds = selectedIds.filter((_, i) => i !== idx);
+    steps = steps.filter((_, i) => i !== idx);
   }
 
   function move(idx: number, dir: -1 | 1) {
     const next = idx + dir;
-    if (next < 0 || next >= selectedIds.length) return;
-    const arr = [...selectedIds];
+    if (next < 0 || next >= steps.length) return;
+    const arr = [...steps];
     [arr[idx], arr[next]] = [arr[next], arr[idx]];
-    selectedIds = arr;
+    steps = arr;
   }
 
   async function submit() {
     busy = true;
     error = '';
     try {
-      await onSubmit({ name, exerciseIds: selectedIds, alternateSets, days });
+      await onSubmit({
+        name,
+        items: steps.map((s) => (s.type === 'supplement' ? { supplementId: s.id } : { exerciseId: s.id })),
+        alternateSets,
+        days
+      });
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     } finally {
@@ -65,10 +84,15 @@
     }
   }
 
-  let pickerValue = '';
-  $: if (pickerValue) {
-    addExercise(pickerValue);
-    pickerValue = '';
+  let exercisePicker = '';
+  let supplementPicker = '';
+  $: if (exercisePicker) {
+    addExercise(exercisePicker);
+    exercisePicker = '';
+  }
+  $: if (supplementPicker) {
+    addSupplement(supplementPicker);
+    supplementPicker = '';
   }
 </script>
 
@@ -79,33 +103,48 @@
   </div>
 
   <div class="field">
-    <label>Exercises (in order)</label>
-    {#if selectedIds.length === 0}
-      <p class="muted">No exercises yet. Pick one below.</p>
+    <label>Steps (in order)</label>
+    {#if steps.length === 0}
+      <p class="muted">Nothing yet. Add exercises and supplements below.</p>
     {:else}
       <div class="stack">
-        {#each selectedIds as id, i (i + ':' + id)}
-          {@const ex = exById.get(id)}
-          {@const machine = ex?.machineId ? machineById.get(ex.machineId) : null}
+        {#each steps as step, i (step.type + ':' + step.id + ':' + i)}
           <div class="card row">
-            <div class="grow">
-              <strong>{i + 1}. <a class="ex-link" href="/exercises/{id}">{ex?.name ?? '?'}</a></strong>
-              {#if ex}
-                <div class="muted tabular" style="font-size: 0.85rem;">
-                  {exerciseGoalSummary(ex)}
-                  {#if machine} · {machine.name}{/if}
-                </div>
-              {/if}
-              {#if ex?.instructions}
-                <div class="muted ex-instructions">{ex.instructions}</div>
-              {/if}
-            </div>
+            {#if step.type === 'exercise'}
+              {@const ex = exById.get(step.id)}
+              <div class="grow">
+                <strong>{i + 1}. <a class="ex-link" href="/exercises/{step.id}">{ex?.name ?? '?'}</a></strong>
+                {#if ex}
+                  <div class="muted tabular" style="font-size: 0.85rem;">
+                    {exerciseGoalSummary(ex)}
+                    {#if ex.machineId && machineById.get(ex.machineId)} · {machineById.get(ex.machineId)?.name}{/if}
+                  </div>
+                {/if}
+                {#if ex?.instructions}
+                  <div class="muted ex-instructions">{ex.instructions}</div>
+                {/if}
+              </div>
+            {:else}
+              {@const sup = supById.get(step.id)}
+              <div class="grow">
+                <strong>{i + 1}. <a class="ex-link" href="/supplements/{step.id}">{sup?.name ?? '?'}</a></strong>
+                <span class="badge accent" style="margin-left: 0.4rem; font-size: 0.7rem;">supplement</span>
+                {#if sup}
+                  <div class="muted tabular" style="font-size: 0.85rem;">
+                    {sup.dosage}{sup.unit ? ` ${sup.unit}` : ''}{timingLabel(sup.timing, sup.customTimingLabel) ? ` · ${timingLabel(sup.timing, sup.customTimingLabel)}` : ''}
+                  </div>
+                {/if}
+                {#if sup?.instructions}
+                  <div class="muted ex-instructions">{sup.instructions}</div>
+                {/if}
+              </div>
+            {/if}
             <button type="button" class="ghost" on:click={() => move(i, -1)} disabled={i === 0}>↑</button>
             <button
               type="button"
               class="ghost"
               on:click={() => move(i, 1)}
-              disabled={i === selectedIds.length - 1}
+              disabled={i === steps.length - 1}
             >
               ↓
             </button>
@@ -118,12 +157,28 @@
 
   <div class="field">
     <label>Add exercise</label>
-    <select bind:value={pickerValue}>
+    <select bind:value={exercisePicker}>
       <option value="">— Select —</option>
       {#each allExercises as e}
         <option value={e.id}>{e.name}</option>
       {/each}
     </select>
+  </div>
+
+  <div class="field">
+    <label for="add-supplement">Add supplement</label>
+    {#if supplements.length === 0}
+      <p class="muted" style="font-size: 0.85rem; margin: 0;">
+        No supplements defined. <a href="/supplements/new">Add one →</a>
+      </p>
+    {:else}
+      <select id="add-supplement" bind:value={supplementPicker}>
+        <option value="">— Select —</option>
+        {#each supplements as s}
+          <option value={s.id}>{s.name}</option>
+        {/each}
+      </select>
+    {/if}
   </div>
 
   <div class="field">

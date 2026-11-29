@@ -1539,11 +1539,11 @@
         "name": {
           "type": "string"
         },
-        "exerciseIds": {
+        "items": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "int64"
+            "type": "object",
+            "$ref": "#/definitions/v1RoutineItemInput"
           },
           "description": "If non-empty, replaces the routine items in the given order."
         },
@@ -1830,13 +1830,13 @@
         "name": {
           "type": "string"
         },
-        "exerciseIds": {
+        "items": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "int64"
+            "type": "object",
+            "$ref": "#/definitions/v1RoutineItemInput"
           },
-          "description": "Ordered list of exercise IDs that compose the routine."
+          "description": "Ordered steps: exercises and/or supplements, executed in this order."
         },
         "alternateSets": {
           "type": "boolean"
@@ -2506,13 +2506,32 @@
         },
         "exerciseId": {
           "type": "string",
-          "format": "int64"
+          "format": "int64",
+          "description": "Exactly one of exercise_id / supplement_id is set: routine items are\nordered steps that are either an exercise (sets) or a supplement\n(take/skip when the runner reaches it)."
         },
         "position": {
           "type": "integer",
           "format": "int32"
+        },
+        "supplementId": {
+          "type": "string",
+          "format": "int64"
         }
       }
+    },
+    "v1RoutineItemInput": {
+      "type": "object",
+      "properties": {
+        "exerciseId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "supplementId": {
+          "type": "string",
+          "format": "int64"
+        }
+      },
+      "description": "One ordered entry when creating/updating a routine."
     },
     "v1RoutineItemState": {
       "type": "object",

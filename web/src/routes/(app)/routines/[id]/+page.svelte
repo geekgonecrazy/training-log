@@ -92,6 +92,7 @@
       initial={routine}
       {allExercises}
       machines={allMachines}
+      supplements={allSupplements}
       submitLabel="Save"
       onSubmit={async (input) => {
         await routines.update(id, input);

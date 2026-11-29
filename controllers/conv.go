@@ -83,12 +83,20 @@ func exerciseToProto(e *store.Exercise) *traininglogv1.Exercise {
 func routineToProto(r *store.Routine) *traininglogv1.Routine {
 	items := make([]*traininglogv1.RoutineItem, 0, len(r.Items))
 	for _, it := range r.Items {
-		items = append(items, &traininglogv1.RoutineItem{
-			Id:         it.ID,
-			RoutineId:  it.RoutineID,
-			ExerciseId: it.ExerciseID,
-			Position:   it.Position,
-		})
+		item := &traininglogv1.RoutineItem{
+			Id:        it.ID,
+			RoutineId: it.RoutineID,
+			Position:  it.Position,
+		}
+		if it.ExerciseID != 0 {
+			v := it.ExerciseID
+			item.ExerciseId = &v
+		}
+		if it.SupplementID != 0 {
+			v := it.SupplementID
+			item.SupplementId = &v
+		}
+		items = append(items, item)
 	}
 	return &traininglogv1.Routine{
 		Id:            r.ID,
