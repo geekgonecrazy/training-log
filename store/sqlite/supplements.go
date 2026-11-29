@@ -68,14 +68,17 @@ func (s *supplementStore) Get(ctx context.Context, userID, id int64) (*store.Sup
 	return sup, nil
 }
 
-// attachRoutines fills RoutineIDs for each supplement from the join table.
+// attachRoutines fills RoutineIDs for each supplement. Links are routine
+// items with a supplement_id (schema 0010); a supplement listed multiple
+// times in one routine still counts the routine once.
 func (s *supplementStore) attachRoutines(ctx context.Context, sups []*store.Supplement) error {
 	if len(sups) == 0 {
 		return nil
 	}
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT supplement_id, routine_id FROM routine_supplements
-		WHERE routine_id IN (SELECT id FROM routines WHERE user_id = ?)
+		SELECT DISTINCT supplement_id, routine_id FROM routine_items
+		WHERE supplement_id IS NOT NULL
+		  AND routine_id IN (SELECT id FROM routines WHERE user_id = ?)
 		ORDER BY routine_id`, sups[0].UserID)
 	if err != nil {
 		return err
@@ -99,15 +102,19 @@ func (s *supplementStore) attachRoutines(ctx context.Context, sups []*store.Supp
 }
 
 // setRoutinesTx replaces a supplement's routine links inside a transaction.
+// Links are ordered routine items (schema 0010): each link is appended at
+// the end of the routine's items.
 func setRoutinesTx(ctx context.Context, tx *sql.Tx, supplementID int64, routineIDs []int64) error {
 	if _, err := tx.ExecContext(ctx,
-		`DELETE FROM routine_supplements WHERE supplement_id = ?`, supplementID); err != nil {
+		`DELETE FROM routine_items WHERE supplement_id = ?`, supplementID); err != nil {
 		return fmt.Errorf("clear routine links: %w", err)
 	}
 	for _, rid := range routineIDs {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO routine_supplements(routine_id, supplement_id) VALUES(?, ?)`,
-			rid, supplementID); err != nil {
+			`INSERT INTO routine_items(routine_id, supplement_id, position)
+			 VALUES(?, ?, (SELECT COALESCE(MAX(position), -1) + 1
+			               FROM routine_items WHERE routine_id = ?))`,
+			rid, supplementID, rid); err != nil {
 			return fmt.Errorf("link routine: %w", err)
 		}
 	}

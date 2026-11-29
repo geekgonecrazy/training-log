@@ -109,13 +109,14 @@ func (s *reportStore) SupplementRollup(ctx context.Context, userID int64, from, 
 	}
 
 	// Effective schedule per supplement: OR of linked routines' weekday
-	// bitmasks; own days_of_week only when there are no links.
+	// bitmasks; own days_of_week only when there are no links. Links are
+	// routine items with a supplement_id (schema 0010).
 	maskBySup := map[int64]int64{}
 	lrows, err := s.db.QueryContext(ctx, `
-		SELECT rs.supplement_id, COALESCE(ro.days_of_week, 0)
-		FROM routine_supplements rs
-		JOIN routines ro ON ro.id = rs.routine_id
-		WHERE ro.user_id = ?`, userID)
+		SELECT ri.supplement_id, COALESCE(ro.days_of_week, 0)
+		FROM routine_items ri
+		JOIN routines ro ON ro.id = ri.routine_id
+		WHERE ro.user_id = ? AND ri.supplement_id IS NOT NULL`, userID)
 	if err != nil {
 		return nil, err
 	}
