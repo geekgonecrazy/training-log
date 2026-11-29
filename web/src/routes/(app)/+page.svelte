@@ -128,36 +128,44 @@
     </div>
   {/if}
 
-  {#if !loading && scheduledToday.length > 0}
+  {#if !loading}
     <div class="card" style="margin-bottom: 1rem;">
       <div class="row" style="margin-bottom: 0.6rem;">
         <span class="icon-circle"><Icon name="pill" size={18} /></span>
         <h3 class="grow" style="margin: 0;">Supplements</h3>
         <a class="muted" href="/supplements" style="font-size: 0.85rem;">Manage</a>
       </div>
-      <div class="list" style="gap: 0.4rem;">
-        {#each TIMING_ORDER as t}
-          {#each scheduledToday.filter((s) => s.timing === t) as s (s.id)}
-            <div class="row" style="padding: 0.5rem 0.6rem; background: var(--surface-2); border-radius: 10px;">
-              <div class="grow">
-                <strong>{s.name}</strong>
-                <span class="muted tabular" style="font-size: 0.85rem; margin-left: 0.4rem;">
-                  {s.dosage}{s.unit ? ` ${s.unit}` : ''} · {groupLabel(t)}
-                </span>
+      {#if scheduledToday.length === 0}
+        <p class="muted" style="font-size: 0.85rem; margin: 0 0 0.2rem;">
+          {sups.length === 0
+            ? 'Nothing defined yet — creatine, vitamin D, protein…'
+            : 'Nothing scheduled for today.'}
+        </p>
+      {:else}
+        <div class="list" style="gap: 0.4rem;">
+          {#each TIMING_ORDER as t}
+            {#each scheduledToday.filter((s) => s.timing === t) as s (s.id)}
+              <div class="row" style="padding: 0.5rem 0.6rem; background: var(--surface-2); border-radius: 10px;">
+                <div class="grow">
+                  <strong>{s.name}</strong>
+                  <span class="muted tabular" style="font-size: 0.85rem; margin-left: 0.4rem;">
+                    {s.dosage}{s.unit ? ` ${s.unit}` : ''} · {groupLabel(t)}
+                  </span>
+                </div>
+                {#if intakeState.get(s.id) === 'INTAKE_STATUS_TAKEN'}
+                  <span class="badge accent">Taken</span>
+                {:else if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
+                  <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
+                  <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Took it</button>
+                {:else}
+                  <button class="primary" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
+                  <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_SKIPPED')}>Skip</button>
+                {/if}
               </div>
-              {#if intakeState.get(s.id) === 'INTAKE_STATUS_TAKEN'}
-                <span class="badge accent">Taken</span>
-              {:else if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
-                <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
-                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Took it</button>
-              {:else}
-                <button class="primary" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
-                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_SKIPPED')}>Skip</button>
-              {/if}
-            </div>
+            {/each}
           {/each}
-        {/each}
-      </div>
+        </div>
+      {/if}
     </div>
   {/if}
 
