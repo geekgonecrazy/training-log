@@ -16,7 +16,7 @@
   import RunDataForm from '$lib/components/RunDataForm.svelte';
   import type { RunData } from '$lib/api/types';
   import Icon from '$lib/components/Icon.svelte';
-  import { METERS_PER_MILE, formatMiles } from '$lib/util/format';
+  import { METERS_PER_MILE, formatMiles, timingLabel } from '$lib/util/format';
 
   let runId: string;
   let routineId: string;
@@ -98,9 +98,27 @@
   $: preWorkoutSupps = routineSupps.filter(
     (s) => s.timing === 'SUPPLEMENT_TIMING_PRE_WORKOUT' && s.routineIds?.includes(routineId)
   );
-  $: postWorkoutSupps = routineSupps.filter(
-    (s) => s.timing === 'SUPPLEMENT_TIMING_POST_WORKOUT' && s.routineIds?.includes(routineId)
-  );
+  // Done screen: EVERYTHING linked to this routine that isn't already taken
+  // today — post-workout first, then the rest (evening/lunch doses get their
+  // prompt here too). Already-taken ones drop off; skipped keep their badge.
+  const TIMING_RANK: Record<string, number> = {
+    SUPPLEMENT_TIMING_POST_WORKOUT: 0,
+    SUPPLEMENT_TIMING_MORNING: 1,
+    SUPPLEMENT_TIMING_EVENING: 2,
+    SUPPLEMENT_TIMING_CUSTOM: 3,
+    SUPPLEMENT_TIMING_UNSPECIFIED: 4
+  };
+  $: doneSupps = routineSupps
+    .filter(
+      (s) =>
+        s.routineIds?.includes(routineId) &&
+        intakeState.get(s.id) !== 'INTAKE_STATUS_TAKEN'
+    )
+    .sort(
+      (a, b) =>
+        (TIMING_RANK[a.timing] ?? 5) - (TIMING_RANK[b.timing] ?? 5) ||
+        a.name.localeCompare(b.name)
+    );
 
   $: current = cursor >= 0 ? routine?.items[cursor] : null;
   $: currentEx = current ? exercisesById.get(current.exerciseId) : null;
@@ -440,18 +458,18 @@
       </span>
       <h1 style="font-size: 2rem;">Routine complete</h1>
       <p class="muted">Nice work.</p>
-      {#if postWorkoutSupps.length > 0}
+      {#if doneSupps.length > 0}
         <div class="card" style="width: 100%; margin: 1rem 0; padding: 0.75rem 0.9rem; max-width: 26rem;">
-          <div class="muted" style="font-size: 0.8rem; margin-bottom: 0.4rem;">Post-workout supplements</div>
-          {#each postWorkoutSupps as s (s.id)}
+          <div class="muted" style="font-size: 0.8rem; margin-bottom: 0.4rem;">Supplements</div>
+          {#each doneSupps as s (s.id)}
             <div class="row" style="padding: 0.35rem 0;">
               <div class="grow">
                 <strong>{s.name}</strong>
-                <span class="muted tabular" style="font-size: 0.85rem;">{s.dosage}{s.unit ? ` ${s.unit}` : ''}</span>
+                <span class="muted tabular" style="font-size: 0.85rem;">
+                  {s.dosage}{s.unit ? ` ${s.unit}` : ''}{timingLabel(s.timing, s.customTimingLabel) ? ` · ${timingLabel(s.timing, s.customTimingLabel)}` : ''}
+                </span>
               </div>
-              {#if intakeState.get(s.id) === 'INTAKE_STATUS_TAKEN'}
-                <span class="badge accent">Taken</span>
-              {:else if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
+              {#if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
                 <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
               {:else}
                 <button class="primary" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
