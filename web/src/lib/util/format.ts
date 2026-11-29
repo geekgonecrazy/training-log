@@ -1,4 +1,4 @@
-import type { DayOfWeek, Exercise } from '$lib/api/types';
+import type { DayOfWeek, Exercise, SupplementTiming } from '$lib/api/types';
 
 /** Human-readable duration: "45s", "30m", "1m 30s". Rolls over to minutes past 60s. */
 export function formatDuration(secs: number): string {
@@ -47,6 +47,18 @@ export function dayIndex(d: DayOfWeek): number {
 /** Today as a DayOfWeek, in the device's local time. */
 export function todayDay(): DayOfWeek {
   return DAY_ORDER[(new Date().getDay() + 6) % 7];
+}
+
+/** Human label for a supplement timing; custom label wins when present. */
+export function timingLabel(t: SupplementTiming | undefined, customLabel?: string): string {
+  switch (t) {
+    case 'SUPPLEMENT_TIMING_MORNING': return 'Morning';
+    case 'SUPPLEMENT_TIMING_EVENING': return 'Evening';
+    case 'SUPPLEMENT_TIMING_PRE_WORKOUT': return 'Pre-workout';
+    case 'SUPPLEMENT_TIMING_POST_WORKOUT': return 'Post-workout';
+    case 'SUPPLEMENT_TIMING_CUSTOM': return customLabel || 'Custom';
+    default: return '';
+  }
 }
 
 /** Concise summary like "3 × 20 reps", "3 × 30s", "3 × 8 @ 135 lb", or "Log only". */

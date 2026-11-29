@@ -2,6 +2,8 @@ package controllers
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strconv"
@@ -667,9 +669,14 @@ func (c *TrainingController) GetWeeklyReport(ctx context.Context, req *trainingl
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "rollup: %v", err)
 	}
+	supplementRollups, err := c.Store.Reports().SupplementRollup(ctx, uid, from, to)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "supplement rollup: %v", err)
+	}
 	return &traininglogv1.GetWeeklyReportResponse{Report: &traininglogv1.PeriodReport{
-		Period:  week,
-		Rollups: rollupsToProto(rollups),
+		Period:            week,
+		Rollups:           rollupsToProto(rollups),
+		SupplementRollups: supplementRollupsToProto(supplementRollups),
 	}}, nil
 }
 
@@ -691,9 +698,14 @@ func (c *TrainingController) GetMonthlyReport(ctx context.Context, req *training
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "rollup: %v", err)
 	}
+	supplementRollups, err := c.Store.Reports().SupplementRollup(ctx, uid, from, to)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "supplement rollup: %v", err)
+	}
 	return &traininglogv1.GetMonthlyReportResponse{Report: &traininglogv1.PeriodReport{
-		Period:  month,
-		Rollups: rollupsToProto(rollups),
+		Period:            month,
+		Rollups:           rollupsToProto(rollups),
+		SupplementRollups: supplementRollupsToProto(supplementRollups),
 	}}, nil
 }
 
@@ -794,4 +806,231 @@ func monthRange(s string) (time.Time, time.Time, error) {
 	from := time.Date(year, time.Month(mm), 1, 0, 0, 0, 0, time.UTC)
 	to := from.AddDate(0, 1, 0)
 	return from, to, nil
+}
+
+// --- Supplements ---
+
+func (c *TrainingController) ListSupplements(ctx context.Context, req *traininglogv1.ListSupplementsRequest) (*traininglogv1.ListSupplementsResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	sups, err := c.Store.Supplements().List(ctx, uid, req.GetIncludeArchived())
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "list supplements: %v", err)
+	}
+	out := make([]*traininglogv1.Supplement, 0, len(sups))
+	for _, s := range sups {
+		out = append(out, supplementToProto(s))
+	}
+	return &traininglogv1.ListSupplementsResponse{Supplements: out}, nil
+}
+
+func (c *TrainingController) GetSupplement(ctx context.Context, req *traininglogv1.GetSupplementRequest) (*traininglogv1.GetSupplementResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s, err := c.Store.Supplements().Get(ctx, uid, req.GetId())
+	if err != nil {
+		return nil, mapStoreErr(err, "supplement")
+	}
+	return &traininglogv1.GetSupplementResponse{Supplement: supplementToProto(s)}, nil
+}
+
+// checkSupplementRoutine validates the routine link (if set) and normalizes
+// "detach" (routine_id present but 0) to nil.
+func (c *TrainingController) checkSupplementRoutine(ctx context.Context, uid int64, routineID *int64) (*int64, error) {
+	if routineID == nil {
+		return nil, nil
+	}
+	if *routineID == 0 {
+		return nil, nil // detach
+	}
+	if _, err := c.Store.Routines().Get(ctx, uid, *routineID); err != nil {
+		return nil, mapStoreErr(err, "routine")
+	}
+	return routineID, nil
+}
+
+func (c *TrainingController) CreateSupplement(ctx context.Context, req *traininglogv1.CreateSupplementRequest) (*traininglogv1.CreateSupplementResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "name is required")
+	}
+	if req.GetDosage() < 0 {
+		return nil, status.Error(codes.InvalidArgument, "dosage must be non-negative")
+	}
+	routineID, err := c.checkSupplementRoutine(ctx, uid, req.RoutineId)
+	if err != nil {
+		return nil, err
+	}
+	days, err := daysFromProto(req.GetDays())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	s := &store.Supplement{
+		UserID:            uid,
+		Name:              req.GetName(),
+		Dosage:            req.GetDosage(),
+		Unit:              req.GetUnit(),
+		Instructions:      req.GetInstructions(),
+		DaysOfWeek:        days,
+		Timing:            int32(req.GetTiming()),
+		CustomTimingLabel: req.GetCustomTimingLabel(),
+		RoutineID:         routineID,
+	}
+	if _, err := c.Store.Supplements().Create(ctx, s); err != nil {
+		return nil, status.Errorf(codes.Internal, "create supplement: %v", err)
+	}
+	return &traininglogv1.CreateSupplementResponse{Supplement: supplementToProto(s)}, nil
+}
+
+func (c *TrainingController) UpdateSupplement(ctx context.Context, req *traininglogv1.UpdateSupplementRequest) (*traininglogv1.UpdateSupplementResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "name is required")
+	}
+	if req.GetDosage() < 0 {
+		return nil, status.Error(codes.InvalidArgument, "dosage must be non-negative")
+	}
+	routineID, err := c.checkSupplementRoutine(ctx, uid, req.RoutineId)
+	if err != nil {
+		return nil, err
+	}
+	days, err := daysFromProto(req.GetDays())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	s := &store.Supplement{
+		ID:                req.GetId(),
+		UserID:            uid,
+		Name:              req.GetName(),
+		Dosage:            req.GetDosage(),
+		Unit:              req.GetUnit(),
+		Instructions:      req.GetInstructions(),
+		DaysOfWeek:        days,
+		Timing:            int32(req.GetTiming()),
+		CustomTimingLabel: req.GetCustomTimingLabel(),
+		RoutineID:         routineID,
+	}
+	if err := c.Store.Supplements().Update(ctx, s); err != nil {
+		return nil, mapStoreErr(err, "supplement")
+	}
+	updated, err := c.Store.Supplements().Get(ctx, uid, s.ID)
+	if err != nil {
+		return nil, mapStoreErr(err, "supplement")
+	}
+	return &traininglogv1.UpdateSupplementResponse{Supplement: supplementToProto(updated)}, nil
+}
+
+func (c *TrainingController) ArchiveSupplement(ctx context.Context, req *traininglogv1.ArchiveSupplementRequest) (*traininglogv1.ArchiveSupplementResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := c.Store.Supplements().Archive(ctx, uid, req.GetId(), c.Now()); err != nil {
+		return nil, mapStoreErr(err, "supplement")
+	}
+	return &traininglogv1.ArchiveSupplementResponse{}, nil
+}
+
+func (c *TrainingController) LogSupplementIntake(ctx context.Context, req *traininglogv1.LogSupplementIntakeRequest) (*traininglogv1.LogSupplementIntakeResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetSupplementId() == 0 {
+		return nil, status.Error(codes.InvalidArgument, "supplement_id is required")
+	}
+	switch req.GetStatus() {
+	case traininglogv1.IntakeStatus_INTAKE_STATUS_TAKEN,
+		traininglogv1.IntakeStatus_INTAKE_STATUS_SKIPPED:
+	default:
+		return nil, status.Error(codes.InvalidArgument, "status must be INTAKE_STATUS_TAKEN or INTAKE_STATUS_SKIPPED")
+	}
+
+	sup, err := c.Store.Supplements().Get(ctx, uid, req.GetSupplementId())
+	if err != nil {
+		return nil, mapStoreErr(err, "supplement")
+	}
+
+	// Server-generated idempotency key when the caller omits one (matches
+	// the session-log convention).
+	clientID := req.GetClientId()
+	if clientID == "" {
+		buf := make([]byte, 12)
+		if _, err := rand.Read(buf); err != nil {
+			return nil, status.Errorf(codes.Internal, "idempotency key: %v", err)
+		}
+		clientID = "intake-" + hex.EncodeToString(buf)
+	}
+
+	dosage := req.GetDosage()
+	if dosage == 0 {
+		dosage = sup.Dosage // actual dose defaults to the prescribed dose
+	}
+	takenAt := c.Now()
+	if req.TakenAt != nil {
+		takenAt = req.GetTakenAt().AsTime()
+	}
+
+	intake, err := c.Store.Supplements().LogIntake(ctx, &store.SupplementIntake{
+		UserID:       uid,
+		SupplementID: sup.ID,
+		Status:       int32(req.GetStatus()),
+		Dosage:       dosage,
+		TakenAt:      takenAt,
+		ClientID:     clientID,
+	})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "log intake: %v", err)
+	}
+	return &traininglogv1.LogSupplementIntakeResponse{Intake: intakeToProto(intake)}, nil
+}
+
+func (c *TrainingController) ListSupplementIntakes(ctx context.Context, req *traininglogv1.ListSupplementIntakesRequest) (*traininglogv1.ListSupplementIntakesResponse, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var from, to time.Time
+	if req.From != nil {
+		from = req.GetFrom().AsTime()
+	}
+	if req.To != nil {
+		to = req.GetTo().AsTime()
+	}
+	intakes, err := c.Store.Supplements().ListIntakes(ctx, uid, req.SupplementId,
+		orNilTime(&from, req.From != nil), orNilTime(&to, req.To != nil), req.GetLimit())
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "list intakes: %v", err)
+	}
+	out := make([]*traininglogv1.SupplementIntake, 0, len(intakes))
+	for _, i := range intakes {
+		out = append(out, intakeToProto(i))
+	}
+	return &traininglogv1.ListSupplementIntakesResponse{Intakes: out}, nil
+}
+
+// orNilTime hands the store a *time.Time only when the filter was set.
+func orNilTime(t *time.Time, set bool) *time.Time {
+	if !set {
+		return nil
+	}
+	return t
+}
+
+func supplementRollupsToProto(rs []*store.SupplementRollup) []*traininglogv1.SupplementRollup {
+	out := make([]*traininglogv1.SupplementRollup, 0, len(rs))
+	for _, r := range rs {
+		out = append(out, supplementRollupToProto(r))
+	}
+	return out
 }

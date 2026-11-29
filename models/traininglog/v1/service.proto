@@ -10,6 +10,7 @@ import "traininglog/v1/machine.proto";
 import "traininglog/v1/report.proto";
 import "traininglog/v1/routine.proto";
 import "traininglog/v1/session.proto";
+import "traininglog/v1/supplement.proto";
 
 // AuthService is browser-facing only (cookie flows). It is deliberately not
 // exposed over MCP — agents authenticate through OAuth and act via
@@ -274,6 +275,62 @@ service TrainingService {
       tool_name: "progression_suggestions"
       scope: "read"
       description: "Exercises whose recent performance suggests a goal bump."
+    };
+  }
+
+  // Supplements
+  rpc ListSupplements(ListSupplementsRequest) returns (ListSupplementsResponse) {
+    option (google.api.http) = { get: "/v1/supplements" };
+    option (mcp.tools.v1.method) = {
+      scope: "read"
+      description: "Supplements with dosage, unit, schedule (days + timing) and routine link."
+    };
+  }
+  rpc GetSupplement(GetSupplementRequest) returns (GetSupplementResponse) {
+    option (google.api.http) = { get: "/v1/supplements/{id}" };
+    option (mcp.tools.v1.method) = {
+      scope: "read"
+      required: ["id"]
+      description: "One supplement with its schedule."
+    };
+  }
+  rpc CreateSupplement(CreateSupplementRequest) returns (CreateSupplementResponse) {
+    option (google.api.http) = { post: "/v1/supplements" body: "*" };
+    option (mcp.tools.v1.method) = {
+      scope: "write"
+      required: ["name"]
+      description: "Define a supplement: name, dosage + unit, optional instructions, weekday schedule (days), timing (SUPPLEMENT_TIMING_*), and an optional routine to schedule it with."
+    };
+  }
+  rpc UpdateSupplement(UpdateSupplementRequest) returns (UpdateSupplementResponse) {
+    option (google.api.http) = { put: "/v1/supplements/{id}" body: "*" };
+    option (mcp.tools.v1.method) = {
+      scope: "write"
+      required: ["id", "name"]
+      description: "Edit a supplement's name, dosage, unit, schedule, timing or routine link (routine_id 0 = detach)."
+    };
+  }
+  rpc ArchiveSupplement(ArchiveSupplementRequest) returns (ArchiveSupplementResponse) {
+    option (google.api.http) = { delete: "/v1/supplements/{id}" };
+    option (mcp.tools.v1.method) = {
+      scope: "write"
+      required: ["id"]
+      description: "Archive (soft-delete) a supplement."
+    };
+  }
+  rpc LogSupplementIntake(LogSupplementIntakeRequest) returns (LogSupplementIntakeResponse) {
+    option (google.api.http) = { post: "/v1/supplements/{supplement_id}:intake" body: "*" };
+    option (mcp.tools.v1.method) = {
+      scope: "write"
+      required: ["supplementId", "status"]
+      description: "Record a supplement taken or skipped (INTAKE_STATUS_TAKEN / INTAKE_STATUS_SKIPPED), with the actual dosage and timestamp (both optional)."
+    };
+  }
+  rpc ListSupplementIntakes(ListSupplementIntakesRequest) returns (ListSupplementIntakesResponse) {
+    option (google.api.http) = { get: "/v1/supplement-intakes" };
+    option (mcp.tools.v1.method) = {
+      scope: "read"
+      description: "Supplement intake history, newest first. Filter by supplement_id and/or date range (YYYY-MM-DD or RFC 3339)."
     };
   }
 }

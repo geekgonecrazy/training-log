@@ -1,15 +1,18 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
-  import { exercises as exercisesApi, routines as routinesApi, reports as reportsApi } from '$lib/api/endpoints';
-  import type { Exercise, Routine, ProgressionSuggestion } from '$lib/api/types';
+  import { exercises as exercisesApi, routines as routinesApi, reports as reportsApi, supplements as supplementsApi } from '$lib/api/endpoints';
+  import type { Exercise, Routine, ProgressionSuggestion, Supplement, SupplementIntake, IntakeStatus } from '$lib/api/types';
   import { setupOfflineFlush, flushOfflineQueue, pendingWrites } from '$lib/api/offline';
   import { authStore } from '$lib/stores/auth';
-  import { exerciseGoalSummary, kindIcon, routineDaysSummary, todayDay, dayIndex } from '$lib/util/format';
+  import { exerciseGoalSummary, kindIcon, routineDaysSummary, todayDay, dayIndex, timingLabel } from '$lib/util/format';
 
   let exs: Exercise[] = [];
   let rts: Routine[] = [];
   let suggestions: ProgressionSuggestion[] = [];
+  let sups: Supplement[] = [];
+  // Today's intake state per supplement id (latest intake wins).
+  let intakeState: Map<string, IntakeStatus> = new Map();
   let pending = 0;
   let loading = true;
 
@@ -18,18 +21,49 @@
     // and poke it to flush. Replayed writes announce themselves as a
     // QUEUE_FLUSHED message.
     setupOfflineFlush(() => void recount());
-    const [a, b, c] = await Promise.all([
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayStart.getDate() + 1);
+    const [a, b, c, s, i] = await Promise.all([
       exercisesApi.list(),
       routinesApi.list(),
-      reportsApi.progression()
+      reportsApi.progression(),
+      supplementsApi.list(),
+      supplementsApi.listIntakes({ from: dayStart.toISOString(), to: dayEnd.toISOString(), limit: 100 })
     ]);
     exs = a.exercises ?? [];
     rts = b.routines ?? [];
     suggestions = c.suggestions ?? [];
+    sups = s.supplements ?? [];
+    rebuildIntakeState(i.intakes ?? []);
     pending = await pendingWrites();
     if (pending > 0 && navigator.onLine) flushOfflineQueue();
     loading = false;
   });
+
+  function rebuildIntakeState(intakes: SupplementIntake[]) {
+    const latest = new Map<string, SupplementIntake>();
+    for (const intake of intakes) {
+      const cur = latest.get(intake.supplementId);
+      if (!cur || new Date(intake.takenAt) > new Date(cur.takenAt)) latest.set(intake.supplementId, intake);
+    }
+    const next = new Map<string, IntakeStatus>();
+    for (const [supId, intake] of latest) next.set(supId, intake.status);
+    intakeState = next;
+  }
+
+  async function markIntake(s: Supplement, status: IntakeStatus) {
+    // The service worker queues this offline and replays it on reconnect.
+    try {
+      const { intake } = await supplementsApi.logIntake(s.id, status);
+      const next = new Map(intakeState);
+      next.set(s.id, intake.status);
+      intakeState = next;
+    } catch {
+      // Surface nothing loud — the card state just doesn't move; retry-able.
+    }
+  }
 
   async function recount() {
     pending = await pendingWrites();
@@ -46,9 +80,26 @@
 
   $: firstName = $authStore.user?.name?.split(' ')[0] ?? '';
 
-  // Today's routines first, then the rest of the week in day order; anything
-  // unscheduled sits at the end (alphabetical fallback keeps it stable).
+  // --- Today's supplements ---
+  // Routine-linked supplements ride their routine's schedule; independent
+  // ones use their own days. Grouped by timing for the daily checklist.
   $: today = todayDay();
+  $: routinesById = new Map(rts.map((r) => [r.id, r]));
+  $: scheduledToday = sups.filter((s) => {
+    if (s.routineId) return routinesById.get(s.routineId)?.days?.includes(today) ?? false;
+    return s.days?.includes(today) ?? false;
+  });
+  const TIMING_ORDER = [
+    'SUPPLEMENT_TIMING_MORNING',
+    'SUPPLEMENT_TIMING_PRE_WORKOUT',
+    'SUPPLEMENT_TIMING_POST_WORKOUT',
+    'SUPPLEMENT_TIMING_EVENING',
+    'SUPPLEMENT_TIMING_CUSTOM',
+    'SUPPLEMENT_TIMING_UNSPECIFIED'
+  ];
+  function groupLabel(t: string): string {
+    return t === 'SUPPLEMENT_TIMING_UNSPECIFIED' ? 'Anytime' : timingLabel(t as never);
+  }
   $: sortedRts = [...rts].sort((a, b) => {
     const aToday = a.days?.includes(today) ? 0 : 1;
     const bToday = b.days?.includes(today) ? 0 : 1;
@@ -73,6 +124,39 @@
       <div class="grow">
         <strong>{pending}</strong> session{pending === 1 ? '' : 's'} waiting to sync
         <div class="muted" style="font-size: 0.85rem;">Will upload when you're back online.</div>
+      </div>
+    </div>
+  {/if}
+
+  {#if !loading && scheduledToday.length > 0}
+    <div class="card" style="margin-bottom: 1rem;">
+      <div class="row" style="margin-bottom: 0.6rem;">
+        <span class="icon-circle"><Icon name="pill" size={18} /></span>
+        <h3 class="grow" style="margin: 0;">Supplements</h3>
+        <a class="muted" href="/supplements" style="font-size: 0.85rem;">Manage</a>
+      </div>
+      <div class="list" style="gap: 0.4rem;">
+        {#each TIMING_ORDER as t}
+          {#each scheduledToday.filter((s) => s.timing === t) as s (s.id)}
+            <div class="row" style="padding: 0.5rem 0.6rem; background: var(--surface-2); border-radius: 10px;">
+              <div class="grow">
+                <strong>{s.name}</strong>
+                <span class="muted tabular" style="font-size: 0.85rem; margin-left: 0.4rem;">
+                  {s.dosage}{s.unit ? ` ${s.unit}` : ''} · {groupLabel(t)}
+                </span>
+              </div>
+              {#if intakeState.get(s.id) === 'INTAKE_STATUS_TAKEN'}
+                <span class="badge accent">Taken</span>
+              {:else if intakeState.get(s.id) === 'INTAKE_STATUS_SKIPPED'}
+                <span class="badge" style="background: var(--surface-3); color: var(--muted);">Skipped</span>
+                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Took it</button>
+              {:else}
+                <button class="primary" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_TAKEN')}>Take</button>
+                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" on:click={() => markIntake(s, 'INTAKE_STATUS_SKIPPED')}>Skip</button>
+              {/if}
+            </div>
+          {/each}
+        {/each}
       </div>
     </div>
   {/if}

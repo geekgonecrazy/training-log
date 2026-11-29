@@ -1,9 +1,11 @@
 import { api } from './client';
+import { uuid } from '$lib/util/uuid';
 import type {
   ConnectedApp,
   DayOfWeek,
   Exercise,
   ExerciseKind,
+  IntakeStatus,
   Machine,
   PeriodReport,
   ProgressionSuggestion,
@@ -12,6 +14,9 @@ import type {
   RoutineRunCheckpoint,
   Session,
   SessionStatus,
+  Supplement,
+  SupplementIntake,
+  SupplementTiming,
   Difficulty,
   User
 } from './types';
@@ -108,6 +113,44 @@ export const routines = {
     }),
   endRun: (runId: string, overallRpe?: number) =>
     api<{ run: RoutineRun }>(`/v1/routine-runs/${runId}:end`, { method: 'POST', body: { runId, overallRpe } })
+};
+
+// --- Supplements ---
+
+export interface SupplementInput {
+  name: string;
+  dosage: number;
+  unit: string;
+  instructions?: string;
+  days?: DayOfWeek[];
+  timing?: SupplementTiming;
+  customTimingLabel?: string;
+  routineId?: string;
+}
+
+export const supplements = {
+  list: (includeArchived = false) =>
+    api<{ supplements?: Supplement[] }>(`/v1/supplements${includeArchived ? '?includeArchived=true' : ''}`),
+  get: (id: string) => api<{ supplement: Supplement }>(`/v1/supplements/${id}`),
+  create: (s: SupplementInput) =>
+    api<{ supplement: Supplement }>('/v1/supplements', { method: 'POST', body: s }),
+  update: (id: string, s: SupplementInput) =>
+    api<{ supplement: Supplement }>(`/v1/supplements/${id}`, { method: 'PUT', body: { id, ...s } }),
+  archive: (id: string) => api<{}>(`/v1/supplements/${id}`, { method: 'DELETE' }),
+  logIntake: (supplementId: string, status: IntakeStatus, dosage?: number) =>
+    api<{ intake: SupplementIntake }>('/v1/supplements/' + supplementId + ':intake', {
+      method: 'POST',
+      body: { supplementId, status, dosage, clientId: uuid() }
+    }),
+  listIntakes: (params: { supplementId?: string; from?: string; to?: string; limit?: number } = {}) => {
+    const q = new URLSearchParams();
+    if (params.supplementId) q.set('supplementId', params.supplementId);
+    if (params.from) q.set('from', params.from);
+    if (params.to) q.set('to', params.to);
+    if (params.limit !== undefined) q.set('limit', String(params.limit));
+    const qs = q.toString();
+    return api<{ intakes?: SupplementIntake[] }>(`/v1/supplement-intakes${qs ? `?${qs}` : ''}`);
+  }
 };
 
 // --- Sessions ---

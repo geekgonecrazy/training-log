@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package traininglog.v1;
+
+import "google/protobuf/timestamp.proto";
+import "traininglog/v1/routine.proto";
+
+// When in the day a supplement is taken. Drives dashboard grouping.
+enum SupplementTiming {
+  SUPPLEMENT_TIMING_UNSPECIFIED = 0;
+  SUPPLEMENT_TIMING_MORNING = 1;
+  SUPPLEMENT_TIMING_EVENING = 2;
+  SUPPLEMENT_TIMING_PRE_WORKOUT = 3;
+  SUPPLEMENT_TIMING_POST_WORKOUT = 4;
+  SUPPLEMENT_TIMING_CUSTOM = 5; // label lives in custom_timing_label
+}
+
+message Supplement {
+  int64 id = 1;
+  string name = 2;
+  // Prescribed dose, in `unit` (e.g. 5 + "g", 2 + "capsules").
+  double dosage = 3;
+  string unit = 4;
+  string instructions = 5;
+  // Days of the week to take it (ISO order, Monday first). Ignored when
+  // routine_id is set — a routine-linked supplement is scheduled on the days
+  // its routine is scheduled.
+  repeated DayOfWeek days = 6;
+  SupplementTiming timing = 7;
+  // Free-text label when timing is CUSTOM ("with lunch").
+  string custom_timing_label = 8;
+  // Optional routine this supplement is scheduled with; NULL = independent.
+  optional int64 routine_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+  optional google.protobuf.Timestamp archived_at = 11;
+}
+
+message ListSupplementsRequest {
+  bool include_archived = 1;
+}
+message ListSupplementsResponse {
+  repeated Supplement supplements = 1;
+}
+
+message GetSupplementRequest { int64 id = 1; }
+message GetSupplementResponse { Supplement supplement = 1; }
+
+message CreateSupplementRequest {
+  string name = 1;
+  double dosage = 2;
+  string unit = 3;
+  string instructions = 4;
+  repeated DayOfWeek days = 5;
+  SupplementTiming timing = 6;
+  string custom_timing_label = 7;
+  optional int64 routine_id = 8;
+}
+message CreateSupplementResponse { Supplement supplement = 1; }
+
+message UpdateSupplementRequest {
+  int64 id = 1;
+  string name = 2;
+  double dosage = 3;
+  string unit = 4;
+  string instructions = 5;
+  repeated DayOfWeek days = 6;
+  SupplementTiming timing = 7;
+  string custom_timing_label = 8;
+  // Set routine_id to 0 to detach from a routine.
+  optional int64 routine_id = 9;
+}
+message UpdateSupplementResponse { Supplement supplement = 1; }
+
+message ArchiveSupplementRequest { int64 id = 1; }
+message ArchiveSupplementResponse {}
+
+// One recorded intake (or skip) of a supplement.
+message SupplementIntake {
+  int64 id = 1;
+  int64 supplement_id = 2;
+  IntakeStatus status = 3;
+  // Actual dose taken (may differ from the prescribed dosage).
+  double dosage = 4;
+  google.protobuf.Timestamp taken_at = 5;
+  string client_id = 6;
+}
+
+enum IntakeStatus {
+  INTAKE_STATUS_UNSPECIFIED = 0;
+  INTAKE_STATUS_TAKEN = 1;
+  INTAKE_STATUS_SKIPPED = 2;
+}
+
+message LogSupplementIntakeRequest {
+  int64 supplement_id = 1;
+  IntakeStatus status = 2;
+  // Actual dose taken; 0 = the prescribed dosage.
+  double dosage = 3;
+  // When it was taken; empty = now.
+  optional google.protobuf.Timestamp taken_at = 4;
+  // Idempotency key; generated server-side when omitted.
+  string client_id = 5;
+}
+message LogSupplementIntakeResponse { SupplementIntake intake = 1; }
+
+message ListSupplementIntakesRequest {
+  optional int64 supplement_id = 1;
+  optional google.protobuf.Timestamp from = 2;
+  optional google.protobuf.Timestamp to = 3;
+  int32 limit = 4;
+}
+message ListSupplementIntakesResponse {
+  repeated SupplementIntake intakes = 1;
+}
+
+// Per-supplement adherence over a report period.
+message SupplementRollup {
+  int64 supplement_id = 1;
+  string supplement_name = 2;
+  double dosage = 3;
+  string unit = 4;
+  // Scheduled opportunities: days in the period matching the supplement's
+  // weekday schedule (or its routine's, when routine-linked).
+  int32 scheduled = 5;
+  int32 taken = 6;
+  int32 skipped = 7;
+  // taken / scheduled * 100; 0 when nothing was scheduled.
+  double adherence_pct = 8;
+}

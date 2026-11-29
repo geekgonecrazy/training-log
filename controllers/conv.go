@@ -200,6 +200,50 @@ func runCheckpointFromProto(cp *traininglogv1.RoutineRunCheckpoint) *store.RunCh
 	return out
 }
 
+func supplementToProto(s *store.Supplement) *traininglogv1.Supplement {
+	out := &traininglogv1.Supplement{
+		Id:                s.ID,
+		Name:              s.Name,
+		Dosage:            s.Dosage,
+		Unit:              s.Unit,
+		Instructions:      s.Instructions,
+		Days:              daysToProto(s.DaysOfWeek),
+		Timing:            traininglogv1.SupplementTiming(s.Timing),
+		CustomTimingLabel: s.CustomTimingLabel,
+		CreatedAt:         tsFrom(s.CreatedAt),
+		ArchivedAt:        tsFromPtr(s.ArchivedAt),
+	}
+	if s.RoutineID != nil {
+		v := *s.RoutineID
+		out.RoutineId = &v
+	}
+	return out
+}
+
+func intakeToProto(i *store.SupplementIntake) *traininglogv1.SupplementIntake {
+	return &traininglogv1.SupplementIntake{
+		Id:           i.ID,
+		SupplementId: i.SupplementID,
+		Status:       traininglogv1.IntakeStatus(i.Status),
+		Dosage:       i.Dosage,
+		TakenAt:      tsFrom(i.TakenAt),
+		ClientId:     i.ClientID,
+	}
+}
+
+func supplementRollupToProto(r *store.SupplementRollup) *traininglogv1.SupplementRollup {
+	return &traininglogv1.SupplementRollup{
+		SupplementId:   r.SupplementID,
+		SupplementName: r.SupplementName,
+		Dosage:         r.Dosage,
+		Unit:           r.Unit,
+		Scheduled:      r.Scheduled,
+		Taken:          r.Taken,
+		Skipped:        r.Skipped,
+		AdherencePct:   r.AdherencePct,
+	}
+}
+
 func sessionToProto(s *store.Session) *traininglogv1.Session {
 	out := &traininglogv1.Session{
 		Id:         s.ID,

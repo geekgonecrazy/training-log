@@ -164,10 +164,12 @@ type PeriodReport struct {
 	// Period identifier:
 	//   - weekly: ISO week, e.g. "2026-W18"
 	//   - monthly: "2026-05"
-	Period        string            `protobuf:"bytes,1,opt,name=period,proto3" json:"period,omitempty"`
-	Rollups       []*ExerciseRollup `protobuf:"bytes,2,rep,name=rollups,proto3" json:"rollups,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Period  string            `protobuf:"bytes,1,opt,name=period,proto3" json:"period,omitempty"`
+	Rollups []*ExerciseRollup `protobuf:"bytes,2,rep,name=rollups,proto3" json:"rollups,omitempty"`
+	// Supplement adherence over the same period.
+	SupplementRollups []*SupplementRollup `protobuf:"bytes,3,rep,name=supplement_rollups,json=supplementRollups,proto3" json:"supplement_rollups,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *PeriodReport) Reset() {
@@ -210,6 +212,13 @@ func (x *PeriodReport) GetPeriod() string {
 func (x *PeriodReport) GetRollups() []*ExerciseRollup {
 	if x != nil {
 		return x.Rollups
+	}
+	return nil
+}
+
+func (x *PeriodReport) GetSupplementRollups() []*SupplementRollup {
+	if x != nil {
+		return x.SupplementRollups
 	}
 	return nil
 }
@@ -580,7 +589,7 @@ var File_traininglog_v1_report_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\n" +
-	"\x1btraininglog/v1/report.proto\x12\x0etraininglog.v1\x1a\x1btraininglog/v1/common.proto\"\xfd\x03\n" +
+	"\x1btraininglog/v1/report.proto\x12\x0etraininglog.v1\x1a\x1btraininglog/v1/common.proto\x1a\x1ftraininglog/v1/supplement.proto\"\xfd\x03\n" +
 	"\x0eExerciseRollup\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\x03R\n" +
 	"exerciseId\x12#\n" +
@@ -596,10 +605,11 @@ const file_traininglog_v1_report_proto_rawDesc = "" +
 	"\x0eavg_difficulty\x18\n" +
 	" \x01(\x01R\ravgDifficulty\x122\n" +
 	"\x15total_distance_meters\x18\v \x01(\x05R\x13totalDistanceMeters\x12\x17\n" +
-	"\aavg_rpe\x18\f \x01(\x01R\x06avgRpe\"`\n" +
+	"\aavg_rpe\x18\f \x01(\x01R\x06avgRpe\"\xb1\x01\n" +
 	"\fPeriodReport\x12\x16\n" +
 	"\x06period\x18\x01 \x01(\tR\x06period\x128\n" +
-	"\arollups\x18\x02 \x03(\v2\x1e.traininglog.v1.ExerciseRollupR\arollups\",\n" +
+	"\arollups\x18\x02 \x03(\v2\x1e.traininglog.v1.ExerciseRollupR\arollups\x12O\n" +
+	"\x12supplement_rollups\x18\x03 \x03(\v2 .traininglog.v1.SupplementRollupR\x11supplementRollups\",\n" +
 	"\x16GetWeeklyReportRequest\x12\x12\n" +
 	"\x04week\x18\x01 \x01(\tR\x04week\"O\n" +
 	"\x17GetWeeklyReportResponse\x124\n" +
@@ -650,19 +660,21 @@ var file_traininglog_v1_report_proto_goTypes = []any{
 	(*ListProgressionSuggestionsRequest)(nil),  // 7: traininglog.v1.ListProgressionSuggestionsRequest
 	(*ListProgressionSuggestionsResponse)(nil), // 8: traininglog.v1.ListProgressionSuggestionsResponse
 	(ExerciseKind)(0),                          // 9: traininglog.v1.ExerciseKind
+	(*SupplementRollup)(nil),                   // 10: traininglog.v1.SupplementRollup
 }
 var file_traininglog_v1_report_proto_depIdxs = []int32{
-	9, // 0: traininglog.v1.ExerciseRollup.kind:type_name -> traininglog.v1.ExerciseKind
-	0, // 1: traininglog.v1.PeriodReport.rollups:type_name -> traininglog.v1.ExerciseRollup
-	1, // 2: traininglog.v1.GetWeeklyReportResponse.report:type_name -> traininglog.v1.PeriodReport
-	1, // 3: traininglog.v1.GetMonthlyReportResponse.report:type_name -> traininglog.v1.PeriodReport
-	9, // 4: traininglog.v1.ProgressionSuggestion.kind:type_name -> traininglog.v1.ExerciseKind
-	6, // 5: traininglog.v1.ListProgressionSuggestionsResponse.suggestions:type_name -> traininglog.v1.ProgressionSuggestion
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	9,  // 0: traininglog.v1.ExerciseRollup.kind:type_name -> traininglog.v1.ExerciseKind
+	0,  // 1: traininglog.v1.PeriodReport.rollups:type_name -> traininglog.v1.ExerciseRollup
+	10, // 2: traininglog.v1.PeriodReport.supplement_rollups:type_name -> traininglog.v1.SupplementRollup
+	1,  // 3: traininglog.v1.GetWeeklyReportResponse.report:type_name -> traininglog.v1.PeriodReport
+	1,  // 4: traininglog.v1.GetMonthlyReportResponse.report:type_name -> traininglog.v1.PeriodReport
+	9,  // 5: traininglog.v1.ProgressionSuggestion.kind:type_name -> traininglog.v1.ExerciseKind
+	6,  // 6: traininglog.v1.ListProgressionSuggestionsResponse.suggestions:type_name -> traininglog.v1.ProgressionSuggestion
+	7,  // [7:7] is the sub-list for method output_type
+	7,  // [7:7] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_traininglog_v1_report_proto_init() }
@@ -671,6 +683,7 @@ func file_traininglog_v1_report_proto_init() {
 		return
 	}
 	file_traininglog_v1_common_proto_init()
+	file_traininglog_v1_supplement_proto_init()
 	file_traininglog_v1_report_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

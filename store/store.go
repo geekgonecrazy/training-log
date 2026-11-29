@@ -28,6 +28,7 @@ type Store interface {
 	Exercises() ExerciseStore
 	Routines() RoutineStore
 	Sessions() SessionStore
+	Supplements() SupplementStore
 	Reports() ReportStore
 	Close() error
 }
@@ -346,6 +347,45 @@ type SessionStore interface {
 	RecentCompletedForExercise(ctx context.Context, userID, exerciseID int64, limit int) ([]*Session, error)
 }
 
+// --- Supplements ---
+
+type Supplement struct {
+	ID                int64
+	UserID            int64
+	Name              string
+	Dosage            float64
+	Unit              string
+	Instructions      string
+	DaysOfWeek        []time.Weekday
+	Timing            int32 // mirrors traininglogv1.SupplementTiming
+	CustomTimingLabel string
+	RoutineID         *int64
+	CreatedAt         time.Time
+	ArchivedAt        *time.Time
+}
+
+type SupplementIntake struct {
+	ID           int64
+	UserID       int64
+	SupplementID int64
+	Status       int32 // mirrors traininglogv1.IntakeStatus
+	Dosage       float64
+	TakenAt      time.Time
+	ClientID     string
+}
+
+type SupplementStore interface {
+	List(ctx context.Context, userID int64, includeArchived bool) ([]*Supplement, error)
+	Get(ctx context.Context, userID, id int64) (*Supplement, error)
+	Create(ctx context.Context, s *Supplement) (int64, error)
+	Update(ctx context.Context, s *Supplement) error
+	Archive(ctx context.Context, userID, id int64, at time.Time) error
+	// LogIntake writes an intake, idempotent on (user_id, client_id). If an
+	// intake with the same client_id exists, returns the existing row.
+	LogIntake(ctx context.Context, i *SupplementIntake) (*SupplementIntake, error)
+	ListIntakes(ctx context.Context, userID int64, supplementID *int64, from, to *time.Time, limit int32) ([]*SupplementIntake, error)
+}
+
 // --- Reports ---
 
 type ExerciseRollup struct {
@@ -365,4 +405,19 @@ type ExerciseRollup struct {
 
 type ReportStore interface {
 	Rollup(ctx context.Context, userID int64, from, to time.Time) ([]*ExerciseRollup, error)
+	// SupplementRollup returns per-supplement adherence for intakes in
+	// [from, to). Scheduled counts days in the range matching each
+	// supplement's weekday schedule (or its routine's when linked).
+	SupplementRollup(ctx context.Context, userID int64, from, to time.Time) ([]*SupplementRollup, error)
+}
+
+type SupplementRollup struct {
+	SupplementID   int64
+	SupplementName string
+	Dosage         float64
+	Unit           string
+	Scheduled      int32
+	Taken          int32
+	Skipped        int32
+	AdherencePct   float64
 }

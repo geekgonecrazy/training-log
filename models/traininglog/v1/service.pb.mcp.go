@@ -88,6 +88,13 @@ func RegisterTrainingServiceMCPTools(server *mcp.Server, svc TrainingServiceServ
 	weeklyReportTool(server, svc, opts, schemas)
 	monthlyReportTool(server, svc, opts, schemas)
 	progressionSuggestionsTool(server, svc, opts, schemas)
+	listSupplementsTool(server, svc, opts, schemas)
+	getSupplementTool(server, svc, opts, schemas)
+	createSupplementTool(server, svc, opts, schemas)
+	updateSupplementTool(server, svc, opts, schemas)
+	archiveSupplementTool(server, svc, opts, schemas)
+	logSupplementIntakeTool(server, svc, opts, schemas)
+	listSupplementIntakesTool(server, svc, opts, schemas)
 
 	return schemas
 }
@@ -1455,4 +1462,366 @@ func progressionSuggestionsTool(server *mcp.Server, svc TrainingServiceServer, o
 		InputSchema: progressionSuggestionsSchema,
 	}, handler)
 	schemas["progression_suggestions"] = progressionSuggestionsSchema
+}
+
+// listSupplementsSchema is the input schema for the list_supplements tool, generated from the
+// traininglog.v1.ListSupplementsRequest message.
+var listSupplementsSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"includeArchived": map[string]any{"type": "boolean"},
+	},
+	"type": "object",
+}
+
+// listSupplementsTool registers the list_supplements tool backed by TrainingService.ListSupplements.
+func listSupplementsTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "read"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req ListSupplementsRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.ListSupplements(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("list_supplements", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "list_supplements",
+		Description: "Supplements with dosage, unit, schedule (days + timing) and routine link.",
+		InputSchema: listSupplementsSchema,
+	}, handler)
+	schemas["list_supplements"] = listSupplementsSchema
+}
+
+// getSupplementSchema is the input schema for the get_supplement tool, generated from the
+// traininglog.v1.GetSupplementRequest message.
+var getSupplementSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"id": map[string]any{"type": "integer"},
+	},
+	"required": []string{"id"},
+	"type":     "object",
+}
+
+// getSupplementTool registers the get_supplement tool backed by TrainingService.GetSupplement.
+func getSupplementTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "read"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req GetSupplementRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.GetSupplement(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("get_supplement", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "get_supplement",
+		Description: "One supplement with its schedule.",
+		InputSchema: getSupplementSchema,
+	}, handler)
+	schemas["get_supplement"] = getSupplementSchema
+}
+
+// createSupplementSchema is the input schema for the create_supplement tool, generated from the
+// traininglog.v1.CreateSupplementRequest message.
+var createSupplementSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"customTimingLabel": map[string]any{"type": "string"},
+		"days": map[string]any{
+			"items": map[string]any{"enum": []string{"DAY_OF_WEEK_UNSPECIFIED", "DAY_OF_WEEK_MONDAY", "DAY_OF_WEEK_TUESDAY", "DAY_OF_WEEK_WEDNESDAY", "DAY_OF_WEEK_THURSDAY", "DAY_OF_WEEK_FRIDAY", "DAY_OF_WEEK_SATURDAY", "DAY_OF_WEEK_SUNDAY"}, "type": "string"},
+			"type":  "array",
+		},
+		"dosage":       map[string]any{"type": "number"},
+		"instructions": map[string]any{"type": "string"},
+		"name":         map[string]any{"type": "string"},
+		"routineId":    map[string]any{"type": "integer"},
+		"timing":       map[string]any{"enum": []string{"SUPPLEMENT_TIMING_UNSPECIFIED", "SUPPLEMENT_TIMING_MORNING", "SUPPLEMENT_TIMING_EVENING", "SUPPLEMENT_TIMING_PRE_WORKOUT", "SUPPLEMENT_TIMING_POST_WORKOUT", "SUPPLEMENT_TIMING_CUSTOM"}, "type": "string"},
+		"unit":         map[string]any{"type": "string"},
+	},
+	"required": []string{"name"},
+	"type":     "object",
+}
+
+// createSupplementTool registers the create_supplement tool backed by TrainingService.CreateSupplement.
+func createSupplementTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "write"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req CreateSupplementRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.CreateSupplement(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("create_supplement", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "create_supplement",
+		Description: "Define a supplement: name, dosage + unit, optional instructions, weekday schedule (days), timing (SUPPLEMENT_TIMING_*), and an optional routine to schedule it with.",
+		InputSchema: createSupplementSchema,
+	}, handler)
+	schemas["create_supplement"] = createSupplementSchema
+}
+
+// updateSupplementSchema is the input schema for the update_supplement tool, generated from the
+// traininglog.v1.UpdateSupplementRequest message.
+var updateSupplementSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"customTimingLabel": map[string]any{"type": "string"},
+		"days": map[string]any{
+			"items": map[string]any{"enum": []string{"DAY_OF_WEEK_UNSPECIFIED", "DAY_OF_WEEK_MONDAY", "DAY_OF_WEEK_TUESDAY", "DAY_OF_WEEK_WEDNESDAY", "DAY_OF_WEEK_THURSDAY", "DAY_OF_WEEK_FRIDAY", "DAY_OF_WEEK_SATURDAY", "DAY_OF_WEEK_SUNDAY"}, "type": "string"},
+			"type":  "array",
+		},
+		"dosage":       map[string]any{"type": "number"},
+		"id":           map[string]any{"type": "integer"},
+		"instructions": map[string]any{"type": "string"},
+		"name":         map[string]any{"type": "string"},
+		"routineId":    map[string]any{"type": "integer"},
+		"timing":       map[string]any{"enum": []string{"SUPPLEMENT_TIMING_UNSPECIFIED", "SUPPLEMENT_TIMING_MORNING", "SUPPLEMENT_TIMING_EVENING", "SUPPLEMENT_TIMING_PRE_WORKOUT", "SUPPLEMENT_TIMING_POST_WORKOUT", "SUPPLEMENT_TIMING_CUSTOM"}, "type": "string"},
+		"unit":         map[string]any{"type": "string"},
+	},
+	"required": []string{"id", "name"},
+	"type":     "object",
+}
+
+// updateSupplementTool registers the update_supplement tool backed by TrainingService.UpdateSupplement.
+func updateSupplementTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "write"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req UpdateSupplementRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.UpdateSupplement(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("update_supplement", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "update_supplement",
+		Description: "Edit a supplement's name, dosage, unit, schedule, timing or routine link (routine_id 0 = detach).",
+		InputSchema: updateSupplementSchema,
+	}, handler)
+	schemas["update_supplement"] = updateSupplementSchema
+}
+
+// archiveSupplementSchema is the input schema for the archive_supplement tool, generated from the
+// traininglog.v1.ArchiveSupplementRequest message.
+var archiveSupplementSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"id": map[string]any{"type": "integer"},
+	},
+	"required": []string{"id"},
+	"type":     "object",
+}
+
+// archiveSupplementTool registers the archive_supplement tool backed by TrainingService.ArchiveSupplement.
+func archiveSupplementTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "write"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req ArchiveSupplementRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.ArchiveSupplement(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("archive_supplement", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "archive_supplement",
+		Description: "Archive (soft-delete) a supplement.",
+		InputSchema: archiveSupplementSchema,
+	}, handler)
+	schemas["archive_supplement"] = archiveSupplementSchema
+}
+
+// logSupplementIntakeSchema is the input schema for the log_supplement_intake tool, generated from the
+// traininglog.v1.LogSupplementIntakeRequest message.
+var logSupplementIntakeSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"clientId":     map[string]any{"type": "string"},
+		"dosage":       map[string]any{"type": "number"},
+		"status":       map[string]any{"enum": []string{"INTAKE_STATUS_UNSPECIFIED", "INTAKE_STATUS_TAKEN", "INTAKE_STATUS_SKIPPED"}, "type": "string"},
+		"supplementId": map[string]any{"type": "integer"},
+		"takenAt":      map[string]any{"format": "date-time", "type": "string"},
+	},
+	"required": []string{"status", "supplementId"},
+	"type":     "object",
+}
+
+// logSupplementIntakeTool registers the log_supplement_intake tool backed by TrainingService.LogSupplementIntake.
+func logSupplementIntakeTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "write"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req LogSupplementIntakeRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.LogSupplementIntake(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("log_supplement_intake", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "log_supplement_intake",
+		Description: "Record a supplement taken or skipped (INTAKE_STATUS_TAKEN / INTAKE_STATUS_SKIPPED), with the actual dosage and timestamp (both optional).",
+		InputSchema: logSupplementIntakeSchema,
+	}, handler)
+	schemas["log_supplement_intake"] = logSupplementIntakeSchema
+}
+
+// listSupplementIntakesSchema is the input schema for the list_supplement_intakes tool, generated from the
+// traininglog.v1.ListSupplementIntakesRequest message.
+var listSupplementIntakesSchema = map[string]any{
+	"additionalProperties": false,
+	"properties": map[string]any{
+		"from":         map[string]any{"format": "date-time", "type": "string"},
+		"limit":        map[string]any{"type": "integer"},
+		"supplementId": map[string]any{"type": "integer"},
+		"to":           map[string]any{"format": "date-time", "type": "string"},
+	},
+	"type": "object",
+}
+
+// listSupplementIntakesTool registers the list_supplement_intakes tool backed by TrainingService.ListSupplementIntakes.
+func listSupplementIntakesTool(server *mcp.Server, svc TrainingServiceServer, opts *MCPToolsOptions, schemas map[string]any) {
+	handler := func(ctx context.Context, call *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if opts != nil && opts.Scoper != nil {
+			if err := opts.Scoper(ctx, "read"); err != nil {
+				return errorResult(err.Error()), nil
+			}
+		}
+		var req ListSupplementIntakesRequest
+		if len(call.Params.Arguments) > 0 {
+			// Strict protojson: unknown fields error, so schema-excluded or
+			// misspelled arguments come back to the model as tool errors.
+			if err := (protojson.UnmarshalOptions{}).Unmarshal(call.Params.Arguments, &req); err != nil {
+				return errorResult(fmt.Sprintf("invalid arguments: %v", err)), nil
+			}
+		}
+		resp, err := svc.ListSupplementIntakes(ctx, &req)
+		if err != nil {
+			return errorResult(err.Error()), nil
+		}
+		b, err := (protojson.MarshalOptions{EmitUnpopulated: false}).Marshal(resp)
+		if err != nil {
+			return errorResult(fmt.Sprintf("encode response: %v", err)), nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+	}
+	if opts != nil && opts.Interceptor != nil {
+		handler = opts.Interceptor("list_supplement_intakes", handler)
+	}
+	server.AddTool(&mcp.Tool{
+		Name:        "list_supplement_intakes",
+		Description: "Supplement intake history, newest first. Filter by supplement_id and/or date range (YYYY-MM-DD or RFC 3339).",
+		InputSchema: listSupplementIntakesSchema,
+	}, handler)
+	schemas["list_supplement_intakes"] = listSupplementIntakesSchema
 }

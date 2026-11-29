@@ -76,6 +76,7 @@ function json(body: unknown, status: number): Response {
 // NEVER queue a non-idempotent write here.
 const queueablePosts = [
   /^\/v1\/sessions$/,
+  /^\/v1\/supplements\/\d+:intake$/,
   /^\/v1\/routine-runs\/\d+:checkpoint$/,
   /^\/v1\/routine-runs\/\d+:end$/
 ];

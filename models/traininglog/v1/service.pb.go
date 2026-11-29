@@ -26,7 +26,7 @@ var File_traininglog_v1_service_proto protoreflect.FileDescriptor
 
 const file_traininglog_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1ctraininglog/v1/service.proto\x12\x0etraininglog.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1amcp/tools/v1/options.proto\x1a\x19traininglog/v1/auth.proto\x1a\x1dtraininglog/v1/exercise.proto\x1a\x1ctraininglog/v1/machine.proto\x1a\x1btraininglog/v1/report.proto\x1a\x1ctraininglog/v1/routine.proto\x1a\x1ctraininglog/v1/session.proto2\xb6\t\n" +
+	"\x1ctraininglog/v1/service.proto\x12\x0etraininglog.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1amcp/tools/v1/options.proto\x1a\x19traininglog/v1/auth.proto\x1a\x1dtraininglog/v1/exercise.proto\x1a\x1ctraininglog/v1/machine.proto\x1a\x1btraininglog/v1/report.proto\x1a\x1ctraininglog/v1/routine.proto\x1a\x1ctraininglog/v1/session.proto\x1a\x1ftraininglog/v1/supplement.proto2\xb6\t\n" +
 	"\vAuthService\x12k\n" +
 	"\bRegister\x12\x1f.traininglog.v1.RegisterRequest\x1a .traininglog.v1.RegisterResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/auth/register\x12_\n" +
 	"\x05Login\x12\x1c.traininglog.v1.LoginRequest\x1a\x1d.traininglog.v1.LoginResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/auth/login\x12g\n" +
@@ -37,7 +37,7 @@ const file_traininglog_v1_service_proto_rawDesc = "" +
 	"\x12RevokeConnectedApp\x12).traininglog.v1.RevokeConnectedAppRequest\x1a*.traininglog.v1.RevokeConnectedAppResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/auth/connected-apps/{client_id}:revoke\x12e\n" +
 	"\bUpdateMe\x12\x1f.traininglog.v1.UpdateMeRequest\x1a .traininglog.v1.UpdateMeResponse\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\x1a\v/v1/auth/me\x12\x84\x01\n" +
 	"\x0eChangePassword\x12%.traininglog.v1.ChangePasswordRequest\x1a&.traininglog.v1.ChangePasswordResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/auth/password:change\x12\x91\x01\n" +
-	"\x11RevokeAllSessions\x12(.traininglog.v1.RevokeAllSessionsRequest\x1a).traininglog.v1.RevokeAllSessionsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/auth/sessions:revoke-all\x1a\x06\xca\xf3\x18\x02\b\x012\xde/\n" +
+	"\x11RevokeAllSessions\x12(.traininglog.v1.RevokeAllSessionsRequest\x1a).traininglog.v1.RevokeAllSessionsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/auth/sessions:revoke-all\x1a\x06\xca\xf3\x18\x02\b\x012\xbf=\n" +
 	"\x0fTrainingService\x12\xa0\x01\n" +
 	"\fListMachines\x12#.traininglog.v1.ListMachinesRequest\x1a$.traininglog.v1.ListMachinesResponse\"E\xca\xf3\x18-\x1a%Gym machines with location and notes.\"\x04read\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/machines\x12\x8e\x01\n" +
 	"\n" +
@@ -70,7 +70,14 @@ const file_traininglog_v1_service_proto_rawDesc = "" +
 	"\rDeleteSession\x12$.traininglog.v1.DeleteSessionRequest\x1a%.traininglog.v1.DeleteSessionResponse\"Y\xca\xf3\x18<\x1a/Delete a logged session. This cannot be undone.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x13*\x11/v1/sessions/{id}\x12\xe6\x01\n" +
 	"\x0fGetWeeklyReport\x12&.traininglog.v1.GetWeeklyReportRequest\x1a'.traininglog.v1.GetWeeklyReportResponse\"\x81\x01\xca\xf3\x18c\x12\rweekly_report\x1aLPer-exercise rollup for an ISO week (e.g. \"2026-W18\"). Empty = current week.\"\x04read\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/reports/weekly\x12\xe6\x01\n" +
 	"\x10GetMonthlyReport\x12'.traininglog.v1.GetMonthlyReportRequest\x1a(.traininglog.v1.GetMonthlyReportResponse\"\x7f\xca\xf3\x18`\x12\x0emonthly_report\x1aHPer-exercise rollup for a month (e.g. \"2026-11\"). Empty = current month.\"\x04read\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/reports/monthly\x12\x86\x02\n" +
-	"\x1aListProgressionSuggestions\x121.traininglog.v1.ListProgressionSuggestionsRequest\x1a2.traininglog.v1.ListProgressionSuggestionsResponse\"\x80\x01\xca\xf3\x18Y\x12\x17progression_suggestions\x1a8Exercises whose recent performance suggests a goal bump.\"\x04read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/progression-suggestionsB\xc6\x01\n" +
+	"\x1aListProgressionSuggestions\x121.traininglog.v1.ListProgressionSuggestionsRequest\x1a2.traininglog.v1.ListProgressionSuggestionsResponse\"\x80\x01\xca\xf3\x18Y\x12\x17progression_suggestions\x1a8Exercises whose recent performance suggests a goal bump.\"\x04read\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/progression-suggestions\x12\xd0\x01\n" +
+	"\x0fListSupplements\x12&.traininglog.v1.ListSupplementsRequest\x1a'.traininglog.v1.ListSupplementsResponse\"l\xca\xf3\x18Q\x1aISupplements with dosage, unit, schedule (days + timing) and routine link.\"\x04read\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/supplements\x12\xab\x01\n" +
+	"\rGetSupplement\x12$.traininglog.v1.GetSupplementRequest\x1a%.traininglog.v1.GetSupplementResponse\"M\xca\xf3\x18-\x1a!One supplement with its schedule.\"\x04read*\x02id\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/supplements/{id}\x12\xbb\x02\n" +
+	"\x10CreateSupplement\x12'.traininglog.v1.CreateSupplementRequest\x1a(.traininglog.v1.CreateSupplementResponse\"\xd3\x01\xca\xf3\x18\xb4\x01\x1a\xa4\x01Define a supplement: name, dosage + unit, optional instructions, weekday schedule (days), timing (SUPPLEMENT_TIMING_*), and an optional routine to schedule it with.\"\x05write*\x04name\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/supplements\x12\xff\x01\n" +
+	"\x10UpdateSupplement\x12'.traininglog.v1.UpdateSupplementRequest\x1a(.traininglog.v1.UpdateSupplementResponse\"\x97\x01\xca\xf3\x18t\x1aaEdit a supplement's name, dosage, unit, schedule, timing or routine link (routine_id 0 = detach).\"\x05write*\x02id*\x04name\x82\xd3\xe4\x93\x02\x19:\x01*\x1a\x14/v1/supplements/{id}\x12\xba\x01\n" +
+	"\x11ArchiveSupplement\x12(.traininglog.v1.ArchiveSupplementRequest\x1a).traininglog.v1.ArchiveSupplementResponse\"P\xca\xf3\x180\x1a#Archive (soft-delete) a supplement.\"\x05write*\x02id\x82\xd3\xe4\x93\x02\x16*\x14/v1/supplements/{id}\x12\xd0\x02\n" +
+	"\x13LogSupplementIntake\x12*.traininglog.v1.LogSupplementIntakeRequest\x1a+.traininglog.v1.LogSupplementIntakeResponse\"\xdf\x01\xca\xf3\x18\xa9\x01\x1a\x89\x01Record a supplement taken or skipped (INTAKE_STATUS_TAKEN / INTAKE_STATUS_SKIPPED), with the actual dosage and timestamp (both optional).\"\x05write*\fsupplementId*\x06status\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/supplements/{supplement_id}:intake\x12\x8d\x02\n" +
+	"\x15ListSupplementIntakes\x12,.traininglog.v1.ListSupplementIntakesRequest\x1a-.traininglog.v1.ListSupplementIntakesResponse\"\x96\x01\xca\xf3\x18t\x1alSupplement intake history, newest first. Filter by supplement_id and/or date range (YYYY-MM-DD or RFC 3339).\"\x04read\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/supplement-intakesB\xc6\x01\n" +
 	"\x12com.traininglog.v1B\fServiceProtoP\x01ZIgithub.com/geekgonecrazy/training-log/models/traininglog/v1;traininglogv1\xa2\x02\x03TXX\xaa\x02\x0eTraininglog.V1\xca\x02\x0eTraininglog\\V1\xe2\x02\x1aTraininglog\\V1\\GPBMetadata\xea\x02\x0fTraininglog::V1b\x06proto3"
 
 var file_traininglog_v1_service_proto_goTypes = []any{
@@ -111,43 +118,57 @@ var file_traininglog_v1_service_proto_goTypes = []any{
 	(*GetWeeklyReportRequest)(nil),             // 34: traininglog.v1.GetWeeklyReportRequest
 	(*GetMonthlyReportRequest)(nil),            // 35: traininglog.v1.GetMonthlyReportRequest
 	(*ListProgressionSuggestionsRequest)(nil),  // 36: traininglog.v1.ListProgressionSuggestionsRequest
-	(*RegisterResponse)(nil),                   // 37: traininglog.v1.RegisterResponse
-	(*LoginResponse)(nil),                      // 38: traininglog.v1.LoginResponse
-	(*RefreshResponse)(nil),                    // 39: traininglog.v1.RefreshResponse
-	(*LogoutResponse)(nil),                     // 40: traininglog.v1.LogoutResponse
-	(*MeResponse)(nil),                         // 41: traininglog.v1.MeResponse
-	(*ListConnectedAppsResponse)(nil),          // 42: traininglog.v1.ListConnectedAppsResponse
-	(*RevokeConnectedAppResponse)(nil),         // 43: traininglog.v1.RevokeConnectedAppResponse
-	(*UpdateMeResponse)(nil),                   // 44: traininglog.v1.UpdateMeResponse
-	(*ChangePasswordResponse)(nil),             // 45: traininglog.v1.ChangePasswordResponse
-	(*RevokeAllSessionsResponse)(nil),          // 46: traininglog.v1.RevokeAllSessionsResponse
-	(*ListMachinesResponse)(nil),               // 47: traininglog.v1.ListMachinesResponse
-	(*GetMachineResponse)(nil),                 // 48: traininglog.v1.GetMachineResponse
-	(*CreateMachineResponse)(nil),              // 49: traininglog.v1.CreateMachineResponse
-	(*UpdateMachineResponse)(nil),              // 50: traininglog.v1.UpdateMachineResponse
-	(*DeleteMachineResponse)(nil),              // 51: traininglog.v1.DeleteMachineResponse
-	(*ListExercisesResponse)(nil),              // 52: traininglog.v1.ListExercisesResponse
-	(*GetExerciseResponse)(nil),                // 53: traininglog.v1.GetExerciseResponse
-	(*CreateExerciseResponse)(nil),             // 54: traininglog.v1.CreateExerciseResponse
-	(*UpdateExerciseResponse)(nil),             // 55: traininglog.v1.UpdateExerciseResponse
-	(*ArchiveExerciseResponse)(nil),            // 56: traininglog.v1.ArchiveExerciseResponse
-	(*ListRoutinesResponse)(nil),               // 57: traininglog.v1.ListRoutinesResponse
-	(*GetRoutineResponse)(nil),                 // 58: traininglog.v1.GetRoutineResponse
-	(*CreateRoutineResponse)(nil),              // 59: traininglog.v1.CreateRoutineResponse
-	(*UpdateRoutineResponse)(nil),              // 60: traininglog.v1.UpdateRoutineResponse
-	(*ArchiveRoutineResponse)(nil),             // 61: traininglog.v1.ArchiveRoutineResponse
-	(*StartRoutineResponse)(nil),               // 62: traininglog.v1.StartRoutineResponse
-	(*EndRoutineRunResponse)(nil),              // 63: traininglog.v1.EndRoutineRunResponse
-	(*GetRoutineRunResponse)(nil),              // 64: traininglog.v1.GetRoutineRunResponse
-	(*CheckpointRunResponse)(nil),              // 65: traininglog.v1.CheckpointRunResponse
-	(*ListActiveRunsResponse)(nil),             // 66: traininglog.v1.ListActiveRunsResponse
-	(*LogSessionResponse)(nil),                 // 67: traininglog.v1.LogSessionResponse
-	(*ListSessionsResponse)(nil),               // 68: traininglog.v1.ListSessionsResponse
-	(*UpdateSessionResponse)(nil),              // 69: traininglog.v1.UpdateSessionResponse
-	(*DeleteSessionResponse)(nil),              // 70: traininglog.v1.DeleteSessionResponse
-	(*GetWeeklyReportResponse)(nil),            // 71: traininglog.v1.GetWeeklyReportResponse
-	(*GetMonthlyReportResponse)(nil),           // 72: traininglog.v1.GetMonthlyReportResponse
-	(*ListProgressionSuggestionsResponse)(nil), // 73: traininglog.v1.ListProgressionSuggestionsResponse
+	(*ListSupplementsRequest)(nil),             // 37: traininglog.v1.ListSupplementsRequest
+	(*GetSupplementRequest)(nil),               // 38: traininglog.v1.GetSupplementRequest
+	(*CreateSupplementRequest)(nil),            // 39: traininglog.v1.CreateSupplementRequest
+	(*UpdateSupplementRequest)(nil),            // 40: traininglog.v1.UpdateSupplementRequest
+	(*ArchiveSupplementRequest)(nil),           // 41: traininglog.v1.ArchiveSupplementRequest
+	(*LogSupplementIntakeRequest)(nil),         // 42: traininglog.v1.LogSupplementIntakeRequest
+	(*ListSupplementIntakesRequest)(nil),       // 43: traininglog.v1.ListSupplementIntakesRequest
+	(*RegisterResponse)(nil),                   // 44: traininglog.v1.RegisterResponse
+	(*LoginResponse)(nil),                      // 45: traininglog.v1.LoginResponse
+	(*RefreshResponse)(nil),                    // 46: traininglog.v1.RefreshResponse
+	(*LogoutResponse)(nil),                     // 47: traininglog.v1.LogoutResponse
+	(*MeResponse)(nil),                         // 48: traininglog.v1.MeResponse
+	(*ListConnectedAppsResponse)(nil),          // 49: traininglog.v1.ListConnectedAppsResponse
+	(*RevokeConnectedAppResponse)(nil),         // 50: traininglog.v1.RevokeConnectedAppResponse
+	(*UpdateMeResponse)(nil),                   // 51: traininglog.v1.UpdateMeResponse
+	(*ChangePasswordResponse)(nil),             // 52: traininglog.v1.ChangePasswordResponse
+	(*RevokeAllSessionsResponse)(nil),          // 53: traininglog.v1.RevokeAllSessionsResponse
+	(*ListMachinesResponse)(nil),               // 54: traininglog.v1.ListMachinesResponse
+	(*GetMachineResponse)(nil),                 // 55: traininglog.v1.GetMachineResponse
+	(*CreateMachineResponse)(nil),              // 56: traininglog.v1.CreateMachineResponse
+	(*UpdateMachineResponse)(nil),              // 57: traininglog.v1.UpdateMachineResponse
+	(*DeleteMachineResponse)(nil),              // 58: traininglog.v1.DeleteMachineResponse
+	(*ListExercisesResponse)(nil),              // 59: traininglog.v1.ListExercisesResponse
+	(*GetExerciseResponse)(nil),                // 60: traininglog.v1.GetExerciseResponse
+	(*CreateExerciseResponse)(nil),             // 61: traininglog.v1.CreateExerciseResponse
+	(*UpdateExerciseResponse)(nil),             // 62: traininglog.v1.UpdateExerciseResponse
+	(*ArchiveExerciseResponse)(nil),            // 63: traininglog.v1.ArchiveExerciseResponse
+	(*ListRoutinesResponse)(nil),               // 64: traininglog.v1.ListRoutinesResponse
+	(*GetRoutineResponse)(nil),                 // 65: traininglog.v1.GetRoutineResponse
+	(*CreateRoutineResponse)(nil),              // 66: traininglog.v1.CreateRoutineResponse
+	(*UpdateRoutineResponse)(nil),              // 67: traininglog.v1.UpdateRoutineResponse
+	(*ArchiveRoutineResponse)(nil),             // 68: traininglog.v1.ArchiveRoutineResponse
+	(*StartRoutineResponse)(nil),               // 69: traininglog.v1.StartRoutineResponse
+	(*EndRoutineRunResponse)(nil),              // 70: traininglog.v1.EndRoutineRunResponse
+	(*GetRoutineRunResponse)(nil),              // 71: traininglog.v1.GetRoutineRunResponse
+	(*CheckpointRunResponse)(nil),              // 72: traininglog.v1.CheckpointRunResponse
+	(*ListActiveRunsResponse)(nil),             // 73: traininglog.v1.ListActiveRunsResponse
+	(*LogSessionResponse)(nil),                 // 74: traininglog.v1.LogSessionResponse
+	(*ListSessionsResponse)(nil),               // 75: traininglog.v1.ListSessionsResponse
+	(*UpdateSessionResponse)(nil),              // 76: traininglog.v1.UpdateSessionResponse
+	(*DeleteSessionResponse)(nil),              // 77: traininglog.v1.DeleteSessionResponse
+	(*GetWeeklyReportResponse)(nil),            // 78: traininglog.v1.GetWeeklyReportResponse
+	(*GetMonthlyReportResponse)(nil),           // 79: traininglog.v1.GetMonthlyReportResponse
+	(*ListProgressionSuggestionsResponse)(nil), // 80: traininglog.v1.ListProgressionSuggestionsResponse
+	(*ListSupplementsResponse)(nil),            // 81: traininglog.v1.ListSupplementsResponse
+	(*GetSupplementResponse)(nil),              // 82: traininglog.v1.GetSupplementResponse
+	(*CreateSupplementResponse)(nil),           // 83: traininglog.v1.CreateSupplementResponse
+	(*UpdateSupplementResponse)(nil),           // 84: traininglog.v1.UpdateSupplementResponse
+	(*ArchiveSupplementResponse)(nil),          // 85: traininglog.v1.ArchiveSupplementResponse
+	(*LogSupplementIntakeResponse)(nil),        // 86: traininglog.v1.LogSupplementIntakeResponse
+	(*ListSupplementIntakesResponse)(nil),      // 87: traininglog.v1.ListSupplementIntakesResponse
 }
 var file_traininglog_v1_service_proto_depIdxs = []int32{
 	0,  // 0: traininglog.v1.AuthService.Register:input_type -> traininglog.v1.RegisterRequest
@@ -187,45 +208,59 @@ var file_traininglog_v1_service_proto_depIdxs = []int32{
 	34, // 34: traininglog.v1.TrainingService.GetWeeklyReport:input_type -> traininglog.v1.GetWeeklyReportRequest
 	35, // 35: traininglog.v1.TrainingService.GetMonthlyReport:input_type -> traininglog.v1.GetMonthlyReportRequest
 	36, // 36: traininglog.v1.TrainingService.ListProgressionSuggestions:input_type -> traininglog.v1.ListProgressionSuggestionsRequest
-	37, // 37: traininglog.v1.AuthService.Register:output_type -> traininglog.v1.RegisterResponse
-	38, // 38: traininglog.v1.AuthService.Login:output_type -> traininglog.v1.LoginResponse
-	39, // 39: traininglog.v1.AuthService.Refresh:output_type -> traininglog.v1.RefreshResponse
-	40, // 40: traininglog.v1.AuthService.Logout:output_type -> traininglog.v1.LogoutResponse
-	41, // 41: traininglog.v1.AuthService.Me:output_type -> traininglog.v1.MeResponse
-	42, // 42: traininglog.v1.AuthService.ListConnectedApps:output_type -> traininglog.v1.ListConnectedAppsResponse
-	43, // 43: traininglog.v1.AuthService.RevokeConnectedApp:output_type -> traininglog.v1.RevokeConnectedAppResponse
-	44, // 44: traininglog.v1.AuthService.UpdateMe:output_type -> traininglog.v1.UpdateMeResponse
-	45, // 45: traininglog.v1.AuthService.ChangePassword:output_type -> traininglog.v1.ChangePasswordResponse
-	46, // 46: traininglog.v1.AuthService.RevokeAllSessions:output_type -> traininglog.v1.RevokeAllSessionsResponse
-	47, // 47: traininglog.v1.TrainingService.ListMachines:output_type -> traininglog.v1.ListMachinesResponse
-	48, // 48: traininglog.v1.TrainingService.GetMachine:output_type -> traininglog.v1.GetMachineResponse
-	49, // 49: traininglog.v1.TrainingService.CreateMachine:output_type -> traininglog.v1.CreateMachineResponse
-	50, // 50: traininglog.v1.TrainingService.UpdateMachine:output_type -> traininglog.v1.UpdateMachineResponse
-	51, // 51: traininglog.v1.TrainingService.DeleteMachine:output_type -> traininglog.v1.DeleteMachineResponse
-	52, // 52: traininglog.v1.TrainingService.ListExercises:output_type -> traininglog.v1.ListExercisesResponse
-	53, // 53: traininglog.v1.TrainingService.GetExercise:output_type -> traininglog.v1.GetExerciseResponse
-	54, // 54: traininglog.v1.TrainingService.CreateExercise:output_type -> traininglog.v1.CreateExerciseResponse
-	55, // 55: traininglog.v1.TrainingService.UpdateExercise:output_type -> traininglog.v1.UpdateExerciseResponse
-	56, // 56: traininglog.v1.TrainingService.ArchiveExercise:output_type -> traininglog.v1.ArchiveExerciseResponse
-	57, // 57: traininglog.v1.TrainingService.ListRoutines:output_type -> traininglog.v1.ListRoutinesResponse
-	58, // 58: traininglog.v1.TrainingService.GetRoutine:output_type -> traininglog.v1.GetRoutineResponse
-	59, // 59: traininglog.v1.TrainingService.CreateRoutine:output_type -> traininglog.v1.CreateRoutineResponse
-	60, // 60: traininglog.v1.TrainingService.UpdateRoutine:output_type -> traininglog.v1.UpdateRoutineResponse
-	61, // 61: traininglog.v1.TrainingService.ArchiveRoutine:output_type -> traininglog.v1.ArchiveRoutineResponse
-	62, // 62: traininglog.v1.TrainingService.StartRoutine:output_type -> traininglog.v1.StartRoutineResponse
-	63, // 63: traininglog.v1.TrainingService.EndRoutineRun:output_type -> traininglog.v1.EndRoutineRunResponse
-	64, // 64: traininglog.v1.TrainingService.GetRoutineRun:output_type -> traininglog.v1.GetRoutineRunResponse
-	65, // 65: traininglog.v1.TrainingService.CheckpointRun:output_type -> traininglog.v1.CheckpointRunResponse
-	66, // 66: traininglog.v1.TrainingService.ListActiveRuns:output_type -> traininglog.v1.ListActiveRunsResponse
-	67, // 67: traininglog.v1.TrainingService.LogSession:output_type -> traininglog.v1.LogSessionResponse
-	68, // 68: traininglog.v1.TrainingService.ListSessions:output_type -> traininglog.v1.ListSessionsResponse
-	69, // 69: traininglog.v1.TrainingService.UpdateSession:output_type -> traininglog.v1.UpdateSessionResponse
-	70, // 70: traininglog.v1.TrainingService.DeleteSession:output_type -> traininglog.v1.DeleteSessionResponse
-	71, // 71: traininglog.v1.TrainingService.GetWeeklyReport:output_type -> traininglog.v1.GetWeeklyReportResponse
-	72, // 72: traininglog.v1.TrainingService.GetMonthlyReport:output_type -> traininglog.v1.GetMonthlyReportResponse
-	73, // 73: traininglog.v1.TrainingService.ListProgressionSuggestions:output_type -> traininglog.v1.ListProgressionSuggestionsResponse
-	37, // [37:74] is the sub-list for method output_type
-	0,  // [0:37] is the sub-list for method input_type
+	37, // 37: traininglog.v1.TrainingService.ListSupplements:input_type -> traininglog.v1.ListSupplementsRequest
+	38, // 38: traininglog.v1.TrainingService.GetSupplement:input_type -> traininglog.v1.GetSupplementRequest
+	39, // 39: traininglog.v1.TrainingService.CreateSupplement:input_type -> traininglog.v1.CreateSupplementRequest
+	40, // 40: traininglog.v1.TrainingService.UpdateSupplement:input_type -> traininglog.v1.UpdateSupplementRequest
+	41, // 41: traininglog.v1.TrainingService.ArchiveSupplement:input_type -> traininglog.v1.ArchiveSupplementRequest
+	42, // 42: traininglog.v1.TrainingService.LogSupplementIntake:input_type -> traininglog.v1.LogSupplementIntakeRequest
+	43, // 43: traininglog.v1.TrainingService.ListSupplementIntakes:input_type -> traininglog.v1.ListSupplementIntakesRequest
+	44, // 44: traininglog.v1.AuthService.Register:output_type -> traininglog.v1.RegisterResponse
+	45, // 45: traininglog.v1.AuthService.Login:output_type -> traininglog.v1.LoginResponse
+	46, // 46: traininglog.v1.AuthService.Refresh:output_type -> traininglog.v1.RefreshResponse
+	47, // 47: traininglog.v1.AuthService.Logout:output_type -> traininglog.v1.LogoutResponse
+	48, // 48: traininglog.v1.AuthService.Me:output_type -> traininglog.v1.MeResponse
+	49, // 49: traininglog.v1.AuthService.ListConnectedApps:output_type -> traininglog.v1.ListConnectedAppsResponse
+	50, // 50: traininglog.v1.AuthService.RevokeConnectedApp:output_type -> traininglog.v1.RevokeConnectedAppResponse
+	51, // 51: traininglog.v1.AuthService.UpdateMe:output_type -> traininglog.v1.UpdateMeResponse
+	52, // 52: traininglog.v1.AuthService.ChangePassword:output_type -> traininglog.v1.ChangePasswordResponse
+	53, // 53: traininglog.v1.AuthService.RevokeAllSessions:output_type -> traininglog.v1.RevokeAllSessionsResponse
+	54, // 54: traininglog.v1.TrainingService.ListMachines:output_type -> traininglog.v1.ListMachinesResponse
+	55, // 55: traininglog.v1.TrainingService.GetMachine:output_type -> traininglog.v1.GetMachineResponse
+	56, // 56: traininglog.v1.TrainingService.CreateMachine:output_type -> traininglog.v1.CreateMachineResponse
+	57, // 57: traininglog.v1.TrainingService.UpdateMachine:output_type -> traininglog.v1.UpdateMachineResponse
+	58, // 58: traininglog.v1.TrainingService.DeleteMachine:output_type -> traininglog.v1.DeleteMachineResponse
+	59, // 59: traininglog.v1.TrainingService.ListExercises:output_type -> traininglog.v1.ListExercisesResponse
+	60, // 60: traininglog.v1.TrainingService.GetExercise:output_type -> traininglog.v1.GetExerciseResponse
+	61, // 61: traininglog.v1.TrainingService.CreateExercise:output_type -> traininglog.v1.CreateExerciseResponse
+	62, // 62: traininglog.v1.TrainingService.UpdateExercise:output_type -> traininglog.v1.UpdateExerciseResponse
+	63, // 63: traininglog.v1.TrainingService.ArchiveExercise:output_type -> traininglog.v1.ArchiveExerciseResponse
+	64, // 64: traininglog.v1.TrainingService.ListRoutines:output_type -> traininglog.v1.ListRoutinesResponse
+	65, // 65: traininglog.v1.TrainingService.GetRoutine:output_type -> traininglog.v1.GetRoutineResponse
+	66, // 66: traininglog.v1.TrainingService.CreateRoutine:output_type -> traininglog.v1.CreateRoutineResponse
+	67, // 67: traininglog.v1.TrainingService.UpdateRoutine:output_type -> traininglog.v1.UpdateRoutineResponse
+	68, // 68: traininglog.v1.TrainingService.ArchiveRoutine:output_type -> traininglog.v1.ArchiveRoutineResponse
+	69, // 69: traininglog.v1.TrainingService.StartRoutine:output_type -> traininglog.v1.StartRoutineResponse
+	70, // 70: traininglog.v1.TrainingService.EndRoutineRun:output_type -> traininglog.v1.EndRoutineRunResponse
+	71, // 71: traininglog.v1.TrainingService.GetRoutineRun:output_type -> traininglog.v1.GetRoutineRunResponse
+	72, // 72: traininglog.v1.TrainingService.CheckpointRun:output_type -> traininglog.v1.CheckpointRunResponse
+	73, // 73: traininglog.v1.TrainingService.ListActiveRuns:output_type -> traininglog.v1.ListActiveRunsResponse
+	74, // 74: traininglog.v1.TrainingService.LogSession:output_type -> traininglog.v1.LogSessionResponse
+	75, // 75: traininglog.v1.TrainingService.ListSessions:output_type -> traininglog.v1.ListSessionsResponse
+	76, // 76: traininglog.v1.TrainingService.UpdateSession:output_type -> traininglog.v1.UpdateSessionResponse
+	77, // 77: traininglog.v1.TrainingService.DeleteSession:output_type -> traininglog.v1.DeleteSessionResponse
+	78, // 78: traininglog.v1.TrainingService.GetWeeklyReport:output_type -> traininglog.v1.GetWeeklyReportResponse
+	79, // 79: traininglog.v1.TrainingService.GetMonthlyReport:output_type -> traininglog.v1.GetMonthlyReportResponse
+	80, // 80: traininglog.v1.TrainingService.ListProgressionSuggestions:output_type -> traininglog.v1.ListProgressionSuggestionsResponse
+	81, // 81: traininglog.v1.TrainingService.ListSupplements:output_type -> traininglog.v1.ListSupplementsResponse
+	82, // 82: traininglog.v1.TrainingService.GetSupplement:output_type -> traininglog.v1.GetSupplementResponse
+	83, // 83: traininglog.v1.TrainingService.CreateSupplement:output_type -> traininglog.v1.CreateSupplementResponse
+	84, // 84: traininglog.v1.TrainingService.UpdateSupplement:output_type -> traininglog.v1.UpdateSupplementResponse
+	85, // 85: traininglog.v1.TrainingService.ArchiveSupplement:output_type -> traininglog.v1.ArchiveSupplementResponse
+	86, // 86: traininglog.v1.TrainingService.LogSupplementIntake:output_type -> traininglog.v1.LogSupplementIntakeResponse
+	87, // 87: traininglog.v1.TrainingService.ListSupplementIntakes:output_type -> traininglog.v1.ListSupplementIntakesResponse
+	44, // [44:88] is the sub-list for method output_type
+	0,  // [0:44] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -242,6 +277,7 @@ func file_traininglog_v1_service_proto_init() {
 	file_traininglog_v1_report_proto_init()
 	file_traininglog_v1_routine_proto_init()
 	file_traininglog_v1_session_proto_init()
+	file_traininglog_v1_supplement_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

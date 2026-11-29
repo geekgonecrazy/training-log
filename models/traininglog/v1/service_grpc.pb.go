@@ -496,6 +496,13 @@ const (
 	TrainingService_GetWeeklyReport_FullMethodName            = "/traininglog.v1.TrainingService/GetWeeklyReport"
 	TrainingService_GetMonthlyReport_FullMethodName           = "/traininglog.v1.TrainingService/GetMonthlyReport"
 	TrainingService_ListProgressionSuggestions_FullMethodName = "/traininglog.v1.TrainingService/ListProgressionSuggestions"
+	TrainingService_ListSupplements_FullMethodName            = "/traininglog.v1.TrainingService/ListSupplements"
+	TrainingService_GetSupplement_FullMethodName              = "/traininglog.v1.TrainingService/GetSupplement"
+	TrainingService_CreateSupplement_FullMethodName           = "/traininglog.v1.TrainingService/CreateSupplement"
+	TrainingService_UpdateSupplement_FullMethodName           = "/traininglog.v1.TrainingService/UpdateSupplement"
+	TrainingService_ArchiveSupplement_FullMethodName          = "/traininglog.v1.TrainingService/ArchiveSupplement"
+	TrainingService_LogSupplementIntake_FullMethodName        = "/traininglog.v1.TrainingService/LogSupplementIntake"
+	TrainingService_ListSupplementIntakes_FullMethodName      = "/traininglog.v1.TrainingService/ListSupplementIntakes"
 )
 
 // TrainingServiceClient is the client API for TrainingService service.
@@ -538,6 +545,14 @@ type TrainingServiceClient interface {
 	GetWeeklyReport(ctx context.Context, in *GetWeeklyReportRequest, opts ...grpc.CallOption) (*GetWeeklyReportResponse, error)
 	GetMonthlyReport(ctx context.Context, in *GetMonthlyReportRequest, opts ...grpc.CallOption) (*GetMonthlyReportResponse, error)
 	ListProgressionSuggestions(ctx context.Context, in *ListProgressionSuggestionsRequest, opts ...grpc.CallOption) (*ListProgressionSuggestionsResponse, error)
+	// Supplements
+	ListSupplements(ctx context.Context, in *ListSupplementsRequest, opts ...grpc.CallOption) (*ListSupplementsResponse, error)
+	GetSupplement(ctx context.Context, in *GetSupplementRequest, opts ...grpc.CallOption) (*GetSupplementResponse, error)
+	CreateSupplement(ctx context.Context, in *CreateSupplementRequest, opts ...grpc.CallOption) (*CreateSupplementResponse, error)
+	UpdateSupplement(ctx context.Context, in *UpdateSupplementRequest, opts ...grpc.CallOption) (*UpdateSupplementResponse, error)
+	ArchiveSupplement(ctx context.Context, in *ArchiveSupplementRequest, opts ...grpc.CallOption) (*ArchiveSupplementResponse, error)
+	LogSupplementIntake(ctx context.Context, in *LogSupplementIntakeRequest, opts ...grpc.CallOption) (*LogSupplementIntakeResponse, error)
+	ListSupplementIntakes(ctx context.Context, in *ListSupplementIntakesRequest, opts ...grpc.CallOption) (*ListSupplementIntakesResponse, error)
 }
 
 type trainingServiceClient struct {
@@ -818,6 +833,76 @@ func (c *trainingServiceClient) ListProgressionSuggestions(ctx context.Context, 
 	return out, nil
 }
 
+func (c *trainingServiceClient) ListSupplements(ctx context.Context, in *ListSupplementsRequest, opts ...grpc.CallOption) (*ListSupplementsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSupplementsResponse)
+	err := c.cc.Invoke(ctx, TrainingService_ListSupplements_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) GetSupplement(ctx context.Context, in *GetSupplementRequest, opts ...grpc.CallOption) (*GetSupplementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSupplementResponse)
+	err := c.cc.Invoke(ctx, TrainingService_GetSupplement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) CreateSupplement(ctx context.Context, in *CreateSupplementRequest, opts ...grpc.CallOption) (*CreateSupplementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateSupplementResponse)
+	err := c.cc.Invoke(ctx, TrainingService_CreateSupplement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) UpdateSupplement(ctx context.Context, in *UpdateSupplementRequest, opts ...grpc.CallOption) (*UpdateSupplementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateSupplementResponse)
+	err := c.cc.Invoke(ctx, TrainingService_UpdateSupplement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) ArchiveSupplement(ctx context.Context, in *ArchiveSupplementRequest, opts ...grpc.CallOption) (*ArchiveSupplementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ArchiveSupplementResponse)
+	err := c.cc.Invoke(ctx, TrainingService_ArchiveSupplement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) LogSupplementIntake(ctx context.Context, in *LogSupplementIntakeRequest, opts ...grpc.CallOption) (*LogSupplementIntakeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LogSupplementIntakeResponse)
+	err := c.cc.Invoke(ctx, TrainingService_LogSupplementIntake_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trainingServiceClient) ListSupplementIntakes(ctx context.Context, in *ListSupplementIntakesRequest, opts ...grpc.CallOption) (*ListSupplementIntakesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSupplementIntakesResponse)
+	err := c.cc.Invoke(ctx, TrainingService_ListSupplementIntakes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TrainingServiceServer is the server API for TrainingService service.
 // All implementations should embed UnimplementedTrainingServiceServer
 // for forward compatibility.
@@ -858,6 +943,14 @@ type TrainingServiceServer interface {
 	GetWeeklyReport(context.Context, *GetWeeklyReportRequest) (*GetWeeklyReportResponse, error)
 	GetMonthlyReport(context.Context, *GetMonthlyReportRequest) (*GetMonthlyReportResponse, error)
 	ListProgressionSuggestions(context.Context, *ListProgressionSuggestionsRequest) (*ListProgressionSuggestionsResponse, error)
+	// Supplements
+	ListSupplements(context.Context, *ListSupplementsRequest) (*ListSupplementsResponse, error)
+	GetSupplement(context.Context, *GetSupplementRequest) (*GetSupplementResponse, error)
+	CreateSupplement(context.Context, *CreateSupplementRequest) (*CreateSupplementResponse, error)
+	UpdateSupplement(context.Context, *UpdateSupplementRequest) (*UpdateSupplementResponse, error)
+	ArchiveSupplement(context.Context, *ArchiveSupplementRequest) (*ArchiveSupplementResponse, error)
+	LogSupplementIntake(context.Context, *LogSupplementIntakeRequest) (*LogSupplementIntakeResponse, error)
+	ListSupplementIntakes(context.Context, *ListSupplementIntakesRequest) (*ListSupplementIntakesResponse, error)
 }
 
 // UnimplementedTrainingServiceServer should be embedded to have
@@ -947,6 +1040,27 @@ func (UnimplementedTrainingServiceServer) GetMonthlyReport(context.Context, *Get
 }
 func (UnimplementedTrainingServiceServer) ListProgressionSuggestions(context.Context, *ListProgressionSuggestionsRequest) (*ListProgressionSuggestionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListProgressionSuggestions not implemented")
+}
+func (UnimplementedTrainingServiceServer) ListSupplements(context.Context, *ListSupplementsRequest) (*ListSupplementsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSupplements not implemented")
+}
+func (UnimplementedTrainingServiceServer) GetSupplement(context.Context, *GetSupplementRequest) (*GetSupplementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSupplement not implemented")
+}
+func (UnimplementedTrainingServiceServer) CreateSupplement(context.Context, *CreateSupplementRequest) (*CreateSupplementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSupplement not implemented")
+}
+func (UnimplementedTrainingServiceServer) UpdateSupplement(context.Context, *UpdateSupplementRequest) (*UpdateSupplementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSupplement not implemented")
+}
+func (UnimplementedTrainingServiceServer) ArchiveSupplement(context.Context, *ArchiveSupplementRequest) (*ArchiveSupplementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ArchiveSupplement not implemented")
+}
+func (UnimplementedTrainingServiceServer) LogSupplementIntake(context.Context, *LogSupplementIntakeRequest) (*LogSupplementIntakeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LogSupplementIntake not implemented")
+}
+func (UnimplementedTrainingServiceServer) ListSupplementIntakes(context.Context, *ListSupplementIntakesRequest) (*ListSupplementIntakesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSupplementIntakes not implemented")
 }
 func (UnimplementedTrainingServiceServer) testEmbeddedByValue() {}
 
@@ -1454,6 +1568,132 @@ func _TrainingService_ListProgressionSuggestions_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TrainingService_ListSupplements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSupplementsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).ListSupplements(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_ListSupplements_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).ListSupplements(ctx, req.(*ListSupplementsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_GetSupplement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSupplementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).GetSupplement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_GetSupplement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).GetSupplement(ctx, req.(*GetSupplementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_CreateSupplement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSupplementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).CreateSupplement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_CreateSupplement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).CreateSupplement(ctx, req.(*CreateSupplementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_UpdateSupplement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSupplementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).UpdateSupplement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_UpdateSupplement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).UpdateSupplement(ctx, req.(*UpdateSupplementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_ArchiveSupplement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ArchiveSupplementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).ArchiveSupplement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_ArchiveSupplement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).ArchiveSupplement(ctx, req.(*ArchiveSupplementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_LogSupplementIntake_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LogSupplementIntakeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).LogSupplementIntake(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_LogSupplementIntake_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).LogSupplementIntake(ctx, req.(*LogSupplementIntakeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TrainingService_ListSupplementIntakes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSupplementIntakesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrainingServiceServer).ListSupplementIntakes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TrainingService_ListSupplementIntakes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrainingServiceServer).ListSupplementIntakes(ctx, req.(*ListSupplementIntakesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TrainingService_ServiceDesc is the grpc.ServiceDesc for TrainingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1568,6 +1808,34 @@ var TrainingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListProgressionSuggestions",
 			Handler:    _TrainingService_ListProgressionSuggestions_Handler,
+		},
+		{
+			MethodName: "ListSupplements",
+			Handler:    _TrainingService_ListSupplements_Handler,
+		},
+		{
+			MethodName: "GetSupplement",
+			Handler:    _TrainingService_GetSupplement_Handler,
+		},
+		{
+			MethodName: "CreateSupplement",
+			Handler:    _TrainingService_CreateSupplement_Handler,
+		},
+		{
+			MethodName: "UpdateSupplement",
+			Handler:    _TrainingService_UpdateSupplement_Handler,
+		},
+		{
+			MethodName: "ArchiveSupplement",
+			Handler:    _TrainingService_ArchiveSupplement_Handler,
+		},
+		{
+			MethodName: "LogSupplementIntake",
+			Handler:    _TrainingService_LogSupplementIntake_Handler,
+		},
+		{
+			MethodName: "ListSupplementIntakes",
+			Handler:    _TrainingService_ListSupplementIntakes_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

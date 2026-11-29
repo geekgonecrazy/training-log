@@ -164,6 +164,57 @@ export interface RunData {
   maxHr: number | null;
 }
 
+// When in the day a supplement is taken; drives dashboard grouping.
+export type SupplementTiming =
+  | 'SUPPLEMENT_TIMING_UNSPECIFIED'
+  | 'SUPPLEMENT_TIMING_MORNING'
+  | 'SUPPLEMENT_TIMING_EVENING'
+  | 'SUPPLEMENT_TIMING_PRE_WORKOUT'
+  | 'SUPPLEMENT_TIMING_POST_WORKOUT'
+  | 'SUPPLEMENT_TIMING_CUSTOM';
+
+export type IntakeStatus =
+  | 'INTAKE_STATUS_UNSPECIFIED'
+  | 'INTAKE_STATUS_TAKEN'
+  | 'INTAKE_STATUS_SKIPPED';
+
+export interface Supplement {
+  id: string;
+  name: string;
+  dosage: number;
+  unit: string;
+  instructions: string;
+  // Days of the week to take it (ISO order); ignored when routine-linked.
+  days: DayOfWeek[];
+  timing: SupplementTiming;
+  customTimingLabel: string;
+  // Routine this supplement is scheduled with; undefined = independent.
+  routineId?: string;
+  createdAt: string;
+  archivedAt?: string;
+}
+
+export interface SupplementIntake {
+  id: string;
+  supplementId: string;
+  status: IntakeStatus;
+  dosage: number;
+  takenAt: string;
+  clientId: string;
+}
+
+// Per-supplement adherence over a report period.
+export interface SupplementRollup {
+  supplementId: string;
+  supplementName: string;
+  dosage: number;
+  unit: string;
+  scheduled: number;
+  taken: number;
+  skipped: number;
+  adherencePct: number;
+}
+
 export interface ExerciseRollup {
   exerciseId: string;
   exerciseName: string;
@@ -182,6 +233,7 @@ export interface ExerciseRollup {
 export interface PeriodReport {
   period: string;
   rollups: ExerciseRollup[];
+  supplementRollups?: SupplementRollup[];
 }
 
 export interface ProgressionSuggestion {

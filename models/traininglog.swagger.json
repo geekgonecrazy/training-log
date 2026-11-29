@@ -1205,6 +1205,255 @@
           "TrainingService"
         ]
       }
+    },
+    "/v1/supplement-intakes": {
+      "get": {
+        "operationId": "TrainingService_ListSupplementIntakes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSupplementIntakesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "supplementId",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      }
+    },
+    "/v1/supplements": {
+      "get": {
+        "summary": "Supplements",
+        "operationId": "TrainingService_ListSupplements",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSupplementsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      },
+      "post": {
+        "operationId": "TrainingService_CreateSupplement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateSupplementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateSupplementRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      }
+    },
+    "/v1/supplements/{id}": {
+      "get": {
+        "operationId": "TrainingService_GetSupplement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSupplementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      },
+      "delete": {
+        "operationId": "TrainingService_ArchiveSupplement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ArchiveSupplementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      },
+      "put": {
+        "operationId": "TrainingService_UpdateSupplement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateSupplementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TrainingServiceUpdateSupplementBody"
+            }
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      }
+    },
+    "/v1/supplements/{supplementId}:intake": {
+      "post": {
+        "operationId": "TrainingService_LogSupplementIntake",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1LogSupplementIntakeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "supplementId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TrainingServiceLogSupplementIntakeBody"
+            }
+          }
+        ],
+        "tags": [
+          "TrainingService"
+        ]
+      }
     }
   },
   "definitions": {
@@ -1226,6 +1475,28 @@
           "type": "integer",
           "format": "int32",
           "description": "Overall perceived effort for the whole routine (1-10); optional."
+        }
+      }
+    },
+    "TrainingServiceLogSupplementIntakeBody": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/v1IntakeStatus"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double",
+          "description": "Actual dose taken; 0 = the prescribed dosage."
+        },
+        "takenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was taken; empty = now."
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Idempotency key; generated server-side when omitted."
         }
       }
     },
@@ -1374,6 +1645,41 @@
       },
       "description": "UpdateSessionRequest patches an already-logged session. All fields except\n`id` are optional; only fields explicitly set in the request are written.\nThe exercise_id, routine_run_id and client_id of the row never change."
     },
+    "TrainingServiceUpdateSupplementBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          }
+        },
+        "timing": {
+          "$ref": "#/definitions/v1SupplementTiming"
+        },
+        "customTimingLabel": {
+          "type": "string"
+        },
+        "routineId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Set routine_id to 0 to detach from a routine."
+        }
+      }
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -1418,6 +1724,9 @@
       "type": "object"
     },
     "v1ArchiveRoutineResponse": {
+      "type": "object"
+    },
+    "v1ArchiveSupplementResponse": {
       "type": "object"
     },
     "v1ChangePasswordRequest": {
@@ -1565,6 +1874,48 @@
       "properties": {
         "routine": {
           "$ref": "#/definitions/v1Routine"
+        }
+      }
+    },
+    "v1CreateSupplementRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          }
+        },
+        "timing": {
+          "$ref": "#/definitions/v1SupplementTiming"
+        },
+        "customTimingLabel": {
+          "type": "string"
+        },
+        "routineId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1CreateSupplementResponse": {
+      "type": "object",
+      "properties": {
+        "supplement": {
+          "$ref": "#/definitions/v1Supplement"
         }
       }
     },
@@ -1773,6 +2124,14 @@
         }
       }
     },
+    "v1GetSupplementResponse": {
+      "type": "object",
+      "properties": {
+        "supplement": {
+          "$ref": "#/definitions/v1Supplement"
+        }
+      }
+    },
     "v1GetWeeklyReportResponse": {
       "type": "object",
       "properties": {
@@ -1780,6 +2139,15 @@
           "$ref": "#/definitions/v1PeriodReport"
         }
       }
+    },
+    "v1IntakeStatus": {
+      "type": "string",
+      "enum": [
+        "INTAKE_STATUS_UNSPECIFIED",
+        "INTAKE_STATUS_TAKEN",
+        "INTAKE_STATUS_SKIPPED"
+      ],
+      "default": "INTAKE_STATUS_UNSPECIFIED"
     },
     "v1ListActiveRunsResponse": {
       "type": "object",
@@ -1861,6 +2229,30 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/v1Session"
+          }
+        }
+      }
+    },
+    "v1ListSupplementIntakesResponse": {
+      "type": "object",
+      "properties": {
+        "intakes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SupplementIntake"
+          }
+        }
+      }
+    },
+    "v1ListSupplementsResponse": {
+      "type": "object",
+      "properties": {
+        "supplements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Supplement"
           }
         }
       }
@@ -1963,6 +2355,14 @@
         }
       }
     },
+    "v1LogSupplementIntakeResponse": {
+      "type": "object",
+      "properties": {
+        "intake": {
+          "$ref": "#/definitions/v1SupplementIntake"
+        }
+      }
+    },
     "v1LoginRequest": {
       "type": "object",
       "properties": {
@@ -2034,6 +2434,14 @@
             "type": "object",
             "$ref": "#/definitions/v1ExerciseRollup"
           }
+        },
+        "supplementRollups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SupplementRollup"
+          },
+          "description": "Supplement adherence over the same period."
         }
       }
     },
@@ -2387,6 +2795,136 @@
         }
       }
     },
+    "v1Supplement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double",
+          "description": "Prescribed dose, in `unit` (e.g. 5 + \"g\", 2 + \"capsules\")."
+        },
+        "unit": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DayOfWeek"
+          },
+          "description": "Days of the week to take it (ISO order, Monday first). Ignored when\nroutine_id is set — a routine-linked supplement is scheduled on the days\nits routine is scheduled."
+        },
+        "timing": {
+          "$ref": "#/definitions/v1SupplementTiming"
+        },
+        "customTimingLabel": {
+          "type": "string",
+          "description": "Free-text label when timing is CUSTOM (\"with lunch\")."
+        },
+        "routineId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Optional routine this supplement is scheduled with; NULL = independent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "archivedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1SupplementIntake": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "supplementId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "status": {
+          "$ref": "#/definitions/v1IntakeStatus"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double",
+          "description": "Actual dose taken (may differ from the prescribed dosage)."
+        },
+        "takenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clientId": {
+          "type": "string"
+        }
+      },
+      "description": "One recorded intake (or skip) of a supplement."
+    },
+    "v1SupplementRollup": {
+      "type": "object",
+      "properties": {
+        "supplementId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "supplementName": {
+          "type": "string"
+        },
+        "dosage": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "scheduled": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Scheduled opportunities: days in the period matching the supplement's\nweekday schedule (or its routine's, when routine-linked)."
+        },
+        "taken": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "skipped": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "adherencePct": {
+          "type": "number",
+          "format": "double",
+          "description": "taken / scheduled * 100; 0 when nothing was scheduled."
+        }
+      },
+      "description": "Per-supplement adherence over a report period."
+    },
+    "v1SupplementTiming": {
+      "type": "string",
+      "enum": [
+        "SUPPLEMENT_TIMING_UNSPECIFIED",
+        "SUPPLEMENT_TIMING_MORNING",
+        "SUPPLEMENT_TIMING_EVENING",
+        "SUPPLEMENT_TIMING_PRE_WORKOUT",
+        "SUPPLEMENT_TIMING_POST_WORKOUT",
+        "SUPPLEMENT_TIMING_CUSTOM"
+      ],
+      "default": "SUPPLEMENT_TIMING_UNSPECIFIED",
+      "description": "When in the day a supplement is taken. Drives dashboard grouping.\n\n - SUPPLEMENT_TIMING_CUSTOM: label lives in custom_timing_label"
+    },
     "v1UpdateExerciseResponse": {
       "type": "object",
       "properties": {
@@ -2436,6 +2974,14 @@
       "properties": {
         "session": {
           "$ref": "#/definitions/v1Session"
+        }
+      }
+    },
+    "v1UpdateSupplementResponse": {
+      "type": "object",
+      "properties": {
+        "supplement": {
+          "$ref": "#/definitions/v1Supplement"
         }
       }
     },

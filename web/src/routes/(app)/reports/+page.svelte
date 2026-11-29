@@ -48,6 +48,27 @@
     <div class="card muted">Loading…</div>
   {:else}
     <p class="subtitle tabular">{report.period}</p>
+
+    {#if report.supplementRollups?.length}
+      <h2 style="margin: 0 0 0.75rem;">Supplements</h2>
+      <div class="list" style="margin-bottom: 1.25rem;">
+        {#each report.supplementRollups as sr (sr.supplementId)}
+          <div class="card row">
+            <span class="icon-circle"><Icon name="pill" size={18} /></span>
+            <div class="grow">
+              <strong>{sr.supplementName}</strong>
+              <div class="muted tabular" style="font-size: 0.85rem;">
+                {sr.taken} taken{sr.skipped > 0 ? ` · ${sr.skipped} skipped` : ''} of {sr.scheduled} scheduled
+              </div>
+            </div>
+            <span class="badge" class:accent={sr.adherencePct >= 80}>
+              {Math.round(sr.adherencePct)}%
+            </span>
+          </div>
+        {/each}
+      </div>
+    {/if}
+
     {#if report.rollups.length === 0}
       <div class="empty-state card">
         <span class="icon-circle"><Icon name="chart" size={32} /></span>

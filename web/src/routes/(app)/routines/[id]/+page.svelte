@@ -3,23 +3,77 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import RoutineForm from '$lib/components/RoutineForm.svelte';
-  import { exercises as exApi, routines, machines as machinesApi } from '$lib/api/endpoints';
-  import type { Exercise, Routine, Machine } from '$lib/api/types';
+  import Icon from '$lib/components/Icon.svelte';
+  import { exercises as exApi, routines, machines as machinesApi, supplements as supplementsApi } from '$lib/api/endpoints';
+  import type { Exercise, Routine, Machine, Supplement } from '$lib/api/types';
+  import { timingLabel } from '$lib/util/format';
 
   let routine: Routine | null = null;
   let allExercises: Exercise[] = [];
   let allMachines: Machine[] = [];
+  let allSupplements: Supplement[] = [];
+  let attachId = '';
+  let managing = false;
+  let busySup = '';
   let loading = true;
 
   $: id = $page.params.id;
 
   onMount(async () => {
-    const [r, ex, m] = await Promise.all([routines.get(id), exApi.list(), machinesApi.list()]);
+    const [r, ex, m, s] = await Promise.all([
+      routines.get(id),
+      exApi.list(),
+      machinesApi.list(),
+      supplementsApi.list()
+    ]);
     routine = r.routine;
     allExercises = ex.exercises ?? [];
     allMachines = m.machines ?? [];
+    allSupplements = s.supplements ?? [];
     loading = false;
   });
+
+  $: linkedSupplements = allSupplements.filter((sup) => sup.routineId === id);
+  // Supplements that could be attached here: independent ones (or ones
+  // linked elsewhere — attaching moves them).
+  $: attachable = allSupplements.filter((sup) => sup.routineId !== id);
+
+  function toInput(s: Supplement, routineId: string) {
+    return {
+      name: s.name,
+      dosage: s.dosage,
+      unit: s.unit,
+      instructions: s.instructions,
+      days: s.days,
+      timing: s.timing,
+      customTimingLabel: s.customTimingLabel,
+      routineId // "0" detaches
+    };
+  }
+
+  async function attachSupplement() {
+    if (!attachId) return;
+    const s = allSupplements.find((x) => x.id === attachId);
+    if (!s) return;
+    busySup = s.id;
+    try {
+      await supplementsApi.update(s.id, toInput(s, id as string));
+      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineId: id } : x));
+      attachId = '';
+    } finally {
+      busySup = '';
+    }
+  }
+
+  async function detachSupplement(s: Supplement) {
+    busySup = s.id;
+    try {
+      await supplementsApi.update(s.id, toInput(s, '0'));
+      allSupplements = allSupplements.map((x) => (x.id === s.id ? { ...x, routineId: undefined } : x));
+    } finally {
+      busySup = '';
+    }
+  }
 
   async function archive() {
     if (!confirm('Archive this routine?')) return;
@@ -43,6 +97,55 @@
         goto('/routines');
       }}
     />
+
+    {#if linkedSupplements.length > 0 || managing || attachable.length > 0}
+      <div style="margin-top: 2rem;">
+        <div class="row" style="margin: 0 0 0.5rem;">
+          <h3 class="grow" style="margin: 0;">Supplements with this routine</h3>
+          <button class="ghost" style="min-height: 0; padding: 0.3rem 0.7rem;" on:click={() => (managing = !managing)}>
+            {managing ? 'Done' : 'Manage'}
+          </button>
+        </div>
+
+        {#if linkedSupplements.length === 0 && !managing}
+          <p class="muted" style="font-size: 0.85rem;">None — add pre/post-workout supplements so they show up on today's checklist.</p>
+        {/if}
+
+        <div class="list" style="margin-bottom: 0.75rem;">
+          {#each linkedSupplements as s (s.id)}
+            <div class="card row" style="padding: 0.6rem 0.9rem;">
+              <a class="row grow" href="/supplements/{s.id}" style="text-decoration: none; color: inherit;">
+                <span class="icon-circle"><Icon name="pill" size={16} /></span>
+                <div class="grow">
+                  <strong>{s.name}</strong>
+                  <div class="muted tabular" style="font-size: 0.85rem;">
+                    {s.dosage}{s.unit ? ` ${s.unit}` : ''}{timingLabel(s.timing, s.customTimingLabel) ? ` · ${timingLabel(s.timing, s.customTimingLabel)}` : ''}
+                  </div>
+                </div>
+              </a>
+              {#if managing}
+                <button class="ghost" style="min-height: 0; padding: 0.35rem 0.7rem;" disabled={busySup === s.id} on:click={() => detachSupplement(s)}>
+                  {busySup === s.id ? '…' : 'Remove'}
+                </button>
+              {/if}
+            </div>
+          {/each}
+        </div>
+
+        {#if managing}
+          <div class="row" style="gap: 0.5rem;">
+            <select bind:value={attachId} class="grow" aria-label="Attach an existing supplement">
+              <option value="">— Attach an existing supplement —</option>
+              {#each attachable as s (s.id)}
+                <option value={s.id}>{s.name}{s.routineId ? ' (currently linked elsewhere)' : ''}</option>
+              {/each}
+            </select>
+            <button class="primary" style="min-height: 0;" disabled={!attachId || busySup !== ''} on:click={attachSupplement}>Add</button>
+            <a class="btn primary" href="/supplements/new?routine={id}">New…</a>
+          </div>
+        {/if}
+      </div>
+    {/if}
 
     <div style="margin-top: 2rem;">
       <a class="btn primary" href="/routines/{id}/start">Start routine</a>

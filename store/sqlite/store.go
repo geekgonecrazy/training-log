@@ -80,6 +80,7 @@ func (s *Store) Machines() store.MachineStore           { return &machineStore{d
 func (s *Store) Exercises() store.ExerciseStore         { return &exerciseStore{db: s.db} }
 func (s *Store) Routines() store.RoutineStore           { return &routineStore{db: s.db} }
 func (s *Store) Sessions() store.SessionStore           { return &sessionStore{db: s.db} }
+func (s *Store) Supplements() store.SupplementStore     { return &supplementStore{db: s.db} }
 func (s *Store) Reports() store.ReportStore             { return &reportStore{db: s.db} }
 
 func (s *Store) migrate() error {

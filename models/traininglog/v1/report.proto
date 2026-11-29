@@ -3,6 +3,7 @@ syntax = "proto3";
 package traininglog.v1;
 
 import "traininglog/v1/common.proto";
+import "traininglog/v1/supplement.proto";
 
 message ExerciseRollup {
   int64 exercise_id = 1;
@@ -35,6 +36,8 @@ message PeriodReport {
   //  - monthly: "2026-05"
   string period = 1;
   repeated ExerciseRollup rollups = 2;
+  // Supplement adherence over the same period.
+  repeated SupplementRollup supplement_rollups = 3;
 }
 
 message GetWeeklyReportRequest {
