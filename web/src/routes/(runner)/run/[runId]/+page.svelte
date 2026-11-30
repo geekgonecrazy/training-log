@@ -471,7 +471,7 @@
       </div>
     </div>
     <button class="primary big" on:click={endRun}>Finish</button>
-  {:else if currentEx && current && currentItemState}
+  {:else if current && currentItemState}
     <div class="run-header">
       <button class="ghost icon" on:click={leaveRun} aria-label="Back — run stays active" title="Back — run stays active">
         <Icon name="chevron-left" size={20} />
@@ -487,7 +487,7 @@
     </div>
 
     <div style="margin-bottom: 1rem;">
-      <h1 class="run-title">{currentEx.name}</h1>
+      <h1 class="run-title">{currentItemSupplement?.name ?? currentEx?.name ?? ''}</h1>
       {#if currentMachine}
         <div class="row" style="margin-top: 0.4rem; gap: 0.5rem;">
           <span class="badge accent"><Icon name="cog" size={12} /> {currentMachine.name}</span>
@@ -508,7 +508,7 @@
           </span>
         </div>
       {/if}
-      {#if currentEx.instructions}
+      {#if currentEx?.instructions}
         <p class="muted" style="margin-top: 0.5rem;">{currentEx.instructions}</p>
       {/if}
     </div>
@@ -555,7 +555,7 @@
         </div>
       </div>
 
-    {:else if phase === 'ready'}
+    {:else if phase === 'ready' && currentEx}
       <div class="run-body">
         {#if currentEx.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds}
           <div class="big-number tabular">{fmt(currentEx.goalDurationSeconds)}</div>
@@ -597,7 +597,7 @@
         </div>
       </div>
 
-    {:else if phase === 'running' && !currentItemSupplement}
+    {:else if phase === 'running' && !currentItemSupplement && currentEx}
       <div class="run-body">
         <div class="big-number tabular">{fmt(elapsedSec)}</div>
         {#if currentEx.kind === 'EXERCISE_KIND_TIMED' && currentEx.goalDurationSeconds}
@@ -617,7 +617,7 @@
         <button class="primary big" on:click={finishSet}>Done</button>
       </div>
 
-    {:else if phase === 'awaiting_difficulty' && !currentItemSupplement}
+    {:else if phase === 'awaiting_difficulty' && !currentItemSupplement && currentEx}
       <div class="run-body" style="align-items: stretch; text-align: left;">
         {#if currentEx.kind === 'EXERCISE_KIND_RUN'}
           <div class="field">
@@ -657,6 +657,15 @@
         </div>
         <p style="margin: 1rem 0 0.5rem;">How hard was it?</p>
         <DifficultyButtons onChoose={chooseDifficulty} />
+      </div>
+    {:else}
+      <div class="run-body">
+        <p class="muted">This item is no longer available.</p>
+      </div>
+      <div class="run-actions">
+        <button class="ghost big" on:click={skipItem}>
+          <Icon name="chevron-right" size={20} /> Skip
+        </button>
       </div>
     {/if}
   {/if}
